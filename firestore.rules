@@ -2,14 +2,14 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function ownsUserSpace(userId) {
-      return request.auth != null && request.auth.uid == userId;
+    function isOwner() {
+      return request.auth != null && request.auth.uid == "m50wrCE1wDQnR0PvzaNSZDyOQL23";
     }
 
     match /users/{userId} {
-      allow read, write: if ownsUserSpace(userId);
+      allow read, write: if isOwner() && userId == "m50wrCE1wDQnR0PvzaNSZDyOQL23";
       match /{document=**} {
-        allow read, write: if ownsUserSpace(userId);
+        allow read, write: if isOwner() && userId == "m50wrCE1wDQnR0PvzaNSZDyOQL23";
       }
     }
   }
