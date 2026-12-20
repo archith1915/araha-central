@@ -2,9 +2,13 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == "m50wrCE1wDQnR0PvzaNSZDyOQL23";
+    }
+
     match /users/{userId}/{allPaths=**} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if request.auth != null && request.auth.uid == userId
+      allow read: if isOwner() && userId == "m50wrCE1wDQnR0PvzaNSZDyOQL23";
+      allow write: if isOwner() && userId == "m50wrCE1wDQnR0PvzaNSZDyOQL23"
         && request.resource.size < 20 * 1024 * 1024;
     }
   }
