@@ -58,7 +58,7 @@ export function TasksPage() {
       <form className="task-form" onSubmit={submit}>
         <label>Task title<input required maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to be done?"/></label>
         <label>Description<textarea rows={3} maxLength={3000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Add useful details (optional)"/></label>
-        <div className="task-form-row"><label>Priority<select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>{priorities.map((p) => <option key={p} value={p}>{p[0].toUpperCase()+p.slice(1)}</option>)}</select></label><label>Due date<input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)}/></label></div>
+        <div className="task-form-row"><label>Priority<select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>{priorities.map((p) => <option key={p} value={p}>{p.charAt(0).toUpperCase()+p.slice(1)}</option>)}</select></label><label>Due date<input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)}/></label></div>
         <div className="task-form-row"><label>Link URL<input type="url" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} placeholder="https://example.com"/></label><label>Link label<input value={linkLabel} onChange={(e) => setLinkLabel(e.target.value)} placeholder="Reference / document"/></label></div>
         <div className="form-actions"><button type="button" className="secondary-button" onClick={() => setShowForm(false)}>Cancel</button><button className="primary-button" type="submit">Save task</button></div>
       </form>
