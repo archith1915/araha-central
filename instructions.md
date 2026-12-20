@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the canonical product, architecture, engineering, and collaboration reference for Araha Central. Read it before making implementation decisions. Update it whenever an agreed requirement, dependency, architectural decision, or development rule changes.
 >
-> **Status (20 December 2026):** The public GitHub repository contains a partial React/Vite/TypeScript scaffold and the responsive application shell. Firebase project setup and deployment are pending. The Firebase-provided Hosting domain will be used for initial testing; the custom domain will be connected only after readiness and approval. Do not assume Firebase credentials, mail accounts, or integrations are configured.
+> **Status (20 December 2026):** The public GitHub repository contains a partial React/Vite/TypeScript scaffold and the responsive application shell. Firebase project `araha-central` has been created by the user. Firebase Web App registration/configuration and Hosting deployment are pending. The Firebase-provided Hosting domain will be used for initial testing; the custom domain will be connected only after readiness and approval. Do not assume Firebase credentials, mail accounts, or integrations are configured.
 
 ## 1. Product identity
 
@@ -563,8 +563,10 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 | Primary domain: araha.co.in | Existing |
 | Frontend subdomain | Proposed: central.araha.co.in |
 | API subdomain | Proposed: api.central.araha.co.in |
-| Firebase project | Pending user setup; initial preview will use Firebase-provided Hosting domain |
-| React/Vite/TypeScript foundation | Partial scaffold committed; CI validation pending |
+| Firebase project | Created: `araha-central` |
+| Firebase Web App registration/configuration | Pending |
+| Firebase Hosting deployment | Pending; use Firebase-provided domain first |
+| React/Vite/TypeScript foundation | Scaffold committed; CI validation to be verified |
 | Firebase Authentication | Not configured |
 | Firestore | Not configured |
 | Firebase Storage | Not configured |
@@ -574,3 +576,9 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 | Existing mail-server integration | Future phase; hosting must remain in place |
 
 **Do not treat proposed subdomains or unconfigured Firebase services as deployed.**
+
+### Firebase project identifier
+
+- Firebase Project ID: `araha-central` (provided by the user on 20 December 2026).
+- Firebase Hosting initial preview domain: use the Firebase-provided `araha-central.web.app` / `araha-central.firebaseapp.com` domain after Hosting is initialised; do not connect the custom domain yet.
+- Do not assume the Firebase Web App has been registered or that client configuration values are available. Obtain the Web App configuration from Firebase Console before setting GitHub Actions secrets or deploying.
