@@ -139,6 +139,7 @@ The following is product scope, not a claim that features are implemented.
 - Due dates and optional start dates.
 - Subtasks.
 - Recurring tasks and task-instance history.
+- Links/URLs on tasks: allow one or more links to be attached to a task, with an optional user-defined label. Display links clearly in task details and make them open safely in the browser. Validate URL schemes; allow only approved web schemes such as `https:` and `http:` (do not permit `javascript:` or other executable schemes). Decide during implementation whether links are structured fields or a child collection based on the expected number of links; do not overload the task description with link data.
 - Search, filters, sorting, and archive support.
 - Completing a recurring task should create/advance to a distinct occurrence while preserving history. Do not simply reopen the same completed task.
 
@@ -146,10 +147,13 @@ The following is product scope, not a claim that features are implemented.
 - Internal calendar is the primary source of truth.
 - Day, week, month, and agenda views.
 - All-day events, timezones, recurrence, exclusions, and reminders.
-- Optional Google Calendar integration with two-way synchronisation.
-- Store Google calendar/event IDs, sync tokens, and sync status.
-- Detect and surface sync conflicts; do not silently overwrite conflicting edits.
-- Do not automatically convert task reminders into Google Calendar events.
+- **Initial Google Calendar integration is one-way, read-only import:** the app fetches events from the user's selected Google calendars and displays them in the Araha Central calendar.
+- Araha Central must not create, update, or delete Google Calendar events. Do not request write scopes or expose Google CRUD actions in the app during this initial phase.
+- Internal events remain managed by Araha Central and are not written back to Google Calendar.
+- Store Google calendar/event IDs, sync tokens, and sync status to support incremental read-only synchronisation and duplicate prevention.
+- Handle deleted/updated external events during refresh without modifying the Google account.
+- Make the source of each calendar event clear (internal vs imported Google event). Imported Google events should be read-only in Araha Central; do not offer edit/delete controls for them.
+- Two-way synchronisation or any write-back capability is deferred and requires explicit approval.
 
 ### 6.4 Central reminders
 - One-time, daily, weekly, monthly, yearly, and custom recurrence.
@@ -474,7 +478,7 @@ Implement in phases. Each phase must build on a working application and include 
 - Secure attachment handling and encrypted private attachments where applicable.
 
 ### Phase 6 — Integrations and email
-- Optional Google Calendar two-way sync with conflict handling.
+- Google Calendar one-way read-only event import (fetch only; no create/update/delete operations against Google Calendar).
 - Outbound email using existing mail hosting through a secure server-side route.
 - Manual composer, templates, automated agenda/review/reminder emails, queue, and retries.
 
@@ -542,7 +546,7 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 | Firebase Storage | Not configured |
 | Cloud Functions | Not configured |
 | Capacitor Android project | Not started |
-| Google Calendar integration | Future phase |
+| Google Calendar integration | Planned: one-way read-only import initially; no Google-side create/update/delete |
 | Existing mail-server integration | Future phase; hosting must remain in place |
 
 **Do not treat proposed subdomains or unconfigured Firebase services as deployed.**
