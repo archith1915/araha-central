@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the canonical product, architecture, engineering, and collaboration reference for Araha Central. Read it before making implementation decisions. Update it whenever an agreed requirement, dependency, architectural decision, or development rule changes.
 >
-> **Status:** Initial setup. The GitHub repository was created empty. Firebase project setup is pending. Do not assume infrastructure, credentials, hosting, or integrations are configured.
+> **Status (20 December 2026):** The public GitHub repository contains a partial React/Vite/TypeScript scaffold and the responsive application shell. Firebase project setup and deployment are pending. The Firebase-provided Hosting domain will be used for initial testing; the custom domain will be connected only after readiness and approval. Do not assume Firebase credentials, mail accounts, or integrations are configured.
 
 ## 1. Product identity
 
@@ -318,14 +318,19 @@ Implement a central `ReminderService` and a clear boundary between Firestore rem
 
 ## 11. Google Calendar integration
 
+**Approved initial scope: one-way, read-only import from Google Calendar into Araha Central.**
+
 - Google Calendar is optional; the internal calendar must work independently.
-- Use OAuth and request the narrowest scopes that satisfy approved functionality.
-- Store refresh tokens and other sensitive credentials only in trusted server-side storage.
-- Support calendar selection, initial import, event create/update/delete, incremental sync, and manual sync.
-- Store external event/calendar IDs, sync tokens, and per-record sync status.
-- Detect conflicts and provide a resolution path.
-- Do not silently duplicate events or overwrite user changes.
-- Do not automatically publish task reminders as calendar events.
+- The application may fetch events from the user's selected Google calendars and display them in Araha Central.
+- Do not create, update, or delete Google Calendar events from Araha Central.
+- Do not request Google Calendar write scopes during the initial implementation.
+- Imported Google events are read-only in Araha Central; clearly identify their source and do not show edit/delete controls for them.
+- Internal events remain owned and editable within Araha Central and are never written back to Google Calendar.
+- Store external calendar/event IDs and sync tokens as needed for incremental read-only synchronisation and duplicate prevention.
+- Refreshing imported data may reflect changes or deletions made directly in Google Calendar; it must never modify the Google account.
+- Any future two-way sync or write-back capability requires explicit user approval and an update to this document.
+- Store OAuth refresh tokens and other sensitive credentials only in trusted server-side storage. Request the narrowest read-only scopes that satisfy the approved feature.
+- Do not automatically publish task reminders as Google Calendar events.
 
 ## 12. Email integration and existing mail hosting
 
@@ -553,19 +558,19 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 | Item | Status |
 |---|---|
 | Product name: Araha Central | Approved working name |
-| GitHub repository | Created; initially empty |
+| GitHub repository | Public repository created; initial scaffold committed to main |
 | Repository visibility | Public |
 | Primary domain: araha.co.in | Existing |
 | Frontend subdomain | Proposed: central.araha.co.in |
 | API subdomain | Proposed: api.central.araha.co.in |
-| Firebase project | Pending user setup |
-| React/Vite/TypeScript foundation | Not started |
+| Firebase project | Pending user setup; initial preview will use Firebase-provided Hosting domain |
+| React/Vite/TypeScript foundation | Partial scaffold committed; CI validation pending |
 | Firebase Authentication | Not configured |
 | Firestore | Not configured |
 | Firebase Storage | Not configured |
 | Cloud Functions | Not configured |
 | Capacitor Android project | Not started |
-| Google Calendar integration | Planned: one-way read-only import initially; no Google-side create/update/delete |
+| Google Calendar integration | Approved: one-way read-only fetch/import initially; no Google-side create/update/delete |
 | Existing mail-server integration | Future phase; hosting must remain in place |
 
 **Do not treat proposed subdomains or unconfigured Firebase services as deployed.**
