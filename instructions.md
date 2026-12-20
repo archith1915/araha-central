@@ -33,6 +33,25 @@ Do not create a separate API server merely because an API subdomain is reserved.
 7. **No false completion:** Do not describe mock data, UI-only controls, or unfinished integrations as functional.
 8. **Security over convenience:** Never put privileged credentials or secrets in frontend code, mobile bundles, Git history, or public documentation.
 
+## 3. Development environment and tooling constraints
+
+**The user's laptop is not a development machine and must not be treated as one.** The user has no local GitHub client, VS Code, Android Studio, or other development toolchain installed. Development, builds, and testing must be organised around browser-accessible GitHub and Firebase services.
+
+Requirements:
+- Do not ask the user to install or use Git, GitHub Desktop, VS Code, Android Studio, Node.js, npm, Java, Gradle, or local Android SDK tools as a prerequisite.
+- Make repository changes through GitHub's web interface or supported GitHub integrations/API workflows. Prefer direct, reviewable commits or pull requests with clear commit messages.
+- Use GitHub Actions for automated dependency installation, linting, type-checking, tests, web production builds, and Android APK/AAB cloud builds.
+- Use Firebase Console and supported Firebase cloud workflows for project configuration, Authentication, Firestore, Storage, Functions, Hosting, and deployment.
+- Use Firebase Hosting preview channels or another approved hosted preview environment for browser-based testing. Use deployed test/staging resources rather than assuming a local development server is available.
+- Do not make Firebase Emulator Suite or local emulators a mandatory part of the user's workflow. If emulators are useful for CI, run them in GitHub Actions or another cloud environment and document the setup.
+- Android builds and signing must happen in a cloud CI environment. Never require the user to open or build the project in Android Studio locally.
+- Provide instructions as exact browser navigation steps, GitHub workflow changes, Firebase Console steps, or commands that run inside a cloud environment such as GitHub Actions/Codespaces when explicitly chosen.
+- Do not assume GitHub Codespaces is enabled, free, or available on the user's account. Check availability and cost before relying on it; prefer GitHub web editing and Actions where practical.
+- Any proposed workflow must identify where code is edited, where dependencies are installed, where tests execute, where artifacts are produced, and how the user reviews the result.
+- If a task cannot be completed entirely through the available GitHub/Firebase web and cloud tooling, explain the limitation and propose the least-laptop-dependent alternative before proceeding.
+
+The user may use an ordinary web browser to access GitHub and Firebase. Do not confuse browser access to those services with having local development tools installed.
+
 ## 3. Platforms and behaviour
 
 ### Required platforms
