@@ -564,12 +564,12 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 | Frontend subdomain | Proposed: central.araha.co.in |
 | API subdomain | Proposed: api.central.araha.co.in |
 | Firebase project | Created: `araha-central` |
-| Firebase Web App registration/configuration | Pending |
-| Firebase Hosting deployment | Pending; use Firebase-provided domain first |
-| React/Vite/TypeScript foundation | Scaffold committed; CI validation to be verified |
-| Firebase Authentication | Not configured |
-| Firestore | Not configured |
-| Firebase Storage | Not configured |
+| Firebase Web App registration/configuration | Registered; client configuration committed to app |
+| Firebase Hosting deployment | Hosting enabled in Console; CI deployment credentials/workflow pending; use Firebase-provided domain first |
+| React/Vite/TypeScript foundation | Scaffold committed; Firebase SDK configuration integrated; CI validation pending |
+| Firebase Authentication | SDK initialised; provider setup pending in Firebase Console |
+| Firestore | SDK initialised; database creation and secure rules deployment pending |
+| Firebase Storage | SDK initialised; bucket setup and secure rules deployment pending |
 | Cloud Functions | Not configured |
 | Capacitor Android project | Not started |
 | Google Calendar integration | Approved: one-way read-only fetch/import initially; no Google-side create/update/delete |
@@ -582,3 +582,13 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 - Firebase Project ID: `araha-central` (provided by the user on 20 December 2026).
 - Firebase Hosting initial preview domain: use the Firebase-provided `araha-central.web.app` / `araha-central.firebaseapp.com` domain after Hosting is initialised; do not connect the custom domain yet.
 - Do not assume the Firebase Web App has been registered or that client configuration values are available. Obtain the Web App configuration from Firebase Console before setting GitHub Actions secrets or deploying.
+
+
+### Firebase Web App configuration
+
+- Firebase Web App is registered as `Araha Central Web` (user supplied configuration on 20 December 2026).
+- Firebase client configuration is stored in `.env.example` as Vite environment variables; the application reads them through `src/lib/firebase.ts`.
+- Firebase Analytics is initialised only when a measurement ID is present and the browser supports it.
+- Client Firebase configuration is not a privileged secret. Never commit service-account JSON, Admin SDK credentials, private keys, or SMTP secrets.
+- CI/deployment must receive the Vite configuration through GitHub Actions repository variables or another approved build-time configuration mechanism. Do not assume `.env.example` is automatically loaded in GitHub Actions.
+- Firestore and Storage rules remain deny-all until authenticated user-scoped rules are implemented and tested.
