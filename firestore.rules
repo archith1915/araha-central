@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all client access until authenticated, user-scoped rules are tested.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
