@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the canonical product, architecture, engineering, and collaboration reference for Araha Central. Read it before making implementation decisions. Update it whenever an agreed requirement, dependency, architectural decision, or development rule changes.
 >
-> **Status (20 December 2026):** The public GitHub repository contains a partial React/Vite/TypeScript scaffold and the responsive application shell. Firebase project `araha-central` has been created by the user. Firebase Web App registration/configuration and Hosting deployment are pending. The Firebase-provided Hosting domain will be used for initial testing; the custom domain will be connected only after readiness and approval. Do not assume Firebase credentials, mail accounts, or integrations are configured.
+> **Status (20 December 2026):** The public GitHub repository contains a partial React/Vite/TypeScript scaffold and the responsive application shell. Firebase project `araha-central` has been created by the user. Firebase Web App is registered; Authentication Email/Password, Firestore, Storage, and Firebase Hosting have been enabled by the user. Client SDK integration and initial sign-in/task implementation are committed; cloud build and Hosting deployment still require verification/configuration. The Firebase-provided Hosting domain will be used for initial testing; the custom domain will be connected only after readiness and approval. Do not assume Firebase credentials, mail accounts, or integrations are configured.
 
 ## 1. Product identity
 
@@ -566,10 +566,10 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 | Firebase project | Created: `araha-central` |
 | Firebase Web App registration/configuration | Registered; client configuration committed to app |
 | Firebase Hosting deployment | Hosting enabled in Console; CI deployment credentials/workflow pending; use Firebase-provided domain first |
-| React/Vite/TypeScript foundation | Scaffold committed; Firebase SDK configuration integrated; CI validation pending |
-| Firebase Authentication | SDK initialised; provider setup pending in Firebase Console |
-| Firestore | SDK initialised; database creation and secure rules deployment pending |
-| Firebase Storage | SDK initialised; bucket setup and secure rules deployment pending |
+| React/Vite/TypeScript foundation | Scaffold, Firebase SDK, sign-in gate, and initial task CRUD committed; CI validation pending |
+| Firebase Authentication | Email/Password enabled; sign-in-only client flow committed; owner allowlist still pending |
+| Firestore | Database created; authenticated per-UID rules committed; single-owner UID restriction and deployment verification pending |
+| Firebase Storage | Bucket created; per-UID access rules committed; deployment verification pending |
 | Cloud Functions | Not configured |
 | Capacitor Android project | Not started |
 | Google Calendar integration | Approved: one-way read-only fetch/import initially; no Google-side create/update/delete |
@@ -592,3 +592,13 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 - Client Firebase configuration is not a privileged secret. Never commit service-account JSON, Admin SDK credentials, private keys, or SMTP secrets.
 - CI/deployment must receive the Vite configuration through GitHub Actions repository variables or another approved build-time configuration mechanism. Do not assume `.env.example` is automatically loaded in GitHub Actions.
 - Firestore and Storage rules remain deny-all until authenticated user-scoped rules are implemented and tested.
+
+
+### Current implementation notes (20 December 2026)
+
+- Firebase project `araha-central` has Email/Password Authentication enabled, and the Firestore database and Storage bucket have been created by the user.
+- Firebase client SDK configuration is wired through Vite environment variables. `.env.example` contains the registered web app's public client configuration; it does not contain Admin SDK credentials.
+- Sign-in-only UI is implemented; the app does not provide public account registration. Create the first account in Firebase Console (Authentication > Users > Add user). Do not enable public sign-up UI.
+- The current Firestore and Storage rules scope access to the authenticated UID's own `/users/{uid}` path. This is per-user isolation, not yet a strict single-owner allowlist. Before production, capture the intended owner's Firebase Auth UID and restrict rules to that UID (or use a securely managed custom claim). Do not assume any authenticated account is the intended owner.
+- Initial Tasks module supports create, list, status update, delete, search, priority, due date, description, and one optional HTTP(S) link. Multi-link support remains a future enhancement; the product requirement is one or more links per task and must be completed before marking that requirement done.
+- Do not claim CI or Hosting deployment succeeded until the GitHub Actions run and deployed Firebase URL have been checked.
