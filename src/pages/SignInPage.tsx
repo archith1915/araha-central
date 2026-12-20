@@ -1,0 +1,8 @@
+import { useState, type FormEvent } from "react";
+import { LockKeyhole } from "lucide-react";
+import { useAuth } from "../providers/AuthProvider";
+export function SignInPage() {
+  const {signIn}=useAuth(); const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");try{await signIn(email.trim(),password);}catch{setError("Sign-in failed. Check your email and password, and confirm Email/Password is enabled in Firebase Authentication.");}finally{setBusy(false);}}
+  return <main className="auth-screen"><section className="auth-card"><div className="auth-brand"><div className="brand-mark">A</div><div><div className="brand-name">araha<span>.</span></div><div className="brand-product">CENTRAL</div></div></div><div className="auth-icon"><LockKeyhole size={20}/></div><h1>Welcome back.</h1><p>Sign in to your private workspace.</p>{error&&<div className="form-error" role="alert">{error}</div>}<form className="task-form" onSubmit={submit}><label>Email address<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary-button auth-submit" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form><small>Access is invitation-only. Account creation is disabled in this application.</small></section></main>;
+}
