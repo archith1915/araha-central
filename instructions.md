@@ -599,6 +599,13 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 - Firebase project `araha-central` has Email/Password Authentication enabled, and the Firestore database and Storage bucket have been created by the user.
 - Firebase client SDK configuration is wired through Vite environment variables. `.env.example` contains the registered web app's public client configuration; it does not contain Admin SDK credentials.
 - Sign-in-only UI is implemented; the app does not provide public account registration. Create the first account in Firebase Console (Authentication > Users > Add user). Do not enable public sign-up UI.
-- The current Firestore and Storage rules scope access to the authenticated UID's own `/users/{uid}` path. This is per-user isolation, not yet a strict single-owner allowlist. Before production, capture the intended owner's Firebase Auth UID and restrict rules to that UID (or use a securely managed custom claim). Do not assume any authenticated account is the intended owner.
+- Firestore and Storage rules are restricted to the owner's Firebase Authentication UID supplied by the user. Do not change this UID or relax the allowlist without explicit approval.
 - Initial Tasks module supports create, list, status update, delete, search, priority, due date, description, and one optional HTTP(S) link. Multi-link support remains a future enhancement; the product requirement is one or more links per task and must be completed before marking that requirement done.
 - Do not claim CI or Hosting deployment succeeded until the GitHub Actions run and deployed Firebase URL have been checked.
+
+
+### Owner account security
+
+- Owner Firebase Auth UID: `m50wrCE1wDQnR0PvzaNSZDyOQL23`.
+- Firestore and Storage rules allow access only to this UID under `/users/{uid}`.
+- Never expose the UID as a credential; it is an identifier, while Firebase Authentication remains the access control.
