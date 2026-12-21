@@ -630,3 +630,16 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 - Owner Firebase Auth UID: `m50wrCE1wDQnR0PvzaNSZDyOQL23`.
 - Firestore and Storage rules allow access only to this UID under `/users/{uid}`.
 - Never expose the UID as a credential; it is an identifier, while Firebase Authentication remains the access control.
+
+
+## Calendar implementation update — 21 December 2026
+
+- User explicitly chose **Sunday as the first day of the week**. All calendar week layouts and month-grid offsets must use Sunday-first ordering.
+- Initial internal calendar implementation committed:
+  - `src/lib/calendar.ts`: Firestore CRUD service scoped to `users/{uid}/calendarEvents`.
+  - `src/pages/CalendarPage.tsx`: month and agenda views; create, edit and delete events; all-day flag; title, description, location, start and end date/time.
+  - `src/App.tsx`: calendar route now renders the functional calendar page.
+  - `src/index.css`: responsive calendar styles.
+- Calendar data is stored separately from Tasks. No Google Calendar API, Cloud Functions, scheduled jobs, or new paid infrastructure has been added.
+- This is an initial release, not the complete calendar scope. Week/day views, recurrence, event reminders, timezone/locale settings, and read-only Google Calendar import remain outstanding.
+- The user must run the cloud build and test the deployed UI before this phase is considered verified. Do not describe the implementation as production-verified until then.
