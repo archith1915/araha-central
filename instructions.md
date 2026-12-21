@@ -641,5 +641,9 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
   - `src/App.tsx`: calendar route now renders the functional calendar page.
   - `src/index.css`: responsive calendar styles.
 - Calendar data is stored separately from Tasks. No Google Calendar API, Cloud Functions, scheduled jobs, or new paid infrastructure has been added.
-- This is an initial release, not the complete calendar scope. Week/day views, recurrence, event reminders, timezone/locale settings, and read-only Google Calendar import remain outstanding.
+- Calendar supports Sunday-first month view and agenda filtered to the currently selected month; previous/next/Today navigation updates both views.
+- Event click opens a details modal with date/time, location, description, recurrence summary, edit and delete-series actions.
+- Recurrence is stored as a rule on the parent event (daily, weekly, monthly, yearly; configurable interval; optional end date). Occurrences are generated client-side for the visible date range; no per-occurrence Firestore writes or scheduled functions are used.
+- Editing a recurring event edits the entire series; deleting it deletes the entire series. Per-occurrence exceptions and edit-this-only are not implemented.
+- Week/day views, event reminders, timezone/locale settings, and read-only Google Calendar import remain outstanding.
 - The user must run the cloud build and test the deployed UI before this phase is considered verified. Do not describe the implementation as production-verified until then.
