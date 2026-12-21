@@ -297,3 +297,11 @@ h1 { margin: 10px 0 8px; font-family: Georgia, "Times New Roman", serif; font-si
  .calendar-month-title { min-width:145px; font-size:17px; }
  .calendar-toolbar { align-items:flex-start; }
 }
+
+/* Calendar event detail and recurrence controls */
+.calendar-detail-meta{display:grid;gap:13px;padding:4px 0 10px;color:var(--text);font-size:12px}
+.calendar-detail-meta>div{display:flex;align-items:flex-start;gap:10px;color:var(--muted)}
+.calendar-detail-meta svg{flex:0 0 auto;color:var(--accent)}
+.calendar-detail-meta p{margin:4px 0 0;color:var(--text);line-height:1.7;white-space:pre-wrap}
+.calendar-recurrence-panel{display:grid;gap:10px;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--page)}
+.calendar-recurrence-panel p{margin:0;color:var(--muted);font-size:10px}
