@@ -4,6 +4,7 @@ import { AuthGate } from "./components/AuthGate";
 import { Dashboard } from "./pages/Dashboard";
 import { TasksPage } from "./pages/TasksPage";
 import { CalendarPage } from "./pages/CalendarPage";
+import { RemindersPage } from "./pages/RemindersPage";
 import { ModulePage } from "./pages/ModulePage";
 
 export default function App() {
@@ -14,7 +15,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
-          <Route path="/reminders" element={<ModulePage title="Reminders" description="A single reminder system shared across your personal workspace." />} />
+          <Route path="/reminders" element={<RemindersPage />} />
           <Route path="/journal" element={<ModulePage title="Journal" description="Private daily entries, designed around client-side encryption." />} />
           <Route path="/notes" element={<ModulePage title="Notes" description="A searchable, structured personal knowledge space." />} />
           <Route path="/subscriptions" element={<ModulePage title="Subscriptions" description="Track recurring payments, trials, and renewals." />} />
