@@ -305,3 +305,26 @@ h1 { margin: 10px 0 8px; font-family: Georgia, "Times New Roman", serif; font-si
 .calendar-detail-meta p{margin:4px 0 0;color:var(--text);line-height:1.7;white-space:pre-wrap}
 .calendar-recurrence-panel{display:grid;gap:10px;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--page)}
 .calendar-recurrence-panel p{margin:0;color:var(--muted);font-size:10px}
+
+/* Central reminders */
+.reminder-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.reminder-summary button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:67px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);text-align:left;font-size:11px}
+.reminder-summary button strong{color:var(--text);font-family:Georgia,serif;font-size:23px;font-weight:400}
+.reminder-summary button.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark)}
+.reminder-summary button.active strong{color:var(--accent-dark)}
+.reminder-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reminder-list{display:grid;gap:8px}
+.reminder-row{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.reminder-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;border-radius:10px;background:var(--accent-soft);color:var(--accent-dark)}
+.reminder-copy{min-width:0;flex:1}
+.reminder-copy strong{font-size:12px;font-weight:650}
+.reminder-copy p{margin:5px 0;color:var(--muted);font-size:11px;white-space:pre-wrap}
+.reminder-copy span{display:block;margin-top:5px;color:var(--muted);font-size:10px;line-height:1.5}
+.reminder-copy .reminder-overdue{color:#b64b42}
+.reminder-completed .reminder-copy strong{text-decoration:line-through;color:var(--muted)}
+.reminder-actions{display:flex;align-items:center;gap:2px}
+.reminder-recurrence{display:grid;gap:10px;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--page)}
+.reminder-recurrence label{display:grid;gap:6px;color:var(--text);font-size:11px;font-weight:650}
+.reminder-recurrence input,.reminder-recurrence select{width:100%;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px}
+.reminder-recurrence p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:650px){.reminder-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.reminder-row{align-items:flex-start;flex-wrap:wrap}.reminder-actions{width:100%;justify-content:flex-end}.reminder-copy{width:calc(100% - 55px)}}
