@@ -1,7 +1,7 @@
 import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
 import { Bell,Plus,Search,Check,Clock3,Trash2,X,RotateCcw } from "lucide-react";
 import { useAuth } from "../providers/AuthProvider";
-import { createReminder,completeReminder,listReminders,removeReminder,reopenReminder,snoozeReminder,updateReminder,type ReminderFrequency,type ReminderInput,type ReminderRecord } from "../lib/reminders";
+import { createReminder,advanceReminder,completeReminder,listReminders,removeReminder,reopenReminder,snoozeReminder,updateReminder,type ReminderFrequency,type ReminderInput,type ReminderRecord } from "../lib/reminders";
 type Filter="upcoming"|"overdue"|"completed"|"all";
 const pad=(n:number)=>String(n).padStart(2,"0");
 const localDateTime=(d:Date)=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -17,7 +17,7 @@ export function RemindersPage(){
  function reset(){setShowForm(false);setEditing(null);setTitle("");setNotes("");setDueAt(localDateTime(new Date(Date.now()+3600000)));setFrequency("none");setInterval(1);setRepeatUntil("");}
  function edit(x:ReminderRecord){setEditing(x);setTitle(x.title);setNotes(x.notes||"");setDueAt(x.dueAt);setFrequency(x.frequency||"none");setInterval(x.interval||1);setRepeatUntil(x.repeatUntil||"");setShowForm(true);}
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!user||!title.trim()||!dueAt)return;if(frequency!=="none"&&repeatUntil&&repeatUntil<dueAt.slice(0,10)){setError("Repeat-until date cannot be before the reminder date.");return;}const input:ReminderInput={title:title.trim(),notes:notes.trim(),dueAt,frequency,interval:Math.max(1,interval),repeatUntil};try{if(editing)await updateReminder(user.uid,editing.id,input);else await createReminder(user.uid,input);reset();await refresh();}catch{setError("The reminder could not be saved.");}}
- async function complete(x:ReminderRecord){if(!user)return;try{if(x.frequency!=="none"){const next=nextDate(x.dueAt,x.frequency,x.interval||1);if(!x.repeatUntil||next.slice(0,10)<=x.repeatUntil)await updateReminder(user.uid,x.id,{title:x.title,notes:x.notes,dueAt:next,frequency:x.frequency,interval:x.interval,repeatUntil:x.repeatUntil});else await completeReminder(user.uid,x.id);}else await completeReminder(user.uid,x.id);await refresh();}catch{setError("The reminder could not be completed.");}}
+ async function complete(x:ReminderRecord){if(!user)return;try{if(x.frequency!=="none"){const next=nextDate(x.dueAt,x.frequency,x.interval||1);if(!x.repeatUntil||next.slice(0,10)<=x.repeatUntil)await advanceReminder(user.uid,x.id,next);else await completeReminder(user.uid,x.id);}else await completeReminder(user.uid,x.id);await refresh();}catch{setError("The reminder could not be completed.");}}
  async function snooze(x:ReminderRecord,hours:number){if(!user)return;try{await snoozeReminder(user.uid,x.id,localDateTime(new Date(Date.now()+hours*3600000)));await refresh();}catch{setError("The reminder could not be snoozed.");}}
  async function remove(x:ReminderRecord){if(!user||!window.confirm(`Delete “${x.title}”?`))return;try{await removeReminder(user.uid,x.id);await refresh();}catch{setError("The reminder could not be deleted.");}}
  return <div className="page-stack">
