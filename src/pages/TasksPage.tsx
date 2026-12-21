@@ -35,6 +35,14 @@ export function TasksPage() {
     finally { setLoading(false); }
   }, [user]);
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    if (!showForm) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") resetForm();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showForm]);
 
   const categories = useMemo(() => [...new Set(tasks.map((task) => task.category?.trim()).filter((value): value is string => Boolean(value)))].sort((a,b) => a.localeCompare(b)), [tasks]);
   const visibleTasks = useMemo(() => {
@@ -98,7 +106,7 @@ export function TasksPage() {
   return <div className="page-stack">
     <div className="page-heading-row"><div><div className="eyebrow">PERSONAL / TASKS</div><h1>Tasks</h1><p className="page-subtitle">Keep track of what needs your attention.</p></div><button className="primary-button" onClick={() => setShowForm(true)}><Plus size={16}/> New task</button></div>
     {error && <div className="form-error" role="alert">{error}</div>}
-    {showForm && <section className="surface-card task-form-card"><div className="section-heading"><div><div className="eyebrow">NEW ITEM</div><h2>Create a task</h2></div><button className="icon-button" onClick={resetForm} aria-label="Close form"><X size={18}/></button></div>
+    {showForm && <div className="task-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) resetForm(); }}><section className="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title"><div className="section-heading"><div><div className="eyebrow">NEW ITEM</div><h2 id="task-modal-title">Create a task</h2></div><button className="icon-button" onClick={resetForm} aria-label="Close form"><X size={18}/></button></div>
       <form className="task-form" onSubmit={submit}>
         <label>Task title<input required maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to be done?"/></label>
         <label>Description<textarea rows={3} maxLength={3000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Add useful details (optional)"/></label>
@@ -108,7 +116,7 @@ export function TasksPage() {
         <div className="task-subtask-editor"><div className="task-editor-heading">Links <span>{links.length}</span></div>{links.map((link, index) => <div className="task-link-editor" key={index}><input aria-label={`Link ${index + 1} URL`} type="url" value={link.url} onChange={(e) => updateLink(index, { url: e.target.value })} placeholder="https://example.com"/><input aria-label={`Link ${index + 1} label`} value={link.label} onChange={(e) => updateLink(index, { label: e.target.value })} placeholder="Link label (optional)"/><button type="button" className="icon-button" aria-label="Remove link" onClick={() => setLinks((current) => current.filter((_, i) => i !== index))}><X size={15}/></button></div>)}<button type="button" className="text-action" onClick={addLink}><Plus size={14}/> Add another link</button></div>
         <div className="form-actions"><button type="button" className="secondary-button" onClick={resetForm}>Cancel</button><button className="primary-button" type="submit">Save task</button></div>
       </form>
-    </section>}
+    </section></div>}
     <div className="task-filter-panel">
       <div className="task-toolbar"><div className="search-field"><Search size={17}/><input aria-label="Search tasks" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tasks, tags, links"/></div><span className="muted-label">{visibleTasks.length} of {tasks.length} tasks</span></div>
       <div className="task-filters"><label>Status<select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="all">All statuses</option>{Object.entries(statusLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>Priority<select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}><option value="all">All priorities</option>{priorities.map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label>Category<select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}><option value="all">All categories</option>{categories.map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label>Sort by<select value={sortBy} onChange={(e) => setSortBy(e.target.value)}><option value="created">Recently created</option><option value="due">Due date</option><option value="priority">Priority</option><option value="title">Title</option></select></label></div>
