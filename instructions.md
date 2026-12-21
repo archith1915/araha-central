@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the canonical product, architecture, engineering, and collaboration reference for Araha Central. Read it before making implementation decisions. Update it whenever an agreed requirement, dependency, architectural decision, or development rule changes.
 >
-> **Status (20 December 2026):** The public GitHub repository contains a partial React/Vite/TypeScript scaffold and the responsive application shell. Firebase project `araha-central` has been created by the user. Firebase Web App is registered; Authentication Email/Password, Firestore, Storage, and Firebase Hosting have been enabled by the user. Client SDK integration and initial sign-in/task implementation are committed; cloud build and Hosting deployment still require verification/configuration. The Firebase-provided Hosting domain will be used for initial testing; the custom domain will be connected only after readiness and approval. Do not assume Firebase credentials, mail accounts, or integrations are configured.
+> **Status (21 December 2026):** Araha Central is deployed and accessible on the Firebase-provided Hosting domain. The user has verified sign-in, Firestore access, task creation, and persistence after page refresh. Firestore rules were deployed separately and are owner-restricted. The task workspace has now been expanded in GitHub to support multiple HTTP(S) links, categories, tags, subtasks, search across task metadata, status/priority/category filters, and sorting. These latest changes still require a fresh Cloud Shell build and Hosting deployment, followed by browser verification. Do not connect the custom domain until the user approves.
 
 ## 1. Product identity
 
@@ -171,7 +171,7 @@ The following is product scope, not a claim that features are implemented.
 - Due dates and optional start dates.
 - Subtasks.
 - Recurring tasks and task-instance history.
-- Links/URLs on tasks: allow one or more links to be attached to a task, with an optional user-defined label. Display links clearly in task details and make them open safely in the browser. Validate URL schemes; allow only approved web schemes such as `https:` and `http:` (do not permit `javascript:` or other executable schemes). Decide during implementation whether links are structured fields or a child collection based on the expected number of links; do not overload the task description with link data.
+- Links/URLs on tasks: allow one or more links to be attached to a task, with an optional user-defined label. Display links clearly in task details and make them open safely in the browser. Validate URL schemes; allow only approved web schemes such as `https:` and `http:` (do not permit `javascript:` or other executable schemes). Current implementation stores links as a structured array on each task document; revisit a child collection only if real usage requires it.
 - Search, filters, sorting, and archive support.
 - Completing a recurring task should create/advance to a distinct occurrence while preserving history. Do not simply reopen the same completed task.
 
@@ -238,6 +238,14 @@ The following is product scope, not a claim that features are implemented.
 ### 6.11 Global search and settings
 - Global search across accessible modules, respecting encryption and local availability.
 - Settings for theme, timezone, notifications, encryption, backup, and integrations.
+
+### Task module implementation status (21 December 2026)
+- Existing task records remain compatible: missing optional fields are normalised to empty arrays/strings when read.
+- Current task model supports multiple labelled HTTP(S) links, category, comma-separated tags, and subtasks with completion state.
+- Task list supports text search across title, description, category, tags, link labels/URLs, and subtask titles; filters for status, priority, and category; and sorting by creation date, due date, priority, or title.
+- Subtask completion is persisted independently within the parent task document.
+- Recurring task rules and occurrence history are not yet implemented. Do not represent recurring tasks as complete until the recurrence model, generation rules, and history behaviour are built and tested.
+- The expanded task implementation must pass TypeScript, lint, unit tests, and production build in Cloud Shell/GitHub Actions before deployment.
 
 ## 7. Authentication and single-user access
 
