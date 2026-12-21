@@ -647,3 +647,17 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 - Editing a recurring event edits the entire series; deleting it deletes the entire series. Per-occurrence exceptions and edit-this-only are not implemented.
 - Week/day views, event reminders, timezone/locale settings, and read-only Google Calendar import remain outstanding.
 - The user must run the cloud build and test the deployed UI before this phase is considered verified. Do not describe the implementation as production-verified until then.
+
+
+## Central Reminders implementation — 21 December 2026
+
+- The Reminders route now renders a functional standalone reminder workspace.
+- Firestore data is scoped to each user's reminders subcollection. Fields include title, notes, due date/time, recurrence frequency/interval/end date, active/completed status, snooze time, and timestamps.
+- Supported recurrence: none, daily, weekly, monthly, yearly; configurable interval and optional end date.
+- Completing a recurring reminder advances its due date to the next occurrence. Once the configured end date is reached, it becomes completed.
+- Users can create, edit, complete, reopen, snooze for one hour, search, filter upcoming/overdue/completed/all, and delete reminders.
+- Snooze is a temporary override and does not alter the underlying recurrence schedule.
+- This first phase is an in-app reminder centre only. It does not send browser notifications, Android notifications, email, or background alerts. Reminders are visible when the user opens the app.
+- Task due dates and calendar event times are not yet automatically surfaced as linked reminders. Integration is a subsequent step and must not duplicate task or calendar records.
+- No Cloud Functions, scheduled jobs, new Firebase services, external APIs, or additional paid infrastructure were introduced.
+- Validation/deployment status: awaiting user Cloud Shell build and live UI verification.
