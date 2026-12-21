@@ -30,6 +30,19 @@ Do not create a separate API server merely because an API subdomain is reserved.
 4. **Progressive delivery:** Build a working, testable foundation and deliver modules in phases. Do not generate disconnected placeholder screens.
 5. **Maintainability:** Keep business logic out of UI components. Use typed models, feature boundaries, reusable services, and explicit validation.
 6. **No silent scope changes:** Ask before changing an agreed requirement, replacing an approved technology, removing a feature, or introducing a paid dependency/service.
+
+### Cost governance (approved 21 December 2026)
+
+- Firebase remains on the **Blaze (pay-as-you-go) plan**. Do not downgrade or change the billing plan unless the user explicitly asks.
+- The objective is minimum practical total cost while preserving the approved product requirements, security, reliability, and user experience. Do not interpret this as a requirement to avoid every paid service.
+- Before adding or enabling a service, API, integration, scheduled job, database feature, or third-party dependency that may increase charges, check current pricing and explain the expected incremental cost and relevant free allowances. Obtain the user's approval when the cost is material, recurring, difficult to estimate, or introduces a new billable resource.
+- Prefer existing Firebase/GitHub capabilities and usage-based services over duplicative infrastructure. Do not create always-on compute, duplicate environments, unnecessary functions, excessive scheduled invocations, or redundant data pipelines.
+- Design for cost-efficient Firestore usage: query only required fields/documents where possible, paginate, avoid listener fan-out and unbounded real-time listeners, debounce search, batch writes appropriately, and avoid repeated reads caused by UI re-rendering.
+- Minimise Storage egress and retained data; define sensible upload limits and avoid unnecessary copies or repeated downloads.
+- Monitor Firebase usage and billing. Budget alerts are notifications, not hard spending caps; where practical, add usage limits, quotas, rate limits, and operational safeguards as separate controls.
+- Never assume a Firebase feature is free because the project is on Blaze or because a free allowance exists. Verify current pricing, quotas, regional pricing, and likely usage before implementation.
+- Do not enable a paid Google Cloud product or a new billable API merely to simplify deployment if a lower-cost supported alternative exists. Explain trade-offs before proceeding.
+- Do not promise a fixed bill unless usage is bounded and the pricing model supports that conclusion.
 7. **No false completion:** Do not describe mock data, UI-only controls, or unfinished integrations as functional.
 8. **Security over convenience:** Never put privileged credentials or secrets in frontend code, mobile bundles, Git history, or public documentation.
 
@@ -438,7 +451,7 @@ When providing code or editing project files:
 - Do not force-push, rewrite repository history, delete branches, or overwrite production files without explicit approval.
 - Before suggesting a command that deletes files/resources or resets state, explain its impact and obtain confirmation.
 - Firebase client configuration is not a substitute for security rules. Protect all data with Firestore Rules, Storage Rules, Authentication, and server-side authorisation.
-- Cloud Functions using the Admin SDK bypass Firestore Security Rules; every function must independently verify authentication, authorisation, input, and ownership.
+- Cloud Functions using the Admin SDK bypass Firestore Security Rules; every function must independently verify authentication, authorisation, input, and ownership. Create Functions only for requirements that genuinely need trusted server-side execution, and assess their invocation, compute, and network costs first.
 
 ## 16. Security and deployment checklist
 
@@ -565,11 +578,11 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 | API subdomain | Proposed: api.central.araha.co.in |
 | Firebase project | Created: `araha-central` |
 | Firebase Web App registration/configuration | Registered; client configuration committed to app |
-| Firebase Hosting deployment | Hosting enabled in Console; CI deployment credentials/workflow pending; use Firebase-provided domain first |
-| React/Vite/TypeScript foundation | Scaffold, Firebase SDK, sign-in gate, and initial task CRUD committed; CI validation pending |
-| Firebase Authentication | Email/Password enabled; sign-in-only client flow committed; owner allowlist still pending |
-| Firestore | Database created; authenticated per-UID rules committed; single-owner UID restriction and deployment verification pending |
-| Firebase Storage | Bucket created; per-UID access rules committed; deployment verification pending |
+| Firebase Hosting deployment | Hosting enabled; GitHub Actions deployment workflow added; authentication method and first successful deployment require verification; use Firebase-provided domain first |
+| React/Vite/TypeScript foundation | Scaffold, Firebase SDK, sign-in gate, and initial task CRUD committed; CI workflow added; verify latest run before treating checks as passing |
+| Firebase Authentication | Email/Password enabled; sign-in-only client flow committed; owner-restricted rules are in place and require deployment verification |
+| Firestore | Database created; owner-restricted rules committed; deployment and access tests require verification |
+| Firebase Storage | Bucket created; owner-restricted rules committed; deployment and access tests require verification |
 | Cloud Functions | Not configured |
 | Capacitor Android project | Not started |
 | Google Calendar integration | Approved: one-way read-only fetch/import initially; no Google-side create/update/delete |
@@ -581,7 +594,7 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 
 - Firebase Project ID: `araha-central` (provided by the user on 20 December 2026).
 - Firebase Hosting initial preview domain: use the Firebase-provided `araha-central.web.app` / `araha-central.firebaseapp.com` domain after Hosting is initialised; do not connect the custom domain yet.
-- Do not assume the Firebase Web App has been registered or that client configuration values are available. Obtain the Web App configuration from Firebase Console before setting GitHub Actions secrets or deploying.
+- The Firebase Web App is registered and its public client configuration is already stored in `.env.example`. Do not request it again. Keep privileged credentials out of the repository.
 
 
 ### Firebase Web App configuration
@@ -591,7 +604,7 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 - Firebase Analytics is initialised only when a measurement ID is present and the browser supports it.
 - Client Firebase configuration is not a privileged secret. Never commit service-account JSON, Admin SDK credentials, private keys, or SMTP secrets.
 - CI/deployment must receive the Vite configuration through GitHub Actions repository variables or another approved build-time configuration mechanism. Do not assume `.env.example` is automatically loaded in GitHub Actions.
-- Firestore and Storage rules remain deny-all until authenticated user-scoped rules are implemented and tested.
+- Firestore and Storage use owner-restricted rules committed in the repository; verify the deployed rules and test both allowed and denied access before production use.
 
 
 ### Current implementation notes (20 December 2026)
