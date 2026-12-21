@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ChevronLeft, ChevronRight, Plus, X, CalendarDays, MapPin, Clock3, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, X, CalendarDays, Trash2 } from "lucide-react";
 import { useAuth } from "../providers/AuthProvider";
 import { createCalendarEvent, deleteCalendarEvent, listCalendarEvents, updateCalendarEvent, type CalendarEvent, type CalendarEventInput } from "../lib/calendar";
 
