@@ -3,6 +3,7 @@ import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { SelectField, SelectItem } from "../components/ui/select";
 import { Checkbox } from "../components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
 import { ChevronLeft,ChevronRight,Plus,X,CalendarDays,Trash2,Pencil,MapPin,Repeat2 } from "lucide-react";
 import { useAuth } from "../providers/AuthProvider";
