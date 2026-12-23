@@ -24,7 +24,8 @@ describe("Araha Central Radix application", () => {
         <MemoryRouter><App /></MemoryRouter>
       </QueryClientProvider>
     );
-    expect(await screen.findByText("Good to have you here.")).toBeInTheDocument();
-    expect(screen.getByText("Your personal workspace")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "A little more clarity." })).toBeInTheDocument();
+    expect(screen.getByText("Your priorities, schedule, and things worth remembering — together.")).toBeInTheDocument();
+    expect(screen.getByText("Open tasks")).toBeInTheDocument();
   });
 });
