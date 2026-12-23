@@ -328,3 +328,86 @@ h1 { margin: 10px 0 8px; font-family: Georgia, "Times New Roman", serif; font-si
 .reminder-recurrence input,.reminder-recurrence select{width:100%;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px}
 .reminder-recurrence p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:650px){.reminder-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.reminder-row{align-items:flex-start;flex-wrap:wrap}.reminder-actions{width:100%;justify-content:flex-end}.reminder-copy{width:calc(100% - 55px)}}
+
+
+/* Araha Central design tokens: semantic theme layer */
+:root {
+  color-scheme: light;
+  --page: #f7f7f4;
+  --surface: #ffffff;
+  --surface-soft: #f1f1ec;
+  --text: #24251f;
+  --muted: #85867e;
+  --line: #e9e9e2;
+  --accent: #65745d;
+  --accent-dark: #52624a;
+  --accent-soft: #edf1e9;
+  --focus-ring: color-mix(in srgb, var(--accent) 48%, transparent);
+  --shadow: 0 10px 30px rgba(35, 38, 29, .035);
+}
+:root.dark {
+  color-scheme: dark;
+  --page: #171914;
+  --surface: #20231e;
+  --surface-soft: #292d26;
+  --text: #edeee8;
+  --muted: #9a9e91;
+  --line: #34382f;
+  --accent: #a5b498;
+  --accent-dark: #c1d0b5;
+  --accent-soft: #2b3428;
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --shadow: 0 10px 30px rgba(0, 0, 0, .12);
+}
+:root.sepia {
+  color-scheme: light;
+  --page: #f3ebdd;
+  --surface: #faf5eb;
+  --surface-soft: #e8ddca;
+  --text: #483d30;
+  --muted: #897b68;
+  --line: #dfd2bd;
+  --accent: #718064;
+  --accent-dark: #59684d;
+  --accent-soft: #e8eadf;
+  --focus-ring: color-mix(in srgb, var(--accent) 48%, transparent);
+  --shadow: 0 10px 30px rgba(72, 61, 48, .045);
+}
+:root, :root * {
+  scrollbar-color: var(--line) transparent;
+}
+:root :focus-visible {
+  outline-color: var(--focus-ring);
+}
+:root.sepia .welcome-panel {
+  border-color: #e2d7c4;
+  background: linear-gradient(112deg, #eee5d4 0%, #f5eddf 58%, #e9e1d1 100%);
+}
+:root.sepia .welcome-panel h2 { color: #483d30; }
+:root.sepia .welcome-panel p { color: #897b68; }
+:root.sepia .welcome-kicker { color: #718064; }
+:root.sepia .brand-mark { background: #718064; }
+:root.sepia .primary-button { background: #718064; }
+:root.sepia .primary-button:not(:disabled):hover { background: #59684d; }
+:root.sepia .setup-banner {
+  border-color: #dfd2bd;
+  background: #f5eddf;
+  color: #766b4d;
+}
+.theme-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+}
+.theme-option { width: 31px; height: 31px; }
+.theme-option-active { background: var(--accent-soft); color: var(--accent-dark); }
+@media (max-width: 760px) {
+  .mobile-header .theme-control { margin-top: 0; border: 0; background: transparent; }
+  .mobile-header .theme-option { width: 29px; height: 32px; }
+}
