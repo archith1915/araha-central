@@ -25,13 +25,13 @@ function occursOn(event: CalendarEvent, date: Dayjs): boolean {
   if (date.isBefore(start, "day")) return false;
   if (recurrence.until && date.format("YYYY-MM-DD") > recurrence.until) return false;
   const interval = Math.max(1, recurrence.interval || 1);
-  if (recurrence.frequency === "daily") return date.diff(start, "day") % interval === 0;
+  if (recurrence.frequency === "daily") return date.startOf("day").diff(start.startOf("day"), "day") % interval === 0;
   if (recurrence.frequency === "weekly") {
     const weeks = date.startOf("week").diff(start.startOf("week"), "week");
     return weeks >= 0 && weeks % interval === 0 && date.day() === start.day();
   }
   if (recurrence.frequency === "monthly") {
-    const months = date.diff(start, "month");
+    const months = (date.year() - start.year()) * 12 + date.month() - start.month();
     return months >= 0 && months % interval === 0 && date.date() === start.date();
   }
   const years = date.year() - start.year();
@@ -191,6 +191,7 @@ export function CalendarPage() {
       <Card title="Calendar" extra={
         <Space>
           <Segmented value={view} onChange={(value) => setView(value as "month" | "agenda")} options={[{ label: "Month", value: "month" }, { label: "Agenda", value: "agenda" }]} />
+          <DatePicker picker="month" value={selectedDate} onChange={(date) => date && setSelectedDate(date)} />
           <Button type="primary" icon={<PlusOutlined />} onClick={() => openCreate()}>New event</Button>
         </Space>
       }>
