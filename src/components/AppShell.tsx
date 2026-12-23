@@ -14,7 +14,7 @@ const primaryLinks = [
   { to: "/", label: "Overview", icon: Home, end: true },
   { to: "/tasks", label: "Tasks", icon: CheckSquare },
   { to: "/calendar", label: "Calendar", icon: CalendarDays },
-  { to: "/reminders", label: "Reminders", icon: Bell }
+  { to: "/notifications", label: "Notifications", icon: Bell }
 ];
 const workspaceLinks = [
   { to: "/journal", label: "Journal", icon: NotebookPen },
