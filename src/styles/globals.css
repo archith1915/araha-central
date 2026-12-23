@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 222.2 47.4% 11.2%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 222.2 84% 4.9%;
+  --radius: 0.5rem;
+}
+.dark {
+  color-scheme: dark;
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 210 40% 98%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 212.7 26.8% 83.9%;
+}
+:root.sepia {
+  --background: 40 20% 96%;
+  --foreground: 30 8% 16%;
+  --card: 40 20% 98%;
+  --card-foreground: 30 8% 16%;
+  --popover: 40 20% 98%;
+  --popover-foreground: 30 8% 16%;
+  --primary: 30 8% 16%;
+  --primary-foreground: 40 20% 98%;
+  --secondary: 40 12% 90%;
+  --secondary-foreground: 30 8% 16%;
+  --muted: 40 12% 90%;
+  --muted-foreground: 30 5% 42%;
+  --accent: 40 12% 90%;
+  --accent-foreground: 30 8% 16%;
+  --border: 35 10% 84%;
+  --input: 35 10% 84%;
+  --ring: 30 8% 16%;
+}
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+* { border-color: hsl(var(--border)); box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.ac-shell { display:flex; min-height:100vh; background:hsl(var(--background)); color:hsl(var(--foreground)); }
+.ac-sidebar { position:fixed; inset:0 auto 0 0; z-index:30; display:flex; flex-direction:column; width:256px; border-right:1px solid hsl(var(--border)); background:hsl(var(--background)); padding:16px; }
+.ac-sidebar-brand { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 8px 14px; }
+.ac-brand-mark { display:grid; width:36px; height:36px; place-items:center; border-radius:8px; background:hsl(var(--primary)); color:hsl(var(--primary-foreground)); font-weight:600; }
+.ac-brand-name { font-size:18px; font-weight:650; letter-spacing:-.5px; }
+.ac-brand-name span { color:hsl(var(--muted-foreground)); }
+.ac-brand-caption { font-size:9px; letter-spacing:2px; color:hsl(var(--muted-foreground)); }
+.ac-sidebar-scroll { flex:1; overflow:auto; padding:18px 0; }
+.ac-nav-label { padding:0 10px 8px; color:hsl(var(--muted-foreground)); font-size:11px; font-weight:600; }
+.ac-nav-link { display:flex; align-items:center; gap:10px; min-height:36px; margin:2px 0; padding:0 10px; border-radius:6px; color:hsl(var(--muted-foreground)); font-size:14px; }
+.ac-nav-link svg { width:16px; height:16px; }
+.ac-nav-link:hover { background:hsl(var(--accent)); color:hsl(var(--accent-foreground)); }
+.ac-nav-link-active { background:hsl(var(--accent)); color:hsl(var(--accent-foreground)); font-weight:500; }
+.ac-sidebar-footer { padding-top:12px; }
+.ac-account { display:flex; align-items:center; gap:10px; margin-top:12px; padding:10px 4px 0; }
+.ac-main { display:flex; flex:1; min-width:0; flex-direction:column; margin-left:256px; }
+.ac-header { position:sticky; top:0; z-index:20; display:flex; align-items:center; min-height:64px; gap:16px; padding:0 24px; border-bottom:1px solid hsl(var(--border)); background:hsl(var(--background)); }
+.ac-content { width:100%; max-width:1440px; flex:1; margin:0 auto; padding:28px 32px 40px; }
+.ac-command-overlay { position:fixed; inset:0; z-index:100; display:flex; justify-content:center; align-items:flex-start; padding:15vh 16px 24px; background:rgba(0,0,0,.45); }
+.ac-command-dialog { width:min(100%,560px); overflow:hidden; border:1px solid hsl(var(--border)); border-radius:var(--radius); background:hsl(var(--popover)); box-shadow:0 20px 60px rgba(0,0,0,.2); }
+@media(max-width:767px) { .ac-sidebar { display:none; } .ac-main { margin-left:0; } .ac-header { min-height:56px; padding:0 12px; } .ac-content { padding:20px 16px 32px; } }
