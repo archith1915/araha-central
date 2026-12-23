@@ -1,10 +1,40 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ExternalLink, Plus, Search, Trash2, X, ListChecks } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert, Button, Card, Checkbox, DatePicker, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag, Typography, message } from "antd";
+import type { TableProps } from "antd";
+import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
+import dayjs, { type Dayjs } from "dayjs";
 import { useAuth } from "../providers/AuthProvider";
-import { createTask, listTasks, removeTask, updateTask, type TaskPriority, type TaskRecord, type TaskStatus, type TaskLink, type TaskSubtask } from "../lib/tasks";
+import { createTask, listTasks, removeTask, updateTask, type TaskLink, type TaskPriority, type TaskRecord, type TaskStatus, type TaskSubtask } from "../lib/tasks";
 
-const priorities: TaskPriority[] = ["low", "medium", "high", "urgent"];
-const statusLabels: Record<TaskStatus, string> = { todo: "To do", in_progress: "In progress", completed: "Completed" };
+type TaskFormValues = {
+  title: string;
+  description?: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+  category?: string;
+  dueAt?: Dayjs | null;
+  tags?: string;
+  links?: TaskLink[];
+  subtasks?: { title: string }[];
+};
+
+const priorityOptions = [
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium" },
+  { value: "high", label: "High" },
+  { value: "urgent", label: "Urgent" }
+];
+const statusOptions = [
+  { value: "todo", label: "To do" },
+  { value: "in_progress", label: "In progress" },
+  { value: "completed", label: "Completed" }
+];
+const priorityColor: Record<TaskPriority, string> = {
+  low: "default",
+  medium: "blue",
+  high: "orange",
+  urgent: "red"
+};
 
 export function TasksPage() {
   const { user } = useAuth();
@@ -16,123 +46,273 @@ export function TasksPage() {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [sortBy, setSortBy] = useState("created");
-  const [showForm, setShowForm] = useState(false);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>("medium");
-  const [dueAt, setDueAt] = useState("");
-  const [category, setCategory] = useState("");
-  const [tagsText, setTagsText] = useState("");
-  const [links, setLinks] = useState<TaskLink[]>([]);
-  const [subtasks, setSubtasks] = useState<string[]>([]);
-  const [newSubtask, setNewSubtask] = useState("");
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<TaskRecord | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [form] = Form.useForm<TaskFormValues>();
 
   const refresh = useCallback(async () => {
     if (!user) return;
-    setLoading(true); setError("");
-    try { setTasks(await listTasks(user.uid)); }
-    catch { setError("Tasks could not be loaded. Check your connection and Firestore access."); }
-    finally { setLoading(false); }
-  }, [user]);
-  useEffect(() => { void refresh(); }, [refresh]);
-  useEffect(() => {
-    if (!showForm) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") resetForm();
+    setLoading(true);
+    setError("");
+    try {
+      setTasks(await listTasks(user.uid));
+    } catch {
+      setError("Tasks could not be loaded. Check your connection and Firestore access.");
+    } finally {
+      setLoading(false);
     }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showForm]);
+  }, [user]);
 
-  const categories = useMemo(() => [...new Set(tasks.map((task) => task.category?.trim()).filter((value): value is string => Boolean(value)))].sort((a,b) => a.localeCompare(b)), [tasks]);
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const categories = useMemo(
+    () => [...new Set(tasks.map((task) => task.category?.trim()).filter((value): value is string => Boolean(value)))].sort(),
+    [tasks]
+  );
+
   const visibleTasks = useMemo(() => {
     const needle = search.trim().toLowerCase();
     const filtered = tasks.filter((task) => {
-      const searchable = [task.title, task.description, task.category ?? "", ...(task.tags ?? []), ...(task.links ?? []).flatMap((link) => [link.label, link.url]), ...(task.subtasks ?? []).map((item) => item.title)].join(" ").toLowerCase();
+      const searchable = [
+        task.title,
+        task.description,
+        task.category ?? "",
+        ...(task.tags ?? []),
+        ...(task.links ?? []).flatMap((link) => [link.label, link.url]),
+        ...(task.subtasks ?? []).map((item) => item.title)
+      ].join(" ").toLowerCase();
       return (!needle || searchable.includes(needle))
         && (statusFilter === "all" || task.status === statusFilter)
         && (priorityFilter === "all" || task.priority === priorityFilter)
         && (categoryFilter === "all" || task.category === categoryFilter);
     });
-    return filtered.sort((a,b) => {
+    return filtered.sort((a, b) => {
       if (sortBy === "due") return (a.dueAt || "9999").localeCompare(b.dueAt || "9999");
-      if (sortBy === "priority") return priorities.indexOf(b.priority) - priorities.indexOf(a.priority);
+      if (sortBy === "priority") return priorityOptions.findIndex((item) => item.value === b.priority) - priorityOptions.findIndex((item) => item.value === a.priority);
       if (sortBy === "title") return a.title.localeCompare(b.title);
       return (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0);
     });
   }, [tasks, search, statusFilter, priorityFilter, categoryFilter, sortBy]);
 
-  function resetForm() {
-    setTitle(""); setDescription(""); setPriority("medium"); setDueAt(""); setCategory(""); setTagsText("");
-    setLinks([]); setSubtasks([]); setNewSubtask(""); setShowForm(false);
-  }
-  function addLink() { setLinks((current) => [...current, { label: "", url: "" }]); }
-  function updateLink(index: number, patch: Partial<TaskLink>) {
-    setLinks((current) => current.map((link, i) => i === index ? { ...link, ...patch } : link));
-  }
-  function addSubtask() {
-    const value = newSubtask.trim();
-    if (!value) return;
-    setSubtasks((current) => [...current, value]); setNewSubtask("");
-  }
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!user || !title.trim()) return;
-    setError("");
-    try {
-      const cleanLinks = links.filter((link) => link.url.trim()).map((link) => ({ label: link.label.trim() || link.url.trim(), url: link.url.trim() }));
-      const cleanTags = [...new Set(tagsText.split(",").map((tag) => tag.trim()).filter(Boolean))];
-      const taskSubtasks: TaskSubtask[] = subtasks.map((value) => ({ id: crypto.randomUUID(), title: value, completed: false }));
-      await createTask(user.uid, { title: title.trim(), description: description.trim(), priority, status: "todo", dueAt, links: cleanLinks, category: category.trim(), tags: cleanTags, subtasks: taskSubtasks });
-      resetForm(); await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "Task could not be saved."); }
-  }
-  async function changeStatus(task: TaskRecord, status: TaskStatus) {
-    if (!user) return;
-    try { await updateTask(user.uid, task.id, { status }); await refresh(); }
-    catch { setError("Task status could not be updated."); }
-  }
-  async function toggleSubtask(task: TaskRecord, subtask: TaskSubtask) {
-    if (!user) return;
-    const updated = (task.subtasks ?? []).map((item) => item.id === subtask.id ? { ...item, completed: !item.completed } : item);
-    try { await updateTask(user.uid, task.id, { subtasks: updated }); await refresh(); }
-    catch { setError("Subtask could not be updated."); }
-  }
-  async function deleteTask(task: TaskRecord) {
-    if (!user || !window.confirm(`Delete “${task.title}”?`)) return;
-    try { await removeTask(user.uid, task.id); await refresh(); }
-    catch { setError("Task could not be deleted."); }
+  function startCreate() {
+    setEditing(null);
+    form.resetFields();
+    form.setFieldsValue({ priority: "medium", status: "todo", links: [], subtasks: [] });
+    setOpen(true);
   }
 
-  return <div className="page-stack">
-    <div className="page-heading-row"><div><div className="eyebrow">PERSONAL / TASKS</div><h1>Tasks</h1><p className="page-subtitle">Keep track of what needs your attention.</p></div><button className="primary-button" onClick={() => setShowForm(true)}><Plus size={16}/> New task</button></div>
-    {error && <div className="form-error" role="alert">{error}</div>}
-    {showForm && <div className="task-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) resetForm(); }}><section className="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title"><div className="section-heading"><div><div className="eyebrow">NEW ITEM</div><h2 id="task-modal-title">Create a task</h2></div><button className="icon-button" onClick={resetForm} aria-label="Close form"><X size={18}/></button></div>
-      <form className="task-form" onSubmit={submit}>
-        <label>Task title<input required maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to be done?"/></label>
-        <label>Description<textarea rows={3} maxLength={3000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Add useful details (optional)"/></label>
-        <div className="task-form-row"><label>Priority<select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>{priorities.map((p) => <option key={p} value={p}>{p.charAt(0).toUpperCase()+p.slice(1)}</option>)}</select></label><label>Due date<input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)}/></label></div>
-        <div className="task-form-row"><label>Category<input maxLength={60} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Work, Personal, Learning"/></label><label>Tags<input maxLength={300} value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="Comma-separated tags"/></label></div>
-        <div className="task-subtask-editor"><div className="task-editor-heading">Subtasks <span>{subtasks.length}</span></div><div className="task-inline-add"><input value={newSubtask} onChange={(e) => setNewSubtask(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSubtask(); } }} placeholder="Add a step"/><button type="button" className="secondary-button" onClick={addSubtask}>Add</button></div>{subtasks.map((item, index) => <div className="task-draft-item" key={index}><span>{item}</span><button type="button" className="icon-button" aria-label={`Remove ${item}`} onClick={() => setSubtasks((current) => current.filter((_, i) => i !== index))}><X size={14}/></button></div>)}</div>
-        <div className="task-subtask-editor"><div className="task-editor-heading">Links <span>{links.length}</span></div>{links.map((link, index) => <div className="task-link-editor" key={index}><input aria-label={`Link ${index + 1} URL`} type="url" value={link.url} onChange={(e) => updateLink(index, { url: e.target.value })} placeholder="https://example.com"/><input aria-label={`Link ${index + 1} label`} value={link.label} onChange={(e) => updateLink(index, { label: e.target.value })} placeholder="Link label (optional)"/><button type="button" className="icon-button" aria-label="Remove link" onClick={() => setLinks((current) => current.filter((_, i) => i !== index))}><X size={15}/></button></div>)}<button type="button" className="text-action" onClick={addLink}><Plus size={14}/> Add another link</button></div>
-        <div className="form-actions"><button type="button" className="secondary-button" onClick={resetForm}>Cancel</button><button className="primary-button" type="submit">Save task</button></div>
-      </form>
-    </section></div>}
-    <div className="task-filter-panel">
-      <div className="task-toolbar"><div className="search-field"><Search size={17}/><input aria-label="Search tasks" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search tasks, tags, links"/></div><span className="muted-label">{visibleTasks.length} of {tasks.length} tasks</span></div>
-      <div className="task-filters"><label>Status<select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="all">All statuses</option>{Object.entries(statusLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>Priority<select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}><option value="all">All priorities</option>{priorities.map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label>Category<select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}><option value="all">All categories</option>{categories.map((value) => <option key={value} value={value}>{value}</option>)}</select></label><label>Sort by<select value={sortBy} onChange={(e) => setSortBy(e.target.value)}><option value="created">Recently created</option><option value="due">Due date</option><option value="priority">Priority</option><option value="title">Title</option></select></label></div>
-    </div>
-    {loading ? <div className="surface-card task-empty">Loading tasks…</div> : visibleTasks.length === 0 ? <div className="surface-card task-empty"><strong>{search || statusFilter !== "all" || priorityFilter !== "all" || categoryFilter !== "all" ? "No matching tasks" : "No tasks yet"}</strong><p>Adjust your filters or create a task to get started.</p></div> :
-      <div className="task-list">{visibleTasks.map((task) => {
-        const children = task.subtasks ?? [];
-        const doneCount = children.filter((item) => item.completed).length;
-        return <article className={`task-row ${task.status === "completed" ? "task-completed" : ""}`} key={task.id}>
-          <div className="task-main"><div className="task-title-line"><strong>{task.title}</strong><span className={`priority-pill priority-${task.priority}`}>{task.priority}</span>{task.category && <span className="task-category">{task.category}</span>}</div>{task.description && <p>{task.description}</p>}
-            {(task.tags ?? []).length > 0 && <div className="task-tag-list">{task.tags?.map((tag) => <span className="task-tag" key={tag}>#{tag}</span>)}</div>}
-            {children.length > 0 && <div className="task-subtask-list"><div className="task-subtask-progress"><ListChecks size={13}/>{doneCount}/{children.length} steps completed</div>{children.map((item) => <label className={`task-subtask ${item.completed ? "is-complete" : ""}`} key={item.id}><input type="checkbox" checked={item.completed} onChange={() => void toggleSubtask(task,item)}/><span>{item.title}</span></label>)}</div>}
-            <div className="task-meta">{task.dueAt && <span>Due {new Date(task.dueAt+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</span>}{(task.links ?? []).map((link,index) => <a key={link.url + index} href={link.url} target="_blank" rel="noopener noreferrer">{link.label || link.url}<ExternalLink size={12}/></a>)}</div>
-          </div>
-          <div className="task-actions"><select aria-label={`Status for ${task.title}`} value={task.status} onChange={(e) => void changeStatus(task,e.target.value as TaskStatus)}>{Object.entries(statusLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select><button className="icon-button danger-button" aria-label={`Delete ${task.title}`} onClick={() => void deleteTask(task)}><Trash2 size={16}/></button></div>
-        </article>;
-      })}</div>}
-  </div>;
+  function startEdit(task: TaskRecord) {
+    setEditing(task);
+    form.setFieldsValue({
+      title: task.title,
+      description: task.description,
+      priority: task.priority,
+      status: task.status,
+      category: task.category ?? "",
+      dueAt: task.dueAt ? dayjs(task.dueAt) : null,
+      tags: (task.tags ?? []).join(", "),
+      links: task.links ?? [],
+      subtasks: (task.subtasks ?? []).map((item) => ({ title: item.title }))
+    });
+    setOpen(true);
+  }
+
+  async function submit(values: TaskFormValues) {
+    if (!user) return;
+    setSaving(true);
+    try {
+      const links = (values.links ?? []).filter((link) => link.url?.trim()).map((link) => ({
+        label: link.label?.trim() || link.url.trim(),
+        url: link.url.trim()
+      }));
+      const tags = [...new Set((values.tags ?? "").split(",").map((tag) => tag.trim()).filter(Boolean))];
+      const subtasks: TaskSubtask[] = (values.subtasks ?? [])
+        .filter((item) => item.title?.trim())
+        .map((item, index) => ({
+          id: editing?.subtasks?.[index]?.id ?? crypto.randomUUID(),
+          title: item.title.trim(),
+          completed: editing?.subtasks?.[index]?.completed ?? false
+        }));
+      const payload = {
+        title: values.title.trim(),
+        description: values.description?.trim() ?? "",
+        priority: values.priority,
+        status: values.status,
+        category: values.category?.trim() ?? "",
+        dueAt: values.dueAt?.format("YYYY-MM-DD") ?? "",
+        links,
+        tags,
+        subtasks
+      };
+      if (editing) {
+        await updateTask(user.uid, editing.id, payload);
+        message.success("Task updated");
+      } else {
+        await createTask(user.uid, payload);
+        message.success("Task created");
+      }
+      setOpen(false);
+      setEditing(null);
+      form.resetFields();
+      await refresh();
+    } catch (cause) {
+      message.error(cause instanceof Error ? cause.message : "Task could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function changeStatus(task: TaskRecord, status: TaskStatus) {
+    if (!user) return;
+    try {
+      await updateTask(user.uid, task.id, { status });
+      await refresh();
+    } catch {
+      message.error("Task status could not be updated.");
+    }
+  }
+
+  async function toggleSubtask(task: TaskRecord, subtask: TaskSubtask, checked: boolean) {
+    if (!user) return;
+    const subtasks = (task.subtasks ?? []).map((item) => item.id === subtask.id ? { ...item, completed: checked } : item);
+    try {
+      await updateTask(user.uid, task.id, { subtasks });
+      await refresh();
+    } catch {
+      message.error("Subtask could not be updated.");
+    }
+  }
+
+  async function deleteTask(task: TaskRecord) {
+    if (!user) return;
+    try {
+      await removeTask(user.uid, task.id);
+      await refresh();
+      message.success("Task deleted");
+    } catch {
+      message.error("Task could not be deleted.");
+    }
+  }
+
+  const columns: TableProps<TaskRecord>["columns"] = [
+    {
+      title: "Task",
+      dataIndex: "title",
+      key: "title",
+      render: (value: string, task) => (
+        <Space direction="vertical">
+          <Typography.Text strong>{value}</Typography.Text>
+          {task.description && <Typography.Text type="secondary">{task.description}</Typography.Text>}
+          {(task.tags ?? []).map((tag) => <Tag key={tag}>{tag}</Tag>)}
+          {(task.links ?? []).map((link) => <Typography.Link key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label}</Typography.Link>)}
+        </Space>
+      )
+    },
+    { title: "Category", dataIndex: "category", key: "category", responsive: ["md"], render: (value?: string) => value || "—" },
+    { title: "Priority", dataIndex: "priority", key: "priority", render: (value: TaskPriority) => <Tag color={priorityColor[value]}>{value.toUpperCase()}</Tag> },
+    { title: "Due", dataIndex: "dueAt", key: "dueAt", responsive: ["sm"], render: (value: string) => value || "—" },
+    {
+      title: "Status",
+      dataIndex: "status",
+      key: "status",
+      render: (value: TaskStatus, task) => <Select value={value} options={statusOptions} onChange={(next: TaskStatus) => void changeStatus(task, next)} />
+    },
+    {
+      title: "Actions",
+      key: "actions",
+      render: (_, task) => (
+        <Space>
+          <Button type="text" icon={<EditOutlined />} aria-label="Edit task" onClick={() => startEdit(task)} />
+          <Popconfirm title="Delete this task?" onConfirm={() => void deleteTask(task)}>
+            <Button type="text" danger icon={<DeleteOutlined />} aria-label="Delete task" />
+          </Popconfirm>
+        </Space>
+      )
+    }
+  ];
+
+  return (
+    <Space direction="vertical">
+      <Typography.Title level={2}>Tasks</Typography.Title>
+      <Typography.Paragraph type="secondary">Keep track of what needs your attention.</Typography.Paragraph>
+      {error && <Alert type="error" showIcon message={error} />}
+      <Card>
+        <Space wrap>
+          <Input allowClear prefix={<SearchOutlined />} placeholder="Search tasks" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <Select value={statusFilter} onChange={setStatusFilter} options={[{ value: "all", label: "All statuses" }, ...statusOptions]} />
+          <Select value={priorityFilter} onChange={setPriorityFilter} options={[{ value: "all", label: "All priorities" }, ...priorityOptions]} />
+          <Select value={categoryFilter} onChange={setCategoryFilter} options={[{ value: "all", label: "All categories" }, ...categories.map((value) => ({ value, label: value }))]} />
+          <Select value={sortBy} onChange={setSortBy} options={[{ value: "created", label: "Newest first" }, { value: "due", label: "Due date" }, { value: "priority", label: "Priority" }, { value: "title", label: "Title" }]} />
+          <Button type="primary" icon={<PlusOutlined />} onClick={startCreate}>New task</Button>
+        </Space>
+        <Table
+          rowKey="id"
+          columns={columns}
+          dataSource={visibleTasks}
+          loading={loading}
+          pagination={{ pageSize: 10, showSizeChanger: true }}
+          expandable={{
+            expandedRowRender: (task) => (
+              <Space direction="vertical">
+                <Typography.Text strong>Subtasks</Typography.Text>
+                {(task.subtasks ?? []).length === 0 ? <Typography.Text type="secondary">No subtasks</Typography.Text> : (task.subtasks ?? []).map((subtask) => (
+                  <Checkbox key={subtask.id} checked={subtask.completed} onChange={(event) => void toggleSubtask(task, subtask, event.target.checked)}>{subtask.title}</Checkbox>
+                ))}
+              </Space>
+            )
+          }}
+        />
+      </Card>
+      <Modal
+        title={editing ? "Edit task" : "Create task"}
+        open={open}
+        onCancel={() => { setOpen(false); setEditing(null); form.resetFields(); }}
+        onOk={() => form.submit()}
+        confirmLoading={saving}
+        okText={editing ? "Save changes" : "Create task"}
+      >
+        <Form form={form} layout="vertical" onFinish={submit}>
+          <Form.Item name="title" label="Task title" rules={[{ required: true, whitespace: true }]}>
+            <Input maxLength={160} />
+          </Form.Item>
+          <Form.Item name="description" label="Description"><Input.TextArea rows={3} maxLength={3000} /></Form.Item>
+          <Form.Item name="status" label="Status" rules={[{ required: true }]}><Select options={statusOptions} /></Form.Item>
+          <Form.Item name="priority" label="Priority" rules={[{ required: true }]}><Select options={priorityOptions} /></Form.Item>
+          <Form.Item name="category" label="Category"><Input maxLength={60} /></Form.Item>
+          <Form.Item name="dueAt" label="Due date"><DatePicker /></Form.Item>
+          <Form.Item name="tags" label="Tags" extra="Separate tags with commas"><Input /></Form.Item>
+          <Form.List name="links">
+            {(fields, { add, remove }) => (
+              <Space direction="vertical">
+                <Typography.Text strong>Links</Typography.Text>
+                {fields.map(({ key, name, ...rest }) => (
+                  <Space key={key}>
+                    <Form.Item {...rest} name={[name, "label"]}><Input placeholder="Label" /></Form.Item>
+                    <Form.Item {...rest} name={[name, "url"]} rules={[{ type: "url" }]}><Input placeholder="https://example.com" /></Form.Item>
+                    <Button danger type="text" icon={<DeleteOutlined />} onClick={() => remove(name)} />
+                  </Space>
+                ))}
+                <Button type="dashed" onClick={() => add({ label: "", url: "" })}>Add link</Button>
+              </Space>
+            )}
+          </Form.List>
+          <Form.List name="subtasks">
+            {(fields, { add, remove }) => (
+              <Space direction="vertical">
+                <Typography.Text strong>Subtasks</Typography.Text>
+                {fields.map(({ key, name, ...rest }) => (
+                  <Space key={key}>
+                    <Form.Item {...rest} name={[name, "title"]}><Input placeholder="Subtask title" /></Form.Item>
+                    <Button danger type="text" icon={<DeleteOutlined />} onClick={() => remove(name)} />
+                  </Space>
+                ))}
+                <Button type="dashed" onClick={() => add({ title: "" })}>Add subtask</Button>
+              </Space>
+            )}
+          </Form.List>
+        </Form>
+      </Modal>
+    </Space>
+  );
 }
