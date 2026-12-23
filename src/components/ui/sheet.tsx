@@ -23,6 +23,6 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Co
   ({ className, children, side = "right", ...props }, ref) => <SheetPortal><SheetOverlay /><DialogPrimitive.Content ref={ref} className={cn("fixed z-50 flex flex-col gap-4 bg-background p-6 shadow-lg outline-none data-[state=open]:animate-in data-[state=closed]:animate-out", sideClasses[side], className)} {...props}>{children}<SheetClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"><X className="size-4" /><span className="sr-only">Close</span></SheetClose></DialogPrimitive.Content></SheetPortal>
 );
 SheetContent.displayName = DialogPrimitive.Content.displayName;
-const SheetTitle = DialogPrimitive.Title;
+const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => <div className={cn("flex flex-col space-y-2 text-center sm:text-left", className)} {...props} />;\nconst SheetTitle = DialogPrimitive.Title;
 const SheetDescription = DialogPrimitive.Description;
-export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetTitle, SheetDescription };
+export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetDescription };
