@@ -129,10 +129,10 @@ export function TasksPage() {
       const tags = [...new Set((values.tags ?? "").split(",").map((tag) => tag.trim()).filter(Boolean))];
       const subtasks: TaskSubtask[] = (values.subtasks ?? [])
         .filter((item) => item.title?.trim())
-        .map((item, index) => ({
-          id: editing?.subtasks?.[index]?.id ?? crypto.randomUUID(),
+        .map((item) => ({
+          id: editing?.subtasks?.find((existing) => existing.title === item.title.trim())?.id ?? crypto.randomUUID(),
           title: item.title.trim(),
-          completed: editing?.subtasks?.[index]?.completed ?? false
+          completed: editing?.subtasks?.find((existing) => existing.title === item.title.trim())?.completed ?? false
         }));
       const payload = {
         title: values.title.trim(),
