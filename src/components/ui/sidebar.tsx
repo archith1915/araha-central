@@ -5,7 +5,7 @@ import { PanelLeft } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
 import { Separator } from "./separator";
-import { Sheet, SheetContent } from "./sheet";
+import { Sheet, SheetContent, SheetTitle } from "./sheet";
 
 type SidebarContextValue = { openMobile: boolean; setOpenMobile: (open: boolean) => void };
 const SidebarContext = React.createContext<SidebarContextValue | null>(null);
@@ -25,7 +25,7 @@ function Sidebar({ children, className, ...props }: React.HTMLAttributes<HTMLEle
   return <>
     <aside data-slot="sidebar" className={cn("fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-sidebar text-sidebar-foreground md:flex", className)} {...props}>{children}</aside>
     <Sheet open={openMobile} onOpenChange={setOpenMobile}>
-      <SheetContent side="left" className="w-64 p-0 md:hidden"><div className="flex h-full flex-col">{children}</div></SheetContent>
+      <SheetContent side="left" className="w-64 p-0 md:hidden"><SheetTitle className="sr-only">Navigation</SheetTitle><div className="flex h-full flex-col">{children}</div></SheetContent>
     </Sheet>
   </>;
 }
