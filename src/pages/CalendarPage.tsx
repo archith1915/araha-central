@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Badge, Button, Calendar, DatePicker, Descriptions, Form, Input, List, Modal, Popconfirm, Select, Space, Tag, Typography, message } from "antd";
+import { Alert, Badge, Button, Calendar, Card, Checkbox, DatePicker, Descriptions, Form, Input, List, Modal, Popconfirm, Select, Space, Tag, Typography, message } from "antd";
 import type { CalendarProps } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
@@ -25,15 +25,6 @@ const recurrenceOptions = [
   { value: "monthly", label: "Monthly" },
   { value: "yearly", label: "Yearly" }
 ];
-
-function nextOccurrence(event: CalendarEvent, date: Dayjs): Dayjs | null {
-  const recurrence = event.recurrence;
-  if (!recurrence) return null;
-  const interval = Math.max(1, recurrence.interval || 1);
-  const next = date.add(interval, recurrence.frequency);
-  if (recurrence.until && next.format("YYYY-MM-DD") > recurrence.until) return null;
-  return next;
-}
 
 export function CalendarPage() {
   const { user } = useAuth();
@@ -164,20 +155,32 @@ export function CalendarPage() {
       <Typography.Title level={2}>Calendar</Typography.Title>
       <Typography.Paragraph type="secondary">Your schedule, appointments and recurring events.</Typography.Paragraph>
       {error && <Alert type="error" showIcon message={error} />}
-      <CardWithCalendar
-        loading={loading}
-        selectedDate={selectedDate}
-        onSelect={onSelect}
-        cellRender={cellRender}
-        onCreate={() => openCreate()}
-      />
-      <CardWithEvents
-        date={selectedDate}
-        events={selectedEvents}
-        onView={setSelectedEvent}
-        onEdit={openEdit}
-        onDelete={(event) => void removeEvent(event)}
-      />
+      <Card title="Month" extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openCreate()}>New event</Button>}>
+        {loading ? <Alert type="info" message="Loading calendar events…" /> : <Calendar value={selectedDate} onSelect={onSelect} cellRender={cellRender} />}
+      </Card>
+      <Card title={selectedDate.format("dddd, D MMMM YYYY")}>
+        {selectedEvents.length === 0 ? (
+          <Typography.Text type="secondary">No events scheduled for this day.</Typography.Text>
+        ) : (
+          <List
+            dataSource={selectedEvents}
+            renderItem={(event) => (
+              <List.Item actions={[
+                <Button key="view" type="link" onClick={() => setSelectedEvent(event)}>View</Button>,
+                <Button key="edit" type="link" onClick={() => openEdit(event)}>Edit</Button>,
+                <Popconfirm key="delete" title="Delete this event and its recurring series?" onConfirm={() => void removeEvent(event)}>
+                  <Button danger type="link">Delete</Button>
+                </Popconfirm>
+              ]}>
+                <List.Item.Meta
+                  title={event.title}
+                  description={`${event.allDay ? "All day" : `${dayjs(event.startAt).format("h:mm A")} – ${dayjs(event.endAt).format("h:mm A")}`}${event.location ? ` · ${event.location}` : ""}`}
+                />
+              </List.Item>
+            )}
+          />
+        )}
+      </Card>
       <Modal
         title={editing ? "Edit event" : "Create event"}
         open={open}
@@ -189,7 +192,7 @@ export function CalendarPage() {
           <Form.Item name="title" label="Event title" rules={[{ required: true, whitespace: true }]}><Input maxLength={160} /></Form.Item>
           <Form.Item name="description" label="Description"><Input.TextArea rows={3} /></Form.Item>
           <Form.Item name="location" label="Location"><Input /></Form.Item>
-          <Form.Item name="allDay" label="All day" valuePropName="checked"><Select options={[{ value: true, label: "Yes" }, { value: false, label: "No" }]} /></Form.Item>
+          <Form.Item name="allDay" valuePropName="checked"><Checkbox>All day event</Checkbox></Form.Item>
           <Form.Item name="startAt" label="Starts" rules={[{ required: true }]}><DatePicker showTime /></Form.Item>
           <Form.Item name="endAt" label="Ends" rules={[{ required: true }]}><DatePicker showTime /></Form.Item>
           <Form.Item name="frequency" label="Repeat"><Select options={recurrenceOptions} /></Form.Item>
@@ -203,13 +206,18 @@ export function CalendarPage() {
           </Form.Item>
         </Form>
       </Modal>
-      <Modal title="Event details" open={Boolean(selectedEvent)} onCancel={() => setSelectedEvent(null)} footer={[
-        <Button key="close" onClick={() => setSelectedEvent(null)}>Close</Button>,
-        <Button key="edit" icon={<EditOutlined />} onClick={() => selectedEvent && openEdit(selectedEvent)}>Edit</Button>,
-        <Popconfirm key="delete" title="Delete this event and its recurring series?" onConfirm={() => selectedEvent && void removeEvent(selectedEvent)}>
-          <Button danger icon={<DeleteOutlined />}>Delete</Button>
-        </Popconfirm>
-      ]}>
+      <Modal
+        title="Event details"
+        open={Boolean(selectedEvent)}
+        onCancel={() => setSelectedEvent(null)}
+        footer={[
+          <Button key="close" onClick={() => setSelectedEvent(null)}>Close</Button>,
+          <Button key="edit" icon={<EditOutlined />} onClick={() => selectedEvent && openEdit(selectedEvent)}>Edit</Button>,
+          <Popconfirm key="delete" title="Delete this event and its recurring series?" onConfirm={() => selectedEvent && void removeEvent(selectedEvent)}>
+            <Button danger icon={<DeleteOutlined />}>Delete</Button>
+          </Popconfirm>
+        ]}
+      >
         {selectedEvent && (
           <Descriptions column={1}>
             <Descriptions.Item label="Title">{selectedEvent.title}</Descriptions.Item>
@@ -222,59 +230,5 @@ export function CalendarPage() {
         )}
       </Modal>
     </Space>
-  );
-}
-
-function CardWithCalendar(props: {
-  loading: boolean;
-  selectedDate: Dayjs;
-  onSelect: CalendarProps<Dayjs>["onSelect"];
-  cellRender: CalendarProps<Dayjs>["cellRender"];
-  onCreate: () => void;
-}) {
-  return (
-    <Card title="Month" extra={<Button type="primary" icon={<PlusOutlined />} onClick={props.onCreate}>New event</Button>}>
-      <SpinIfLoading loading={props.loading}>
-        <Calendar value={props.selectedDate} onSelect={props.onSelect} cellRender={props.cellRender} />
-      </SpinIfLoading>
-    </Card>
-  );
-}
-
-function SpinIfLoading({ loading, children }: { loading: boolean; children: React.ReactNode }) {
-  return loading ? <Alert type="info" message="Loading calendar events…" /> : <>{children}</>;
-}
-
-function CardWithEvents(props: {
-  date: Dayjs;
-  events: CalendarEvent[];
-  onView: (event: CalendarEvent) => void;
-  onEdit: (event: CalendarEvent) => void;
-  onDelete: (event: CalendarEvent) => void;
-}) {
-  return (
-    <Card title={props.date.format("dddd, D MMMM YYYY")}>
-      {props.events.length === 0 ? (
-        <Typography.Text type="secondary">No events scheduled for this day.</Typography.Text>
-      ) : (
-        <List
-          dataSource={props.events}
-          renderItem={(event) => (
-            <List.Item actions={[
-              <Button key="view" type="link" onClick={() => props.onView(event)}>View</Button>,
-              <Button key="edit" type="link" onClick={() => props.onEdit(event)}>Edit</Button>,
-              <Popconfirm key="delete" title="Delete this event?" onConfirm={() => props.onDelete(event)}>
-                <Button danger type="link">Delete</Button>
-              </Popconfirm>
-            ]}>
-              <List.Item.Meta
-                title={event.title}
-                description={`${dayjs(event.startAt).format("h:mm A")} – ${dayjs(event.endAt).format("h:mm A")}${event.location ? ` · ${event.location}` : ""}`}
-              />
-            </List.Item>
-          )}
-        />
-      )}
-    </Card>
   );
 }
