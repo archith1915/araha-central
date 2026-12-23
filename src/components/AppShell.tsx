@@ -73,13 +73,15 @@ export function AppShell() {
   return (
     <Flex minHeight="100vh" gap="0">
       <Box
+        display={{ initial: "none", md: "block" }}
+        minHeight="100vh"
         width={expanded ? "256px" : "76px"}
         minWidth={expanded ? "256px" : "76px"}
         p="3"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
-        <Flex direction="column" height="100%" gap="4">
+        <Flex direction="column" minHeight="calc(100vh - 24px)" gap="4">
           <Flex align="center" justify={expanded ? "between" : "center"} gap="2" py="2">
             <Flex align="center" gap="3" minWidth="0">
               <Avatar fallback="A" radius="large" color="olive" size="3" />
@@ -206,12 +208,38 @@ export function AppShell() {
           </Container>
         </Box>
         <Separator size="4" />
-        <Box flexGrow="1" px="6" py="6">
+        <Box flexGrow="1" px="6" pt="6" pb={{ initial: "8", md: "6" }}>
           <Container size="4">
             <Outlet />
           </Container>
         </Box>
       </Flex>
+      <Box position="fixed" bottom="0" left="0" right="0" p="2" display={{ initial: "block", md: "none" }}>
+        <Flex justify="between" gap="1">
+          {[
+            { label: "Home", path: "/", icon: DashboardIcon },
+            { label: "Tasks", path: "/tasks", icon: CheckCircledIcon },
+            { label: "Calendar", path: "/calendar", icon: CalendarIcon },
+            { label: "Reminders", path: "/reminders", icon: BellIcon },
+            { label: "Settings", path: "/settings", icon: GearIcon }
+          ].map(({ label, path, icon: Icon }) => (
+            <Button
+              key={path}
+              size="2"
+              variant={isActive(path) ? "soft" : "ghost"}
+              color={isActive(path) ? "olive" : "gray"}
+              onClick={() => navigate(path)}
+              aria-label={label}
+              flexGrow="1"
+            >
+              <Flex direction="column" align="center" gap="1">
+                <Icon width="17" height="17" />
+                <Text size="1">{label}</Text>
+              </Flex>
+            </Button>
+          ))}
+        </Flex>
+      </Box>
     </Flex>
   );
 }
