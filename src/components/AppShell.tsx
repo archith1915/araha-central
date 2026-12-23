@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import {
   BookOpen, CalendarDays, CheckSquare, CreditCard, Home, Mail,
@@ -6,9 +6,9 @@ import {
   Sun, X, Bell
 } from "lucide-react";
 import { isFirebaseConfigured } from "../lib/firebase";
+import { useTheme, type ThemePreference } from "../providers/ThemeProvider";
 
 type AppShellProps = { children: ReactNode };
-type Theme = "light" | "dark";
 
 const primaryLinks = [
   { to: "/", label: "Overview", icon: Home, end: true },
@@ -38,19 +38,36 @@ function SidebarLink({ to, label, icon: Icon, end, onNavigate }: LinkItem & { on
   );
 }
 
+const themeOptions: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
+  { value: "light", label: "Light theme", icon: Sun },
+  { value: "dark", label: "Dark theme", icon: Moon },
+  { value: "sepia", label: "Sepia theme", icon: BookOpen },
+  { value: "system", label: "Use system theme", icon: PanelsTopLeft }
+];
+
 export function AppShell({ children }: AppShellProps) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem("araha-theme");
-    return saved === "dark" ? "dark" : "light";
-  });
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("araha-theme", theme);
-  }, [theme]);
-
+  const { preference, setPreference } = useTheme();
   const closeMobile = () => setMobileOpen(false);
+
+  const themeControl = (
+    <div className="theme-control" role="group" aria-label="Appearance">
+      {themeOptions.map(({ value, label, icon: Icon }) => (
+        <button
+          key={value}
+          type="button"
+          className={`icon-button theme-option ${preference === value ? "theme-option-active" : ""}`}
+          aria-label={label}
+          aria-pressed={preference === value}
+          title={label}
+          onClick={() => setPreference(value)}
+        >
+          <Icon size={16} />
+        </button>
+      ))}
+    </div>
+  );
+
   const navigation = (
     <>
       <div className="sidebar-brand">
@@ -72,10 +89,8 @@ export function AppShell({ children }: AppShellProps) {
         <div className="sidebar-user">
           <div className="avatar">A</div>
           <div className="sidebar-user-copy"><div className="sidebar-user-name">Personal workspace</div><div className="sidebar-user-status">Private account</div></div>
-          <button className="icon-button theme-toggle" aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-            {theme === "light" ? <Moon size={17} /> : <Sun size={17} />}
-          </button>
         </div>
+        {themeControl}
       </div>
     </>
   );
@@ -92,9 +107,7 @@ export function AppShell({ children }: AppShellProps) {
         <header className="mobile-header">
           <button className="icon-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={21} /></button>
           <div className="mobile-brand">araha<span>.</span> <small>CENTRAL</small></div>
-          <button className="icon-button" aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-            {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
+          {themeControl}
         </header>
         {!isFirebaseConfigured && <div className="setup-banner"><span className="setup-dot" /><span>Firebase is not connected yet. The application shell is ready; connect Firebase before enabling sign-in and live data.</span></div>}
         <main className="main-content">{children}</main>
