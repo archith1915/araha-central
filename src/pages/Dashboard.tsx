@@ -1,33 +1,37 @@
-import { CalendarDays, CheckCircle2, Clock3, CreditCard } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Card, Col, Row, Statistic, Typography, Button, Space, List, Tag, Spin } from "antd";
+import { CheckCircleOutlined, CalendarOutlined, BellOutlined, ClockCircleOutlined, ArrowRightOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { Button } from "../components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
-import { Separator } from "../components/ui/separator";
-
-const metrics = [
-  { title: "Tasks due today", value: "—", description: "Tasks requiring attention today", icon: CheckCircle2, path: "/tasks" },
-  { title: "Upcoming events", value: "—", description: "Events on your calendar", icon: CalendarDays, path: "/calendar" },
-  { title: "Pending reminders", value: "—", description: "Reminders awaiting action", icon: Clock3, path: "/reminders" },
-  { title: "Subscriptions", value: "—", description: "Tracked recurring services", icon: CreditCard, path: "/subscriptions" }
-];
+import { useAuth } from "../providers/AuthProvider";
+import { listTasks } from "../lib/tasks";
+import { listCalendarEvents } from "../lib/calendar";
+import { listReminders } from "../lib/reminders";
 
 export function Dashboard() {
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const [counts, setCounts] = useState({ tasks: 0, events: 0, reminders: 0 });
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!user) return;
+    Promise.all([listTasks(user.uid), listCalendarEvents(user.uid), listReminders(user.uid)])
+      .then(([tasks, events, reminders]) => setCounts({
+        tasks: tasks.filter((task) => task.status !== "completed").length,
+        events: events.length,
+        reminders: reminders.filter((reminder) => reminder.status === "active").length
+      })).finally(() => setLoading(false));
+  }, [user]);
   const date = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
-  return <div className="space-y-6">
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <div><h1 className="text-2xl font-semibold tracking-tight">Overview</h1><p className="text-sm text-muted-foreground">{date}</p></div>
-      <Button onClick={() => navigate("/tasks")}>View tasks</Button>
-    </div>
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {metrics.map(({title,value,description,icon:Icon,path})=><Card key={title}>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2"><CardTitle className="text-sm font-medium">{title}</CardTitle><Icon className="size-4 text-muted-foreground"/></CardHeader>
-        <CardContent><div className="text-2xl font-bold">{value}</div><p className="text-xs text-muted-foreground">{description}</p><Button variant="link" className="h-auto px-0 pt-3" onClick={()=>navigate(path)}>Open module</Button></CardContent>
-      </Card>)}
-    </div>
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card><CardHeader><CardTitle>Calendar</CardTitle><CardDescription>Your upcoming schedule.</CardDescription></CardHeader><CardContent className="flex min-h-40 flex-col items-center justify-center gap-2 text-center"><CalendarDays className="size-8 text-muted-foreground"/><p className="text-sm text-muted-foreground">Your calendar events will appear here.</p><Button variant="outline" onClick={()=>navigate("/calendar")}>Open calendar</Button></CardContent></Card>
-      <Card><CardHeader><CardTitle>Workspace</CardTitle><CardDescription>Open one of your personal modules.</CardDescription></CardHeader><CardContent className="space-y-2">{[{label:"Notes",path:"/notes"},{label:"Journal",path:"/journal"},{label:"Subscriptions",path:"/subscriptions"},{label:"Warranties",path:"/warranties"}].map((item,index)=><div key={item.path}><Button variant="ghost" className="w-full justify-start" onClick={()=>navigate(item.path)}>{item.label}</Button>{index!==3&&<Separator className="mt-2"/>}</div>)}</CardContent></Card>
-    </div>
-  </div>;
+  return <Space direction="vertical" size="large" style={{ width: "100%" }}>
+    <div><Typography.Title level={2}>Overview</Typography.Title><Typography.Text type="secondary">{date}</Typography.Text></div>
+    {loading ? <Spin /> : <Row gutter={[16, 16]}>
+      <Col xs={24} sm={12} xl={8}><Card><Statistic title="Open tasks" value={counts.tasks} prefix={<CheckCircleOutlined />} /><Button type="link" onClick={() => navigate("/tasks")}>View tasks <ArrowRightOutlined /></Button></Card></Col>
+      <Col xs={24} sm={12} xl={8}><Card><Statistic title="Calendar events" value={counts.events} prefix={<CalendarOutlined />} /><Button type="link" onClick={() => navigate("/calendar")}>Open calendar <ArrowRightOutlined /></Button></Card></Col>
+      <Col xs={24} sm={12} xl={8}><Card><Statistic title="Active reminders" value={counts.reminders} prefix={<BellOutlined />} /><Button type="link" onClick={() => navigate("/reminders")}>View reminders <ArrowRightOutlined /></Button></Card></Col>
+    </Row>}
+    <Row gutter={[16, 16]}>
+      <Col xs={24} lg={12}><Card title="Your workspace"><List dataSource={[["Notes","/notes"],["Journal","/journal"],["Subscriptions","/subscriptions"],["Warranties & Records","/warranties"],["Custom Pages","/pages"]]} renderItem={(item) => <List.Item actions={[<Button type="link" onClick={() => navigate(item[1])}>Open</Button>]}>{item[0]}</List.Item>} /></Card></Col>
+      <Col xs={24} lg={12}><Card title="Araha Central"><Typography.Paragraph type="secondary">A private workspace for your tasks, schedule, notes and personal records.</Typography.Paragraph><Tag icon={<ClockCircleOutlined />}>Personal workspace</Tag></Card></Col>
+    </Row>
+  </Space>;
 }

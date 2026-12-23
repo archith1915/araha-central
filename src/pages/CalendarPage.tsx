@@ -1,62 +1,52 @@
-import { Label } from "../components/ui/label";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Textarea } from "../components/ui/textarea";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../components/ui/select";
-import { Checkbox } from "../components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
-import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
-import { ChevronLeft,ChevronRight,Plus,X,CalendarDays,Trash2,Pencil,MapPin,Repeat2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Alert, Badge, Button, Calendar, DatePicker, Form, Input, Modal, Select, Space, Typography, message } from "antd";
+import type { CalendarProps } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
+import { PlusOutlined } from "@ant-design/icons";
 import { useAuth } from "../providers/AuthProvider";
-import { createCalendarEvent,deleteCalendarEvent,listCalendarEvents,updateCalendarEvent,type CalendarEvent,type CalendarEventInput,type RecurrenceFrequency } from "../lib/calendar";
-type View="month"|"agenda";
-type Occurrence={event:CalendarEvent;startAt:string;endAt:string};
-const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const pad=(n:number)=>String(n).padStart(2,"0");
-const key=(d:Date)=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const fromKey=(s:string)=>new Date(`${s}T12:00:00`);
-const monthLabel=(d:Date)=>new Intl.DateTimeFormat("en-IN",{month:"long",year:"numeric"}).format(d);
-const timeLabel=(s:string)=>new Intl.DateTimeFormat("en-IN",{hour:"numeric",minute:"2-digit"}).format(new Date(s));
-const dateLabel=(s:string)=>new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(fromKey(s.slice(0,10)));
-function occurs(e:CalendarEvent,d:Date):boolean {
- const r=e.recurrence;if(!r)return key(d)===e.startAt.slice(0,10);
- const start=fromKey(e.startAt.slice(0,10));const diff=Math.round((fromKey(key(d)).getTime()-start.getTime())/86400000);
- if(diff<0||(r.until&&key(d)>r.until))return false;
- const n=Math.max(1,r.interval||1);
- if(r.frequency==="daily")return diff%n===0;
- if(r.frequency==="weekly")return Math.floor(diff/7)%n===0&&d.getDay()===start.getDay();
- if(r.frequency==="monthly"){const m=(d.getFullYear()-start.getFullYear())*12+d.getMonth()-start.getMonth();return m>=0&&m%n===0&&d.getDate()===start.getDate();}
- const y=d.getFullYear()-start.getFullYear();return y>=0&&y%n===0&&d.getMonth()===start.getMonth()&&d.getDate()===start.getDate();
-}
-function expand(events:CalendarEvent[],from:Date,to:Date):Occurrence[] {
- const out:Occurrence[]=[];
- for(const event of events){const first=new Date(Math.max(fromKey(event.startAt.slice(0,10)).getTime(),from.getTime()));const duration=Math.max(0,new Date(event.endAt).getTime()-new Date(event.startAt).getTime());
- for(let d=new Date(first);d<=to;d.setDate(d.getDate()+1)){if(!occurs(event,d))continue;const k=key(d);const start=`${k}${event.startAt.slice(10)}`;const endDate=new Date(new Date(start).getTime()+duration);out.push({event,startAt:start,endAt:`${key(endDate)}T${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`});}}
- return out.sort((a,b)=>a.startAt.localeCompare(b.startAt));
-}
-export function CalendarPage(){
- const {user}=useAuth();const [events,setEvents]=useState<CalendarEvent[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [cursor,setCursor]=useState(()=>new Date());const [view,setView]=useState<View>("month");const [showForm,setShowForm]=useState(false);const [editing,setEditing]=useState<CalendarEvent|null>(null);const [selected,setSelected]=useState<Occurrence|null>(null);
- const [title,setTitle]=useState("");const [description,setDescription]=useState("");const [location,setLocation]=useState("");const [startAt,setStartAt]=useState("");const [endAt,setEndAt]=useState("");const [reminderAt,setReminderAt]=useState("");const [allDay,setAllDay]=useState(false);const [frequency,setFrequency]=useState<"none"|RecurrenceFrequency>("none");const [interval,setInterval]=useState(1);const [until,setUntil]=useState("");
- const today=key(new Date());
- const refresh=useCallback(async()=>{if(!user)return;setLoading(true);setError("");try{setEvents(await listCalendarEvents(user.uid));}catch{setError("Calendar events could not be loaded. Check your connection and Firestore access.");}finally{setLoading(false);}},[user]);
- useEffect(()=>{void refresh();},[refresh]);
- const firstOfMonth=new Date(cursor.getFullYear(),cursor.getMonth(),1);const gridStart=new Date(cursor.getFullYear(),cursor.getMonth(),1-firstOfMonth.getDay());const days=Array.from({length:42},(_,i)=>{const d=new Date(gridStart);d.setDate(gridStart.getDate()+i);return d;});const gridEnd=new Date(gridStart);gridEnd.setDate(gridStart.getDate()+41);
- const monthItems=useMemo(()=>expand(events,gridStart,gridEnd),[events,cursor]);const agendaItems=useMemo(()=>expand(events,new Date(cursor.getFullYear(),cursor.getMonth(),1),new Date(cursor.getFullYear(),cursor.getMonth()+1,0)),[events,cursor]);
- const byDay=useMemo(()=>{const m=new Map<string,Occurrence[]>();for(const o of monthItems){const k=o.startAt.slice(0,10);m.set(k,[...(m.get(k)??[]),o]);}return m;},[monthItems]);
- function reset(){setShowForm(false);setEditing(null);setTitle("");setDescription("");setLocation("");setStartAt("");setEndAt("");setReminderAt("");setAllDay(false);setFrequency("none");setInterval(1);setUntil("");}
- function newEvent(date=today){setEditing(null);setTitle("");setDescription("");setLocation("");setAllDay(false);setFrequency("none");setInterval(1);setUntil("");setReminderAt("");setStartAt(date+"T09:00");setEndAt(date+"T10:00");setSelected(null);setShowForm(true);}
- function editEvent(e:CalendarEvent){setEditing(e);setTitle(e.title);setDescription(e.description||"");setLocation(e.location||"");setStartAt(e.startAt);setEndAt(e.endAt);setReminderAt(e.reminderAt??"");setAllDay(e.allDay);setFrequency(e.recurrence?.frequency??"none");setInterval(e.recurrence?.interval??1);setUntil(e.recurrence?.until??"");setSelected(null);setShowForm(true);}
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!user||!title.trim()||!startAt||!endAt)return;if(new Date(endAt)<=new Date(startAt)){setError("End time must be after the start time.");return;}if(frequency!=="none"&&until&&until<startAt.slice(0,10)){setError("The recurrence end date cannot be before the event start date.");return;}
- const input:CalendarEventInput={title:title.trim(),description:description.trim(),location:location.trim(),startAt,endAt,allDay,reminderAt,recurrence:frequency==="none"?null:{frequency,interval:Math.max(1,interval),until:until||null}};
- try{if(editing)await updateCalendarEvent(user.uid,editing.id,input);else await createCalendarEvent(user.uid,input);reset();await refresh();}catch{setError("The event could not be saved.");}}
- async function remove(e:CalendarEvent){if(!user||!window.confirm(`Delete “${e.title}” and its entire recurring series?`))return;try{await deleteCalendarEvent(user.uid,e.id);setSelected(null);await refresh();}catch{setError("The event could not be deleted.");}}
- function shift(n:number){setCursor(c=>new Date(c.getFullYear(),c.getMonth()+n,1));}
- return <div className="space-y-8">
- <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">PERSONAL / CALENDAR</div><h1>Calendar</h1><p className="mt-2 text-sm text-muted-foreground">Your time, organised in one place.</p></div><Button className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50" onClick={()=>newEvent()}><Plus size={16}/> New event</Button></div>
- {error&&<div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error}</div>}
- <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><Button className="inline-flex size-9 items-center justify-center rounded-md border hover:bg-accent" onClick={()=>setCursor(new Date())}>Today</Button><Button className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" aria-label="Previous month" onClick={()=>shift(-1)}><ChevronLeft size={19}/></Button><Button className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" aria-label="Next month" onClick={()=>shift(1)}><ChevronRight size={19}/></Button><strong className="text-lg font-semibold">{monthLabel(cursor)}</strong></div><div className="inline-flex rounded-md border p-1"><Button variant={view==="month"?"secondary":"ghost"} onClick={()=>setView("month")}>Month</Button><Button variant={view==="agenda"?"secondary":"ghost"} onClick={()=>setView("agenda")}>Agenda</Button></div></div>
- {loading?<div className="rounded-lg border bg-card text-card-foreground shadow-sm flex min-h-40 flex-col items-center justify-center gap-2 p-6 text-center text-sm text-muted-foreground">Loading calendar…</div>:view==="month"?<div className="grid grid-cols-7 overflow-hidden rounded-lg border">{weekdays.map(d=><div className="border-b bg-muted p-2 text-center text-xs font-medium text-muted-foreground" key={d}>{d}</div>)}{days.map(d=>{const k=key(d);const items=byDay.get(k)??[];return <div key={k} className={`min-h-24 border-b border-r p-2 text-left ${d.getMonth()!==cursor.getMonth()?"bg-muted/30 text-muted-foreground":""} ${k===today?"bg-accent/40":""}`} onDoubleClick={()=>newEvent(k)}><div className="mb-2 text-xs text-muted-foreground">{d.getDate()}</div>{items.slice(0,3).map(o=><Button key={o.event.id} className="mb-1 block w-full truncate rounded bg-primary/10 px-2 py-1 text-left text-xs text-primary" title={o.event.title} onClick={()=>setSelected(o)}>{o.event.allDay?"":timeLabel(o.startAt)+" "}{o.event.title}</Button>)}{items.length>3&&<div className="text-xs text-muted-foreground">+{items.length-3} more</div>}</div>;})}</div>:<div className="space-y-2">{agendaItems.length===0?<div className="p-8 text-center text-sm text-muted-foreground">No events in {monthLabel(cursor)}. Use the arrows to browse other months.</div>:agendaItems.map(o=><article className="flex items-center gap-3 rounded-lg border p-3" key={o.event.id+o.startAt}><div className="w-20 shrink-0 text-xs text-muted-foreground">{new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"}).format(fromKey(o.startAt.slice(0,10)))}</div><div className="min-w-0 flex-1 text-sm"><strong>{o.event.title}</strong><span>{o.event.allDay?"All day":`${timeLabel(o.startAt)} – ${timeLabel(o.endAt)}`}{o.event.location?` · ${o.event.location}`:""}{o.event.recurrence?" · Repeats":""}</span></div><Button className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" aria-label={`View ${o.event.title}`} onClick={()=>setSelected(o)}><CalendarDays size={16}/></Button></article>)}</div>}
- {selected&&<Dialog open={Boolean(selected)} onOpenChange={(open)=>{if(!open)setSelected(null);}}><DialogContent showCloseButton={false} className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>{selected.event.title}</DialogTitle></DialogHeader><Button className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" aria-label="Close event details" onClick={()=>setSelected(null)}><X size={18}/></Button><div className="my-5 space-y-3 text-sm text-muted-foreground"><div><CalendarDays size={16}/><span>{dateLabel(selected.startAt)}{selected.event.allDay?" · All day":` · ${timeLabel(selected.startAt)} – ${timeLabel(selected.endAt)}`}</span></div>{selected.event.location&&<div><MapPin size={16}/><span>{selected.event.location}</span></div>}{selected.event.recurrence&&<div><Repeat2 size={16}/><span>Repeats {selected.event.recurrence.frequency}, every {selected.event.recurrence.interval}{selected.event.recurrence.until?` until ${selected.event.recurrence.until}`:" · indefinitely"}</span></div>}{selected.event.description&&<p>{selected.event.description}</p>}</div><div className="flex justify-end gap-2 pt-2"><Button className="inline-flex items-center justify-center rounded-md border bg-background px-3 py-2 text-sm hover:bg-accent" onClick={()=>void remove(selected.event)}><Trash2 size={14}/> Delete series</Button><Button className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50" onClick={()=>editEvent(selected.event)}><Pencil size={14}/> Edit event</Button></div></DialogContent></Dialog>}
- {showForm&&<Dialog open={showForm} onOpenChange={(open)=>{if(!open)reset();}}><DialogContent showCloseButton={false} className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>{editing?"Update event":"Create an event"}</DialogTitle></DialogHeader><Button className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" aria-label="Close event form" onClick={reset}><X size={18}/></Button><form className="space-y-4" onSubmit={submit}><Label className="grid gap-2">Event title<Input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} placeholder="What is happening?"/></Label><Label className="grid gap-2">Description<Textarea maxLength={3000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Additional details (optional)"/></Label><Label className="grid gap-2">Location<Input maxLength={200} value={location} onChange={e=>setLocation(e.target.value)} placeholder="Location (optional)"/></Label><Label className="grid gap-2">Reminder (optional)<Input type="datetime-local" value={reminderAt} onChange={e=>setReminderAt(e.target.value)}/><span className="text-xs text-muted-foreground">Stores your preferred alert time. Notification delivery is not enabled yet.</span></Label><Label className="flex items-center gap-2 text-sm"><Checkbox checked={allDay} onCheckedChange={(checked: boolean | "indeterminate")=>setAllDay(checked===true)}/> All-day event</Label><div className="grid gap-4 sm:grid-cols-2"><Label className="grid gap-2">Starts<Input required type="datetime-local" value={startAt} onChange={e=>setStartAt(e.target.value)}/></Label><Label className="grid gap-2">Ends<Input required type="datetime-local" value={endAt} onChange={e=>setEndAt(e.target.value)}/></Label></div><div className="space-y-3 rounded-md border p-4"><Label className="grid gap-2">Repeat<Select value={frequency} onValueChange={(value: string)=>setFrequency(value as typeof frequency)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Does not repeat</SelectItem><SelectItem value="daily">Daily</SelectItem><SelectItem value="weekly">Weekly</SelectItem><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="yearly">Yearly</SelectItem></SelectContent></Select></Label>{frequency!=="none"&&<><Label className="grid gap-2">Repeat every<Input type="number" min="1" max="365" value={interval} onChange={e=>setInterval(Number(e.target.value)||1)}/></Label><Label className="grid gap-2">End date (optional)<Input type="date" min={startAt.slice(0,10)} value={until} onChange={e=>setUntil(e.target.value)}/></Label><p>Leave the end date empty to repeat indefinitely.</p></>}</div><div className="flex justify-end gap-2 pt-2"><Button type="button" className="inline-flex items-center justify-center rounded-md border bg-background px-3 py-2 text-sm hover:bg-accent" onClick={reset}>Cancel</Button><Button className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50" type="submit">Save event</Button></div></form></DialogContent></Dialog>}
- </div>;
+import { createCalendarEvent, deleteCalendarEvent, listCalendarEvents, type CalendarEvent } from "../lib/calendar";
+
+export function CalendarPage() {
+  const { user } = useAuth();
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [selected, setSelected] = useState<Dayjs>(dayjs());
+  const [open, setOpen] = useState(false);
+  const [form] = Form.useForm();
+  const [loading, setLoading] = useState(true);
+  async function refresh() { if (!user) return; setLoading(true); try { setEvents(await listCalendarEvents(user.uid)); } catch { message.error("Calendar could not be loaded."); } finally { setLoading(false); } }
+  useEffect(() => { void refresh(); }, [user]);
+  const dateCellRender = (value: Dayjs) => {
+    const matches = events.filter((event) => dayjs(event.startAt).isSame(value, "day"));
+    return <ul>{matches.slice(0, 3).map((event) => <li key={event.id}><Badge status="processing" text={event.title} /></li>)}</ul>;
+  };
+  const onSelect: CalendarProps<Dayjs>["onSelect"] = (value) => setSelected(value);
+  async function submit(values: { title: string; description?: string; location?: string; startAt: Dayjs; endAt?: Dayjs; recurrence?: string }) {
+    if (!user) return;
+    try {
+      await createCalendarEvent(user.uid, {
+        title: values.title.trim(), description: values.description ?? "", location: values.location ?? "",
+        startAt: values.startAt.toISOString(), endAt: (values.endAt ?? values.startAt.add(1, "hour")).toISOString(),
+        allDay: false, reminderAt: "", recurrence: values.recurrence && values.recurrence !== "none" ? { frequency: values.recurrence as "daily" | "weekly" | "monthly" | "yearly", interval: 1, until: null } : null
+      });
+      setOpen(false); form.resetFields(); await refresh(); message.success("Event created");
+    } catch { message.error("Event could not be saved."); }
+  }
+  const selectedEvents = events.filter((event) => dayjs(event.startAt).isSame(selected, "day"));
+  return <Space direction="vertical" size="large" style={{ width: "100%" }}>
+    <Space style={{ width: "100%", justifyContent: "space-between" }} wrap><div><Typography.Title level={2}>Calendar</Typography.Title><Typography.Text type="secondary">Your schedule and recurring events.</Typography.Text></div><Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New event</Button></Space>
+    {loading && <Alert type="info" message="Loading calendar events…" />}
+    <Calendar value={selected} onSelect={onSelect} cellRender={(date, info) => info.type === "date" ? dateCellRender(date) : null} />
+    <Typography.Title level={4}>{selected.format("dddd, D MMMM YYYY")}</Typography.Title>
+    {selectedEvents.length ? selectedEvents.map((event) => <Alert key={event.id} type="info" showIcon message={event.title} description={event.location || event.description || dayjs(event.startAt).format("h:mm A")} action={<Button danger type="text" onClick={async () => { if (user) { await deleteCalendarEvent(user.uid, event.id); await refresh(); } }}>Delete</Button>} />) : <Typography.Text type="secondary">No events for this day.</Typography.Text>}
+    <Modal title="Create calendar event" open={open} onCancel={() => setOpen(false)} onOk={() => form.submit()} okText="Save event">
+      <Form form={form} layout="vertical" onFinish={submit}>
+        <Form.Item name="title" label="Event title" rules={[{ required: true }]}><Input /></Form.Item>
+        <Form.Item name="description" label="Description"><Input.TextArea rows={2} /></Form.Item>
+        <Form.Item name="location" label="Location"><Input /></Form.Item>
+        <Form.Item name="startAt" label="Starts" rules={[{ required: true }]}><DatePicker showTime style={{ width: "100%" }} /></Form.Item>
+        <Form.Item name="endAt" label="Ends"><DatePicker showTime style={{ width: "100%" }} /></Form.Item>
+        <Form.Item name="recurrence" label="Repeat"><Select options={[{ value: "none", label: "Does not repeat" }, ...["daily","weekly","monthly","yearly"].map((value) => ({ value, label: value[0].toUpperCase()+value.slice(1) }))]} /></Form.Item>
+      </Form>
+    </Modal>
+  </Space>;
 }

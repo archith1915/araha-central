@@ -1,19 +1,14 @@
-import { Label } from "../components/ui/label";
-import { Badge } from "../components/ui/badge";
-import { Card, CardContent } from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Textarea } from "../components/ui/textarea";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../components/ui/select";
-import { Checkbox } from "../components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ExternalLink, Plus, Search, Trash2, X, ListChecks } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert, Button, DatePicker, Form, Input, Modal, Select, Space, Table, Tag, Typography, Popconfirm, message } from "antd";
+import type { TableProps } from "antd";
+import { PlusOutlined, SearchOutlined, DeleteOutlined } from "@ant-design/icons";
+import dayjs, { type Dayjs } from "dayjs";
 import { useAuth } from "../providers/AuthProvider";
-import { createTask, listTasks, removeTask, updateTask, type TaskPriority, type TaskRecord, type TaskStatus, type TaskLink, type TaskSubtask } from "../lib/tasks";
+import { createTask, listTasks, removeTask, updateTask, type TaskPriority, type TaskRecord, type TaskStatus } from "../lib/tasks";
 
 const priorities: TaskPriority[] = ["low", "medium", "high", "urgent"];
-const statusLabels: Record<TaskStatus, string> = { todo: "To do", in_progress: "In progress", completed: "Completed" };
+const statusOptions = [{ value: "todo", label: "To do" }, { value: "in_progress", label: "In progress" }, { value: "completed", label: "Completed" }];
+const priorityColor: Record<TaskPriority, string> = { low: "default", medium: "blue", high: "orange", urgent: "red" };
 
 export function TasksPage() {
   const { user } = useAuth();
@@ -21,22 +16,9 @@ export function TasksPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [priorityFilter, setPriorityFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("created");
-  const [showForm, setShowForm] = useState(false);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>("medium");
-  const [dueAt, setDueAt] = useState("");
-  const [reminderAt, setReminderAt] = useState("");
-  const [category, setCategory] = useState("");
-  const [tagsText, setTagsText] = useState("");
-  const [links, setLinks] = useState<TaskLink[]>([]);
-  const [subtasks, setSubtasks] = useState<string[]>([]);
-  const [newSubtask, setNewSubtask] = useState("");
-
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form] = Form.useForm();
   const refresh = useCallback(async () => {
     if (!user) return;
     setLoading(true); setError("");
@@ -45,104 +27,62 @@ export function TasksPage() {
     finally { setLoading(false); }
   }, [user]);
   useEffect(() => { void refresh(); }, [refresh]);
-  useEffect(() => {
-    if (!showForm) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") resetForm();
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showForm]);
-
-  const categories = useMemo(() => [...new Set(tasks.map((task) => task.category?.trim()).filter((value): value is string => Boolean(value)))].sort((a,b) => a.localeCompare(b)), [tasks]);
-  const visibleTasks = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    const filtered = tasks.filter((task) => {
-      const searchable = [task.title, task.description, task.category ?? "", ...(task.tags ?? []), ...(task.links ?? []).flatMap((link) => [link.label, link.url]), ...(task.subtasks ?? []).map((item) => item.title)].join(" ").toLowerCase();
-      return (!needle || searchable.includes(needle))
-        && (statusFilter === "all" || task.status === statusFilter)
-        && (priorityFilter === "all" || task.priority === priorityFilter)
-        && (categoryFilter === "all" || task.category === categoryFilter);
-    });
-    return filtered.sort((a,b) => {
-      if (sortBy === "due") return (a.dueAt || "9999").localeCompare(b.dueAt || "9999");
-      if (sortBy === "priority") return priorities.indexOf(b.priority) - priorities.indexOf(a.priority);
-      if (sortBy === "title") return a.title.localeCompare(b.title);
-      return (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0);
-    });
-  }, [tasks, search, statusFilter, priorityFilter, categoryFilter, sortBy]);
-
-  function resetForm() {
-    setTitle(""); setDescription(""); setPriority("medium"); setDueAt(""); setReminderAt(""); setCategory(""); setTagsText("");
-    setLinks([]); setSubtasks([]); setNewSubtask(""); setShowForm(false);
-  }
-  function addLink() { setLinks((current) => [...current, { label: "", url: "" }]); }
-  function updateLink(index: number, patch: Partial<TaskLink>) {
-    setLinks((current) => current.map((link, i) => i === index ? { ...link, ...patch } : link));
-  }
-  function addSubtask() {
-    const value = newSubtask.trim();
-    if (!value) return;
-    setSubtasks((current) => [...current, value]); setNewSubtask("");
-  }
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!user || !title.trim()) return;
-    setError("");
+  const filtered = useMemo(() => tasks.filter((task) => [task.title, task.description, task.category ?? "", ...(task.tags ?? [])].join(" ").toLowerCase().includes(search.toLowerCase())), [tasks, search]);
+  async function submit(values: { title: string; description?: string; priority: TaskPriority; category?: string; dueAt?: Dayjs | null; reminderAt?: Dayjs | null; links?: { label?: string; url: string }[] }) {
+    if (!user) return;
+    setSaving(true);
     try {
-      const cleanLinks = links.filter((link) => link.url.trim()).map((link) => ({ label: link.label.trim() || link.url.trim(), url: link.url.trim() }));
-      const cleanTags = [...new Set(tagsText.split(",").map((tag) => tag.trim()).filter(Boolean))];
-      const taskSubtasks: TaskSubtask[] = subtasks.map((value) => ({ id: crypto.randomUUID(), title: value, completed: false }));
-      await createTask(user.uid, { title: title.trim(), description: description.trim(), priority, status: "todo", dueAt, reminderAt, links: cleanLinks, category: category.trim(), tags: cleanTags, subtasks: taskSubtasks });
-      resetForm(); await refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "Task could not be saved."); }
+      await createTask(user.uid, {
+        title: values.title.trim(), description: values.description ?? "", priority: values.priority,
+        status: "todo", category: values.category ?? "", dueAt: values.dueAt?.format("YYYY-MM-DD") ?? "",
+        reminderAt: values.reminderAt?.format("YYYY-MM-DDTHH:mm") ?? "",
+        links: (values.links ?? []).map((link) => ({ label: link.label ?? "", url: link.url })),
+        tags: [], subtasks: []
+      });
+      message.success("Task created");
+      form.resetFields(); setOpen(false); await refresh();
+    } catch (e) { message.error(e instanceof Error ? e.message : "Task could not be saved."); }
+    finally { setSaving(false); }
   }
-  async function changeStatus(task: TaskRecord, status: TaskStatus) {
+  async function setStatus(task: TaskRecord, status: TaskStatus) {
     if (!user) return;
     try { await updateTask(user.uid, task.id, { status }); await refresh(); }
-    catch { setError("Task status could not be updated."); }
-  }
-  async function toggleSubtask(task: TaskRecord, subtask: TaskSubtask) {
-    if (!user) return;
-    const updated = (task.subtasks ?? []).map((item) => item.id === subtask.id ? { ...item, completed: !item.completed } : item);
-    try { await updateTask(user.uid, task.id, { subtasks: updated }); await refresh(); }
-    catch { setError("Subtask could not be updated."); }
+    catch { message.error("Task status could not be updated."); }
   }
   async function deleteTask(task: TaskRecord) {
-    if (!user || !window.confirm(`Delete “${task.title}”?`)) return;
-    try { await removeTask(user.uid, task.id); await refresh(); }
-    catch { setError("Task could not be deleted."); }
+    if (!user) return;
+    try { await removeTask(user.uid, task.id); await refresh(); message.success("Task deleted"); }
+    catch { message.error("Task could not be deleted."); }
   }
+  const columns: TableProps<TaskRecord>["columns"] = [
+    { title: "Task", dataIndex: "title", key: "title", render: (value: string, task) => <Space direction="vertical" size={0}><Typography.Text strong>{value}</Typography.Text>{task.description && <Typography.Text type="secondary">{task.description}</Typography.Text>}</Space> },
+    { title: "Category", dataIndex: "category", key: "category", responsive: ["md"], render: (value?: string) => value || "—" },
+    { title: "Priority", dataIndex: "priority", key: "priority", render: (value: TaskPriority) => <Tag color={priorityColor[value]}>{value.toUpperCase()}</Tag> },
+    { title: "Due", dataIndex: "dueAt", key: "dueAt", responsive: ["sm"], render: (value: string) => value || "—" },
+    { title: "Status", dataIndex: "status", key: "status", render: (value: TaskStatus, task) => <Select size="small" value={value} options={statusOptions} style={{ minWidth: 120 }} onChange={(next: TaskStatus) => void setStatus(task, next)} /> },
+    { title: "", key: "actions", render: (_, task) => <Popconfirm title="Delete this task?" onConfirm={() => void deleteTask(task)}><Button type="text" danger icon={<DeleteOutlined />} aria-label="Delete task" /></Popconfirm> }
+  ];
+  return <Space direction="vertical" size="large" style={{ width: "100%" }}>
+    <Space align="center" style={{ width: "100%", justifyContent: "space-between" }} wrap><div><Typography.Title level={2}>Tasks</Typography.Title><Typography.Text type="secondary">Keep track of what needs your attention.</Typography.Text></div><Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New task</Button></Space>
+    {error && <Alert type="error" showIcon message={error} />}
+    <CardLike>
+      <Space style={{ marginBottom: 16 }} wrap><Input allowClear prefix={<SearchOutlined />} placeholder="Search tasks" value={search} onChange={(event) => setSearch(event.target.value)} style={{ width: 280 }} /><Typography.Text type="secondary">{filtered.length} of {tasks.length} tasks</Typography.Text></Space>
+      <Table rowKey="id" columns={columns} dataSource={filtered} loading={loading} pagination={{ pageSize: 10, showSizeChanger: true }} />
+    </CardLike>
+    <Modal title="Create a task" open={open} onCancel={() => { setOpen(false); form.resetFields(); }} onOk={() => form.submit()} confirmLoading={saving} okText="Save task">
+      <Form form={form} layout="vertical" initialValues={{ priority: "medium" }} onFinish={submit}>
+        <Form.Item name="title" label="Task title" rules={[{ required: true, whitespace: true }]}><Input maxLength={160} /></Form.Item>
+        <Form.Item name="description" label="Description"><Input.TextArea rows={3} maxLength={3000} /></Form.Item>
+        <Form.Item name="priority" label="Priority" rules={[{ required: true }]}><Select options={priorities.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} /></Form.Item>
+        <Form.Item name="category" label="Category"><Input maxLength={60} /></Form.Item>
+        <Form.Item name="dueAt" label="Due date"><DatePicker style={{ width: "100%" }} /></Form.Item>
+        <Form.Item name="reminderAt" label="Reminder"><DatePicker showTime style={{ width: "100%" }} /></Form.Item>
+        <Form.List name="links">{(fields, { add, remove }) => <><Typography.Text strong>Links</Typography.Text>{fields.map(({ key, name, ...rest }) => <Space key={key} align="baseline"><Form.Item {...rest} name={[name, "url"]} rules={[{ required: true }, { type: "url" }]}><Input placeholder="https://example.com" /></Form.Item><Form.Item {...rest} name={[name, "label"]}><Input placeholder="Label" /></Form.Item><Button danger type="text" onClick={() => remove(name)} icon={<DeleteOutlined />} /></Space>)}<Button type="dashed" onClick={() => add()} block>Add link</Button></>}</Form.List>
+      </Form>
+    </Modal>
+  </Space>;
+}
 
-  return <div className="space-y-8">
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">PERSONAL / TASKS</div><h1>Tasks</h1><p className="mt-2 text-sm text-muted-foreground">Keep track of what needs your attention.</p></div><Button className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50" onClick={() => setShowForm(true)}><Plus size={16}/> New task</Button></div>
-    {error && <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error}</div>}
-    {showForm && <Dialog open={showForm} onOpenChange={(open)=>{if(!open)resetForm();}}><DialogContent showCloseButton={false} className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>Create a task</DialogTitle></DialogHeader><Button className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" onClick={resetForm} aria-label="Close form"><X size={18}/></Button>
-      <form className="space-y-4" onSubmit={submit}>
-        <Label className="grid gap-2">Task title<Input required maxLength={160} value={title} onChange={(e)=>setTitle(e.target.value)} placeholder="What needs to be done?"/></Label>
-        <Label className="grid gap-2">Description<Textarea rows={3} maxLength={3000} value={description} onChange={(e)=>setDescription(e.target.value)} placeholder="Add useful details (optional)"/></Label>
-        <div className="grid gap-4 sm:grid-cols-2"><Label className="grid gap-2">Priority<Select value={priority} onValueChange={(value: string)=>setPriority(value as TaskPriority)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent>{priorities.map((p) => <SelectItem key={p} value={p}>{p.charAt(0).toUpperCase()+p.slice(1)}</SelectItem>)}</SelectContent></Select></Label><Label className="grid gap-2">Due date<Input type="date" value={dueAt} onChange={(e)=>setDueAt(e.target.value)}/></Label></div><Label className="grid gap-2">Reminder (optional)<Input type="datetime-local" value={reminderAt} onChange={(e)=>setReminderAt(e.target.value)}/><span className="text-xs text-muted-foreground">Stores your preferred reminder time. Notification delivery is not enabled yet.</span></Label>
-        <div className="grid gap-4 sm:grid-cols-2"><Label className="grid gap-2">Category<Input maxLength={60} value={category} onChange={(e)=>setCategory(e.target.value)} placeholder="e.g. Work, Personal, Learning"/></Label><Label className="grid gap-2">Tags<Input maxLength={300} value={tagsText} onChange={(e)=>setTagsText(e.target.value)} placeholder="Comma-separated tags"/></Label></div>
-        <div className="space-y-3 rounded-md border p-4"><div className="flex items-center justify-between text-sm font-medium">Subtasks <span>{subtasks.length}</span></div><div className="flex gap-2"><Input value={newSubtask} onChange={(e)=>setNewSubtask(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSubtask(); } }} placeholder="Add a step"/><Button type="button" className="inline-flex items-center justify-center rounded-md border bg-background px-3 py-2 text-sm hover:bg-accent" onClick={addSubtask}>Add</Button></div>{subtasks.map((item, index) => <div className="flex items-center justify-between rounded-md bg-muted px-3 py-2 text-sm" key={index}><span>{item}</span><Button type="button" className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" aria-label={`Remove ${item}`} onClick={() => setSubtasks((current) => current.filter((_, i) => i !== index))}><X size={14}/></Button></div>)}</div>
-        <div className="space-y-3 rounded-md border p-4"><div className="flex items-center justify-between text-sm font-medium">Links <span>{links.length}</span></div>{links.map((link, index) => <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]" key={index}><Input aria-label={`Link ${index + 1} URL`} type="url" value={link.url} onChange={(e)=>updateLink(index, { url: e.target.value })} placeholder="https://example.com"/><Input aria-label={`Link ${index + 1} label`} value={link.label} onChange={(e)=>updateLink(index, { label: e.target.value })} placeholder="Link label (optional)"/><Button type="button" className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground" aria-label="Remove link" onClick={() => setLinks((current) => current.filter((_, i) => i !== index))}><X size={15}/></Button></div>)}<Button type="button" className="inline-flex items-center gap-1 text-sm text-primary hover:underline" onClick={addLink}><Plus size={14}/> Add another link</Button></div>
-        <div className="flex justify-end gap-2 pt-2"><Button type="button" className="inline-flex items-center justify-center rounded-md border bg-background px-3 py-2 text-sm hover:bg-accent" onClick={resetForm}>Cancel</Button><Button className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50" type="submit">Save task</Button></div>
-      </form>
-    </DialogContent></Dialog>}
-    <div className="space-y-4 rounded-lg border bg-card p-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div className="flex h-10 items-center gap-2 rounded-md border bg-background px-3"><Search size={17}/><Input aria-label="Search tasks" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search tasks, tags, links"/></div><span className="text-sm text-muted-foreground">{visibleTasks.length} of {tasks.length} tasks</span></div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Label className="grid gap-2">Status<Select value={statusFilter} onValueChange={(value: string)=>setStatusFilter(value)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All statuses</SelectItem>{Object.entries(statusLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></Label><Label className="grid gap-2">Priority<Select value={priorityFilter} onValueChange={(value: string)=>setPriorityFilter(value)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All priorities</SelectItem>{priorities.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></Label><Label className="grid gap-2">Category<Select value={categoryFilter} onValueChange={(value: string)=>setCategoryFilter(value)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All categories</SelectItem>{categories.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></Label><Label className="grid gap-2">Sort by<Select value={sortBy} onValueChange={(value: string)=>setSortBy(value)}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="created">Recently created</SelectItem><SelectItem value="due">Due date</SelectItem><SelectItem value="priority">Priority</SelectItem><SelectItem value="title">Title</SelectItem></SelectContent></Select></Label></div>
-    </div>
-    {loading ? <div className="rounded-lg border bg-card text-card-foreground shadow-sm flex min-h-40 flex-col items-center justify-center gap-2 p-6 text-center text-sm text-muted-foreground">Loading tasks…</div> : visibleTasks.length === 0 ? <div className="rounded-lg border bg-card text-card-foreground shadow-sm flex min-h-40 flex-col items-center justify-center gap-2 p-6 text-center text-sm text-muted-foreground"><strong>{search || statusFilter !== "all" || priorityFilter !== "all" || categoryFilter !== "all" ? "No matching tasks" : "No tasks yet"}</strong><p>Adjust your filters or create a task to get started.</p></div> :
-      <div className="space-y-3">{visibleTasks.map((task) => {
-        const children = task.subtasks ?? [];
-        const doneCount = children.filter((item) => item.completed).length;
-        return <Card key={task.id}><CardContent className={`flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between ${task.status === "completed" ? "opacity-60" : ""}`}>
-          <div className="min-w-0 flex-1 space-y-2"><div className="flex flex-wrap items-center gap-2 text-sm font-medium"><strong>{task.title}</strong><Badge variant={task.priority === "urgent" || task.priority === "high" ? "destructive" : task.priority === "medium" ? "secondary" : "outline"}>{task.priority}</Badge>{task.category && <Badge variant="outline">{task.category}</Badge>}</div>{task.description && <p>{task.description}</p>}
-            {(task.tags ?? []).length > 0 && <div className="flex flex-wrap gap-1">{task.tags?.map((tag) => <Badge variant="secondary" key={tag}>#{tag}</Badge>)}</div>}
-            {children.length > 0 && <div className="mt-3 space-y-2 rounded-md bg-muted/50 p-3"><div className="flex items-center gap-2 text-xs text-muted-foreground"><ListChecks size={13}/>{doneCount}/{children.length} steps completed</div>{children.map((item) => <Label className={`flex items-center gap-2 text-sm ${item.completed ? "text-muted-foreground line-through" : ""}`} key={item.id}><Checkbox checked={item.completed} onCheckedChange={() => void toggleSubtask(task,item)}/><span>{item.title}</span></Label>)}</div>}
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">{task.dueAt && <span>Due {new Date(task.dueAt+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</span>}{(task.links ?? []).map((link,index) => <a key={link.url + index} href={link.url} target="_blank" rel="noopener noreferrer">{link.label || link.url}<ExternalLink size={12}/></a>)}</div>
-          </div>
-          <div className="flex items-center gap-2"><Select value={task.status} onValueChange={(value: string)=>void changeStatus(task,value as TaskStatus)}><SelectTrigger className="w-full" aria-label="Task status"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(statusLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select><Button className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground text-destructive hover:bg-destructive/10" aria-label={`Delete ${task.title}`} onClick={() => void deleteTask(task)}><Trash2 size={16}/></Button></div>
-        </CardContent></Card>;
-      })}</div>}
-  </div>;
+function CardLike({ children }: { children: React.ReactNode }) {
+  return <div>{children}</div>;
 }
