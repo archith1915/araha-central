@@ -120,7 +120,6 @@ export function AppShell() {
                         size="3"
                         variant={active ? "soft" : "ghost"}
                         color={active ? "green" : "gray"}
-                        width="100%"
                         aria-label={label}
                         onClick={() => navigate(path)}
                       >
@@ -144,7 +143,6 @@ export function AppShell() {
               size="3"
               variant={location.pathname === "/notifications" ? "soft" : "ghost"}
               color={location.pathname === "/notifications" ? "green" : "gray"}
-              width="100%"
               aria-label="Notifications"
               onClick={() => navigate("/notifications")}
             >
@@ -157,7 +155,6 @@ export function AppShell() {
               size="3"
               variant={location.pathname === "/settings" ? "soft" : "ghost"}
               color={location.pathname === "/settings" ? "green" : "gray"}
-              width="100%"
               aria-label="Settings"
               onClick={() => navigate("/settings")}
             >
@@ -223,20 +220,22 @@ export function AppShell() {
             { label: "Reminders", path: "/reminders", icon: BellIcon },
             { label: "Settings", path: "/settings", icon: GearIcon }
           ].map(({ label, path, icon: Icon }) => (
-            <Button
-              key={path}
-              size="2"
-              variant={isActive(path) ? "soft" : "ghost"}
-              color={isActive(path) ? "green" : "gray"}
-              onClick={() => navigate(path)}
-              aria-label={label}
-              flexGrow="1"
-            >
-              <Flex direction="column" align="center" gap="1">
-                <Icon width="17" height="17" />
-                <Text size="1">{label}</Text>
+            <Box key={path} flexGrow="1">
+              <Flex direction="column">
+                <Button
+                  size="2"
+                  variant={isActive(path) ? "soft" : "ghost"}
+                  color={isActive(path) ? "green" : "gray"}
+                  onClick={() => navigate(path)}
+                  aria-label={label}
+                >
+                  <Flex direction="column" align="center" gap="1">
+                    <Icon width="17" height="17" />
+                    <Text size="1">{label}</Text>
+                  </Flex>
+                </Button>
               </Flex>
-            </Button>
+            </Box>
           ))}
         </Flex>
       </Box>
