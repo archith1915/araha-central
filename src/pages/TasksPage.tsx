@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Button, Card, DatePicker, Form, Input, Modal, Select, Space, Table, Tag, Typography, Popconfirm, message } from "antd";
 import type { TableProps } from "antd";
 import { PlusOutlined, SearchOutlined, DeleteOutlined } from "@ant-design/icons";
-import dayjs, { type Dayjs } from "dayjs";
+import type { Dayjs } from "dayjs";
 import { useAuth } from "../providers/AuthProvider";
 import { createTask, listTasks, removeTask, updateTask, type TaskPriority, type TaskRecord, type TaskStatus } from "../lib/tasks";
 
@@ -73,7 +73,7 @@ export function TasksPage() {
       <Form form={form} layout="vertical" initialValues={{ priority: "medium" }} onFinish={submit}>
         <Form.Item name="title" label="Task title" rules={[{ required: true, whitespace: true }]}><Input maxLength={160} /></Form.Item>
         <Form.Item name="description" label="Description"><Input.TextArea rows={3} maxLength={3000} /></Form.Item>
-        <Form.Item name="priority" label="Priority" rules={[{ required: true }]}><Select options={priorities.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} /></Form.Item>
+        <Form.Item name="priority" label="Priority" rules={[{ required: true }]}><Select options={priorities.map((value) => ({ value, label: (value.charAt(0).toUpperCase() || "") + value.slice(1) }))} /></Form.Item>
         <Form.Item name="category" label="Category"><Input maxLength={60} /></Form.Item>
         <Form.Item name="dueAt" label="Due date"><DatePicker style={{ width: "100%" }} /></Form.Item>
         <Form.Item name="reminderAt" label="Reminder"><DatePicker showTime style={{ width: "100%" }} /></Form.Item>
