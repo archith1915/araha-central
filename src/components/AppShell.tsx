@@ -1,5 +1,5 @@
 import { Avatar, Box, Button, Container, Flex, Heading, Separator, Text } from "@radix-ui/themes";
-import { BellIcon, CalendarIcon, CheckCircledIcon, DashboardIcon, ExitIcon, FileTextIcon, GearIcon, LayersIcon, BookIcon, ReaderIcon } from "@radix-ui/react-icons";
+import { BellIcon, CalendarIcon, CheckCircledIcon, DashboardIcon, ExitIcon, FileTextIcon, GearIcon, LayersIcon, ReaderIcon } from "@radix-ui/react-icons";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../providers/AuthProvider";
 
@@ -9,7 +9,7 @@ const navigation = [
   { label: "Calendar", path: "/calendar", icon: CalendarIcon },
   { label: "Reminders", path: "/reminders", icon: BellIcon },
   { label: "Notes", path: "/notes", icon: FileTextIcon },
-  { label: "Journal", path: "/journal", icon: BookIcon },
+  { label: "Journal", path: "/journal", icon: FileTextIcon },
   { label: "Subscriptions", path: "/subscriptions", icon: LayersIcon },
   { label: "Warranties", path: "/warranties", icon: ReaderIcon },
   { label: "Custom pages", path: "/pages", icon: LayersIcon }
