@@ -1,6 +1,6 @@
 import { Avatar, Box, Button, Container, Flex, Heading, Separator, Text } from "@radix-ui/themes";
-import { BellIcon, CalendarIcon, CheckCircledIcon, DashboardIcon, FileTextIcon, GearIcon, LayersIcon, NotebookIcon, ReaderIcon, ExitIcon } from "@radix-ui/react-icons";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { BellIcon, CalendarIcon, CheckCircledIcon, DashboardIcon, ExitIcon, FileTextIcon, GearIcon, LayersIcon, NotebookIcon, ReaderIcon } from "@radix-ui/react-icons";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../providers/AuthProvider";
 
 const navigation = [
@@ -35,8 +35,11 @@ export function AppShell() {
         </Flex>
         <Separator my="4" size="4" />
         <Flex gap="2" wrap="wrap" align="center">
-          {navigation.map(({ label, path, icon: Icon }) => <NavLink key={path} to={path} end={path === "/"}><Button size="2" variant={location.pathname === path ? "solid" : "ghost"} color={location.pathname === path ? "olive" : "gray"}><Icon /> {label}</Button></NavLink>)}
-          <NavLink to="/notifications"><Button size="2" variant={location.pathname === "/notifications" ? "solid" : "ghost"} color="gray"><BellIcon /> Notifications</Button></NavLink>
+          {navigation.map(({ label, path, icon: Icon }) => {
+            const active = path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
+            return <Button key={path} size="2" variant={active ? "solid" : "ghost"} color={active ? "olive" : "gray"} onClick={() => navigate(path)}><Icon /> {label}</Button>;
+          })}
+          <Button size="2" variant={location.pathname === "/notifications" ? "solid" : "ghost"} color={location.pathname === "/notifications" ? "olive" : "gray"} onClick={() => navigate("/notifications")}><BellIcon /> Notifications</Button>
         </Flex>
         <Separator my="4" size="4" />
         <Box py="2"><Outlet /></Box>
