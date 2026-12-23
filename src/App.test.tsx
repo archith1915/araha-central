@@ -39,7 +39,7 @@ describe("Araha Central application shell", () => {
         </MemoryRouter>
       </QueryClientProvider>
     );
-    expect(screen.getByText("Good to have you here.")).toBeInTheDocument();
-    expect(screen.getByText("Your overview")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
+    expect(screen.getByText("Tasks due today")).toBeInTheDocument();
   });
 });
