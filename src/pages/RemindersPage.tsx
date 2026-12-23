@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Button, Card, DatePicker, Form, Input, Modal, Popconfirm, Select, Space, Table, Tag, Typography, message } from "antd";
 import type { TableProps } from "antd";
 import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import dayjs, { type Dayjs } from "dayjs";
+import dayjs, { type Dayjs, type ManipulateType } from "dayjs";
 import { useAuth } from "../providers/AuthProvider";
 import { completeReminder, createReminder, listReminders, reopenReminder, removeReminder, snoozeReminder, updateReminder, advanceReminder, type ReminderFrequency, type ReminderInput, type ReminderRecord } from "../lib/reminders";
 
@@ -26,7 +26,8 @@ const frequencyOptions = [
 function nextDue(reminder: ReminderRecord): string | null {
   if (reminder.frequency === "none") return null;
   const interval = Math.max(1, reminder.interval || 1);
-  const next = dayjs(reminder.dueAt).add(interval, reminder.frequency === "none" ? "day" : reminder.frequency);
+  const units: Record<Exclude<ReminderFrequency, "none">, ManipulateType> = { daily: "day", weekly: "week", monthly: "month", yearly: "year" };
+  const next = dayjs(reminder.dueAt).add(interval, units[reminder.frequency]);
   if (reminder.repeatUntil && next.format("YYYY-MM-DD") > reminder.repeatUntil) return null;
   return next.toISOString();
 }
