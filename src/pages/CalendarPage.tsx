@@ -5,9 +5,41 @@ import { Cross2Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useAuth } from "../providers/AuthProvider";
 import { createCalendarEvent, deleteCalendarEvent, listCalendarEvents, type CalendarEventInput, type CalendarEvent } from "../lib/calendar";
 
-type Draft = { title: string; description: string; location: string; startAt: string; endAt: string; allDay: boolean; frequency: "none" | "daily" | "weekly" | "monthly" | "yearly"; interval: string; until: string };
-const blank: Draft = { title: "", description: "", location: "", startAt: "", endAt: "", allDay: false, frequency: "none", interval: "1", until: "" };
-function localInput(value: string) { if (!value) return ""; const date = new Date(value); return Number.isNaN(date.getTime()) ? value : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16); }
+type Draft = { title: string; description: string; location: string; startAt: string; endAt: string; frequency: "none" | "daily" | "weekly" | "monthly" | "yearly"; interval: string; until: string };
+type EventOccurrence = CalendarEvent & { sourceId: string };
+const blank: Draft = { title: "", description: "", location: "", startAt: "", endAt: "", frequency: "none", interval: "1", until: "" };
+
+function nextDate(date: Date, frequency: "daily" | "weekly" | "monthly" | "yearly", interval: number) {
+  const next = new Date(date);
+  if (frequency === "daily") next.setDate(next.getDate() + interval);
+  if (frequency === "weekly") next.setDate(next.getDate() + interval * 7);
+  if (frequency === "monthly") next.setMonth(next.getMonth() + interval);
+  if (frequency === "yearly") next.setFullYear(next.getFullYear() + interval);
+  return next;
+}
+function expandMonth(events: CalendarEvent[], month: Date): EventOccurrence[] {
+  const from = new Date(month.getFullYear(), month.getMonth(), 1);
+  const to = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+  const occurrences: EventOccurrence[] = [];
+  for (const event of events) {
+    const original = new Date(event.startAt);
+    const duration = Math.max(0, new Date(event.endAt).getTime() - original.getTime());
+    if (!event.recurrence) {
+      if (original >= from && original < to) occurrences.push({ ...event, sourceId: event.id });
+      continue;
+    }
+    const rule = event.recurrence;
+    const until = rule.until ? new Date(`${rule.until}T23:59:59`) : null;
+    let cursor = original;
+    let guard = 0;
+    while (cursor < from && guard++ < 10000) cursor = nextDate(cursor, rule.frequency, Math.max(1, rule.interval));
+    while (cursor < to && (!until || cursor <= until) && guard++ < 10000) {
+      if (cursor >= from) occurrences.push({ ...event, id: `${event.id}-${cursor.getTime()}`, sourceId: event.id, startAt: cursor.toISOString(), endAt: new Date(cursor.getTime() + duration).toISOString() });
+      cursor = nextDate(cursor, rule.frequency, Math.max(1, rule.interval));
+    }
+  }
+  return occurrences.sort((a, b) => a.startAt.localeCompare(b.startAt));
+}
 
 export function CalendarPage() {
   const { user } = useAuth();
@@ -16,6 +48,7 @@ export function CalendarPage() {
   const queryKey = ["calendar", uid];
   const events = useQuery({ queryKey, queryFn: () => listCalendarEvents(uid) });
   const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<EventOccurrence | null>(null);
   const [draft, setDraft] = useState(blank);
   const [error, setError] = useState("");
   const [month, setMonth] = useState(() => new Date());
@@ -23,16 +56,16 @@ export function CalendarPage() {
     mutationFn: async () => {
       if (!draft.title.trim() || !draft.startAt) throw new Error("Enter an event title and start date.");
       const recurrence = draft.frequency === "none" ? null : { frequency: draft.frequency, interval: Math.max(1, Number(draft.interval) || 1), until: draft.until || null };
-      const input: CalendarEventInput = { title: draft.title.trim(), description: draft.description.trim(), location: draft.location.trim(), startAt: new Date(draft.startAt).toISOString(), endAt: draft.endAt ? new Date(draft.endAt).toISOString() : new Date(draft.startAt).toISOString(), allDay: draft.allDay, recurrence };
+      const start = new Date(draft.startAt);
+      const end = draft.endAt ? new Date(draft.endAt) : start;
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) throw new Error("Check the event date and time.");
+      const input: CalendarEventInput = { title: draft.title.trim(), description: draft.description.trim(), location: draft.location.trim(), startAt: start.toISOString(), endAt: end.toISOString(), allDay: false, recurrence };
       await createCalendarEvent(uid, input);
     },
     onSuccess: async () => { await client.invalidateQueries({ queryKey }); setOpen(false); setDraft(blank); },
     onError: cause => setError(cause instanceof Error ? cause.message : "Unable to create event.")
   });
-  const monthEvents = useMemo(() => (events.data ?? []).filter(event => {
-    const date = new Date(event.startAt);
-    return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
-  }), [events.data, month]);
+  const monthEvents = useMemo(() => expandMonth(events.data ?? [], month), [events.data, month]);
   function submit(event: FormEvent) { event.preventDefault(); create.mutate(); }
   const monthLabel = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
@@ -42,7 +75,13 @@ export function CalendarPage() {
     {events.isLoading && <Text color="gray">Loading calendar…</Text>}
     {events.isError && <Text color="red">Unable to load calendar events.</Text>}
     <Flex direction="column" gap="2">
-      {monthEvents.map((event: CalendarEvent) => <Card key={event.id} size="3"><Flex justify="between" align="start" gap="3"><Flex direction="column" gap="1"><Flex align="center" gap="2" wrap="wrap"><Heading size="3">{event.title}</Heading>{event.recurrence && <Badge color="blue">Repeats {event.recurrence.frequency}</Badge>}</Flex><Text color="gray" size="2">{new Date(event.startAt).toLocaleString()}</Text>{event.location && <Text size="2">{event.location}</Text>}{event.description && <Text color="gray" size="2">{event.description}</Text>}</Flex><IconButton color="gray" variant="ghost" aria-label="Delete event" onClick={() => deleteCalendarEvent(uid, event.id).then(() => client.invalidateQueries({ queryKey }))}><TrashIcon /></IconButton></Flex></Card>)}
+      {monthEvents.map(event => <Card key={event.id} size="3"><Flex justify="between" align="start" gap="3"><Flex direction="column" gap="1" flexGrow="1">
+        <Button variant="ghost" color="gray" onClick={() => setSelected(event)}>{event.title}</Button>
+        <Text color="gray" size="2">{new Date(event.startAt).toLocaleString()}</Text>
+        {event.recurrence && <Badge color="blue">Repeats {event.recurrence.frequency}</Badge>}
+        {event.location && <Text size="2">{event.location}</Text>}
+        {event.description && <Text color="gray" size="2">{event.description}</Text>}
+      </Flex><IconButton color="gray" variant="ghost" aria-label="Delete event" onClick={() => deleteCalendarEvent(uid, event.sourceId).then(() => client.invalidateQueries({ queryKey }))}><TrashIcon /></IconButton></Flex></Card>)}
       {!events.isLoading && monthEvents.length === 0 && <Card><Text color="gray">No events for this month.</Text></Card>}
     </Flex>
     <Dialog.Root open={open} onOpenChange={setOpen}><Dialog.Content maxWidth="560px"><Flex justify="between" align="center"><Dialog.Title>New event</Dialog.Title><Dialog.Close><IconButton variant="ghost" color="gray"><Cross2Icon /></IconButton></Dialog.Close></Flex>
@@ -59,6 +98,9 @@ export function CalendarPage() {
         {error && <Text color="red" size="2">{error}</Text>}
         <Flex justify="end" gap="2"><Dialog.Close><Button type="button" variant="soft" color="gray">Cancel</Button></Dialog.Close><Button type="submit" disabled={create.isPending}>{create.isPending ? "Saving…" : "Save event"}</Button></Flex>
       </Flex></form>
+    </Dialog.Content></Dialog.Root>
+    <Dialog.Root open={Boolean(selected)} onOpenChange={isOpen => { if (!isOpen) setSelected(null); }}><Dialog.Content maxWidth="480px"><Flex justify="between" align="center"><Dialog.Title>{selected?.title ?? "Event details"}</Dialog.Title><Dialog.Close><IconButton variant="ghost" color="gray"><Cross2Icon /></IconButton></Dialog.Close></Flex>
+      {selected && <Flex direction="column" gap="3"><Text color="gray">{new Date(selected.startAt).toLocaleString()}</Text>{selected.location && <Text>{selected.location}</Text>}{selected.description && <Text>{selected.description}</Text>}{selected.recurrence && <Badge color="blue">Recurring · {selected.recurrence.frequency}</Badge>}</Flex>}
     </Dialog.Content></Dialog.Root>
   </Flex>;
 }
