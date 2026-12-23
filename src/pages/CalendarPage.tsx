@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Badge, Button, Calendar, Card, Checkbox, DatePicker, Descriptions, Form, Input, List, Modal, Popconfirm, Select, Space, Tag, Typography, message } from "antd";
+import { Alert, Badge, Button, Calendar, Card, Checkbox, DatePicker, Descriptions, Form, Input, List, Modal, Popconfirm, Segmented, Select, Space, Tag, Typography, message } from "antd";
 import type { CalendarProps } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
@@ -49,6 +49,7 @@ const recurrenceOptions = [
 export function CalendarPage() {
   const { user } = useAuth();
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [view, setView] = useState<"month" | "agenda">("month");
   const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [editing, setEditing] = useState<CalendarEvent | null>(null);
@@ -76,6 +77,18 @@ export function CalendarPage() {
     () => events.filter((event) => occursOn(event, selectedDate)),
     [events, selectedDate]
   );
+
+  const agendaOccurrences = useMemo(() => {
+    const occurrences: { event: CalendarEvent; date: Dayjs }[] = [];
+    const firstDay = selectedDate.startOf("month");
+    for (let index = 0; index < selectedDate.daysInMonth(); index += 1) {
+      const date = firstDay.add(index, "day");
+      for (const event of events) {
+        if (occursOn(event, date)) occurrences.push({ event, date });
+      }
+    }
+    return occurrences;
+  }, [events, selectedDate]);
 
   function openCreate(date = selectedDate) {
     setEditing(null);
@@ -175,8 +188,31 @@ export function CalendarPage() {
       <Typography.Title level={2}>Calendar</Typography.Title>
       <Typography.Paragraph type="secondary">Your schedule, appointments and recurring events.</Typography.Paragraph>
       {error && <Alert type="error" showIcon message={error} />}
-      <Card title="Month" extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => openCreate()}>New event</Button>}>
-        {loading ? <Alert type="info" message="Loading calendar events…" /> : <Calendar value={selectedDate} onSelect={onSelect} cellRender={cellRender} />}
+      <Card title="Calendar" extra={
+        <Space>
+          <Segmented value={view} onChange={(value) => setView(value as "month" | "agenda")} options={[{ label: "Month", value: "month" }, { label: "Agenda", value: "agenda" }]} />
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openCreate()}>New event</Button>
+        </Space>
+      }>
+        {loading ? <Alert type="info" message="Loading calendar events…" /> : view === "month" ? (
+          <Calendar value={selectedDate} onSelect={onSelect} onPanelChange={(date) => setSelectedDate(date)} cellRender={cellRender} />
+        ) : (
+          <List
+            dataSource={agendaOccurrences}
+            locale={{ emptyText: "No events scheduled this month." }}
+            renderItem={({ event, date }) => (
+              <List.Item actions={[
+                <Button key="view" type="link" onClick={() => setSelectedEvent(event)}>View</Button>,
+                <Button key="edit" type="link" onClick={() => openEdit(event)}>Edit</Button>
+              ]}>
+                <List.Item.Meta
+                  title={event.title}
+                  description={`${date.format("ddd, D MMM")} · ${event.allDay ? "All day" : dayjs(event.startAt).format("h:mm A")}`}
+                />
+              </List.Item>
+            )}
+          />
+        )}
       </Card>
       <Card title={selectedDate.format("dddd, D MMMM YYYY")}>
         {selectedEvents.length === 0 ? (
