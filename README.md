@@ -24,7 +24,7 @@ A clean frontend rebuild is underway on the `radix-rebuild` branch using Radix T
 - Only the official `@radix-ui/themes/styles.css` stylesheet is imported.
 - No application-authored CSS/SCSS/Less, CSS modules, inline styles, or styling `className` props.
 - No Tailwind, shadcn/ui, Ant Design, Mantine, Material UI, or competing UI systems.
-- ESLint enforces the JSX restrictions.
+- A dedicated CI contract check enforces the stylesheet, inline-style, className, and dependency restrictions.
 
 ## Existing backend and data
 
