@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the canonical product, architecture, engineering, and collaboration reference for Araha Central. Read it before making implementation decisions. Update it whenever an agreed requirement, dependency, architectural decision, or development rule changes.
 >
-> **Status (23 December 2026):** A complete frontend rebuild using Radix Themes is in progress on the isolated `radix-rebuild` branch. The previous Ant Design draft was closed without merging. The `main` branch and deployed Firebase application remain untouched. Firebase Auth, Firestore services, rules, collection paths, and existing data contracts are to be preserved.
+> **Status (23 December 2026):** The Radix Themes frontend rebuild is in progress on the isolated `radix-rebuild` branch. The approved visual direction is a professional personal life-management workspace with White, Black, and Sepia themes and an organised compact/expandable sidebar. The previous Ant Design draft was closed without merging. The `main` branch and deployed Firebase application remain untouched. Firebase Auth, Firestore services, rules, collection paths, and existing data contracts are to be preserved.
 
 
 ## 1. Product identity
@@ -379,14 +379,15 @@ Implement a central `ReminderService` and a clear boundary between Firestore rem
 
 ## 13. UI and user experience standards
 
-- Visual direction: premium, modern, calm, polished, and restrained.
-- Build a coherent design system: spacing, typography, colours, borders, elevation, radii, states, and responsive breakpoints.
-- Support light and dark themes. Choose a neutral, refined base palette; avoid excessive gradients, saturated colours, decorative effects, and visual clutter.
+- Visual direction: a professional, aesthetic personal life-management workspace — premium, calm, organised, and restrained. It must not resemble a generic administration dashboard.
+- **Approved themes: White, Black, and Sepia only.** White uses a clean neutral light appearance; Black uses a deep dark appearance; Sepia uses Radix's warm sand neutral palette. All three use the muted olive accent direction.
+- Themes must be implemented through documented Radix Themes properties and apply consistently across the entire application. The user's selection must persist on the device.
+- Use a well-organised desktop sidebar with grouped navigation, clear active states, compact-by-default behaviour, and expansion on hover. Provide an accessible way to keep it expanded. Mobile navigation must be deliberately adapted.
+- Use Inter typography throughout.
+- Use Radix Themes components and Radix Icons consistently. Use Radix Primitives only where a required interaction is not available in Themes.
+- No application-authored CSS, inline `style` props, styling `className` props, Tailwind, or competing component libraries.
 - Prioritise readability, information hierarchy, keyboard accessibility, responsive behaviour, and useful empty/loading/error states.
-- Desktop should use space effectively; mobile should feel intentionally designed, not merely compressed.
-- Navigation should be consistent across modules. Use a desktop sidebar and an appropriate mobile navigation pattern.
-- Use Lucide icons consistently. Avoid mixing unrelated icon styles.
-- Use accessible shadcn/ui components and preserve focus states, labels, and keyboard interaction.
+- Use spacing, component variants, typography, and layout deliberately. Avoid excessive coloured cards, gradients, decorative effects, and visual clutter.
 - Use confirmation for destructive actions and clear feedback for successful/failed operations.
 - Do not use emoji as a substitute for interface icons.
 - Do not add visual controls that are not connected to real functionality.
@@ -499,7 +500,7 @@ Implement in phases. Each phase must build on a working application and include 
 ### Phase 0 — Repository and project foundation
 - Establish this document as the canonical specification.
 - Create project scaffolding and safe `.gitignore`.
-- Configure React, Vite, TypeScript strict mode, Tailwind, shadcn/ui, linting, formatting, and tests.
+- Configure React, Vite, TypeScript strict mode, Radix Themes, Radix Icons, linting, formatting, and tests.
 - Establish responsive app shell, routing, design tokens, and theme.
 - Create Firebase project and configure Authentication, Firestore, Storage, and Functions as needed.
 - Add environment configuration and safe example file.
