@@ -193,7 +193,7 @@ export function AppShell() {
         </Flex>
       </Box>
 
-      <Separator orientation="vertical" size="4" />
+      <Separator orientation="vertical" size="4" display={{ initial: "none", md: "block" }} />
 
       <Flex direction="column" flexGrow="1" minWidth="0">
         <Box py="4" px="6">
