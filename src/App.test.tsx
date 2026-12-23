@@ -20,7 +20,7 @@ vi.mock("./providers/AuthProvider", () => ({
 }));
 
 describe("Araha Central application shell", () => {
-  it("renders the Ant Design dashboard for an authenticated user", () => {
+  it("renders the Ant Design dashboard for an authenticated user", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <ConfigProvider>
@@ -32,6 +32,6 @@ describe("Araha Central application shell", () => {
       </ConfigProvider>
     );
     expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
-    expect(screen.getByText("Open tasks")).toBeInTheDocument();
+    expect(await screen.findByText("Open tasks")).toBeInTheDocument();
   });
 });
