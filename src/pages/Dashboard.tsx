@@ -59,7 +59,7 @@ export function Dashboard() {
           <Flex direction="column" gap="3">
             <Flex align="center" justify="between">
               <Heading size="4" weight="medium">Tasks to focus on</Heading>
-              <Badge color="olive" variant="soft">{tasks.isLoading ? "Loading" : openTasks.length}</Badge>
+              <Badge color="green" variant="soft">{tasks.isLoading ? "Loading" : openTasks.length}</Badge>
             </Flex>
             {openTasks.slice(0, 6).map((item) => (
               <Flex key={item.id} align="center" justify="between" gap="3">
@@ -75,7 +75,7 @@ export function Dashboard() {
           <Flex direction="column" gap="3">
             <Flex align="center" justify="between">
               <Heading size="4" weight="medium">Upcoming reminders</Heading>
-              <Badge color="olive" variant="soft">{reminders.isLoading ? "Loading" : activeReminders.length}</Badge>
+              <Badge color="green" variant="soft">{reminders.isLoading ? "Loading" : activeReminders.length}</Badge>
             </Flex>
             {activeReminders.slice(0, 6).map((item) => (
               <Flex key={item.id} align="center" justify="between" gap="3">
