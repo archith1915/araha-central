@@ -1,6 +1,6 @@
 # Araha Central — Phase 4 Product Architecture Proposal
 
-Status: **Proposal for review — not an implementation specification yet**
+Status: **Architecture decisions approved — implementation proceeds incrementally**
 
 Branch: `design-system-foundation`
 
@@ -120,3 +120,14 @@ Please confirm or amend these three points:
 1. **Reminder ownership:** use shared reminder settings attached to Tasks, Calendar events and future records, while retaining standalone reminders for anything else.
 2. **Navigation:** eventually replace the Reminders primary-nav item with a Notifications centre, but only after that centre exists and all existing reminders are preserved.
 3. **Module distinction:** keep Notes and Journal separate; keep Subscriptions separate from Warranties & Records, with a possible combined overview later.
+
+
+## 7. Approved decisions
+
+Approved by the user on 2026-12-23:
+
+1. **Reminder ownership — approved:** reminders are a shared capability attached to tasks, calendar events and future records; standalone reminders remain available for prompts without a natural owner.
+2. **Navigation — approved:** after a real consolidated Notifications experience is implemented and existing reminder data is represented safely, replace the Reminders primary-navigation item with Notifications. Until then, preserve the existing Reminders route and data.
+3. **Module separation — approved:** Notes and Journal remain separate; Subscriptions and Warranties & Records remain separate.
+
+Implementation sequencing remains non-destructive. No reminder schema migration, existing-record deletion, Firestore rule change, background scheduler, notification delivery service or deployment is authorised by this architecture approval alone.
