@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import {
-  BookOpen, CalendarDays, CreditCard, FileText, LayoutDashboard,
-  Mail, NotebookPen, PanelsTopLeft, Settings, ShieldCheck,
+  BookOpen, CreditCard, Mail, NotebookPen, PanelsTopLeft, Settings, ShieldCheck,
 } from "lucide-react";
 import { AppShell } from "./components/AppShell";
 import { AuthGate } from "./components/AuthGate";
