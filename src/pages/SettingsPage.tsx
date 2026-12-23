@@ -22,7 +22,7 @@ export function SettingsPage() {
       <Flex direction="column" gap="3">
         <Flex align="center" justify="between">
           <Heading size="4" weight="medium">Appearance</Heading>
-          <Badge color="olive" variant="soft">3 themes</Badge>
+          <Badge color="green" variant="soft">3 themes</Badge>
         </Flex>
         <Text color="gray" size="2">Choose a theme. Your selection is saved on this device and applied across the application.</Text>
         <Grid columns={{ initial: "1", sm: "3" }} gap="3">
@@ -34,14 +34,14 @@ export function SettingsPage() {
                 <Flex direction="column" gap="3">
                   <Flex align="center" justify="between">
                     <Icon width="20" height="20" />
-                    {selected ? <Badge color="olive"><CheckIcon /> Active</Badge> : null}
+                    {selected ? <Badge color="green"><CheckIcon /> Active</Badge> : null}
                   </Flex>
                   <Flex direction="column" gap="1">
                     <Heading size="4" weight="medium">{option.name}</Heading>
                     <Text color="gray" size="2">{option.description}</Text>
                   </Flex>
                   <Separator size="4" />
-                  <Button variant={selected ? "solid" : "soft"} color="olive" onClick={() => setTheme(option.id)} disabled={selected}>
+                  <Button variant={selected ? "solid" : "soft"} color="green" onClick={() => setTheme(option.id)} disabled={selected}>
                     {selected ? "Selected" : "Use theme"}
                   </Button>
                 </Flex>
