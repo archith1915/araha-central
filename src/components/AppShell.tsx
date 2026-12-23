@@ -84,7 +84,7 @@ export function AppShell() {
         <Flex direction="column" minHeight="calc(100vh - 24px)" gap="4">
           <Flex align="center" justify={expanded ? "between" : "center"} gap="2" py="2">
             <Flex align="center" gap="3" minWidth="0">
-              <Avatar fallback="A" radius="large" color="olive" size="3" />
+              <Avatar fallback="A" radius="large" color="green" size="3" />
               {expanded ? (
                 <Box>
                   <Heading size="3" weight="medium">Araha Central</Heading>
@@ -119,7 +119,7 @@ export function AppShell() {
                         key={path}
                         size="3"
                         variant={active ? "soft" : "ghost"}
-                        color={active ? "olive" : "gray"}
+                        color={active ? "green" : "gray"}
                         width="100%"
                         aria-label={label}
                         onClick={() => navigate(path)}
@@ -143,7 +143,7 @@ export function AppShell() {
             <Button
               size="3"
               variant={location.pathname === "/notifications" ? "soft" : "ghost"}
-              color={location.pathname === "/notifications" ? "olive" : "gray"}
+              color={location.pathname === "/notifications" ? "green" : "gray"}
               width="100%"
               aria-label="Notifications"
               onClick={() => navigate("/notifications")}
@@ -156,7 +156,7 @@ export function AppShell() {
             <Button
               size="3"
               variant={location.pathname === "/settings" ? "soft" : "ghost"}
-              color={location.pathname === "/settings" ? "olive" : "gray"}
+              color={location.pathname === "/settings" ? "green" : "gray"}
               width="100%"
               aria-label="Settings"
               onClick={() => navigate("/settings")}
@@ -193,7 +193,7 @@ export function AppShell() {
         </Flex>
       </Box>
 
-      <Separator orientation="vertical" size="4" display={{ initial: "none", md: "block" }} />
+      <Box display={{ initial: "none", md: "block" }}><Separator orientation="vertical" size="4" /></Box>
 
       <Flex direction="column" flexGrow="1" minWidth="0">
         <Box py="4" px="6">
@@ -227,7 +227,7 @@ export function AppShell() {
               key={path}
               size="2"
               variant={isActive(path) ? "soft" : "ghost"}
-              color={isActive(path) ? "olive" : "gray"}
+              color={isActive(path) ? "green" : "gray"}
               onClick={() => navigate(path)}
               aria-label={label}
               flexGrow="1"
