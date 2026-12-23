@@ -19,7 +19,31 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }]
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='style']",
+          message: "Inline styling is prohibited. Use official Ant Design component defaults."
+        },
+        {
+          selector: "JSXAttribute[name.name='className']",
+          message: "Custom CSS classes are prohibited in the application UI."
+        }
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "antd",
+              importNames: ["ConfigProvider"],
+              message: "Theme overrides are prohibited. Use Ant Design defaults."
+            }
+          ],
+          patterns: ["tailwindcss", "@tailwindcss/*", "src/**/*.css"]
+        }
+      ]
     }
   }
 );
