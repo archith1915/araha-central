@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Button, DatePicker, Form, Input, Modal, Select, Space, Table, Tag, Typography, Popconfirm, message } from "antd";
+import { Alert, Button, Card, DatePicker, Form, Input, Modal, Select, Space, Table, Tag, Typography, Popconfirm, message } from "antd";
 import type { TableProps } from "antd";
 import { PlusOutlined, SearchOutlined, DeleteOutlined } from "@ant-design/icons";
 import dayjs, { type Dayjs } from "dayjs";
@@ -65,10 +65,10 @@ export function TasksPage() {
   return <Space direction="vertical" size="large" style={{ width: "100%" }}>
     <Space align="center" style={{ width: "100%", justifyContent: "space-between" }} wrap><div><Typography.Title level={2}>Tasks</Typography.Title><Typography.Text type="secondary">Keep track of what needs your attention.</Typography.Text></div><Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New task</Button></Space>
     {error && <Alert type="error" showIcon message={error} />}
-    <CardLike>
+    <Card>
       <Space style={{ marginBottom: 16 }} wrap><Input allowClear prefix={<SearchOutlined />} placeholder="Search tasks" value={search} onChange={(event) => setSearch(event.target.value)} style={{ width: 280 }} /><Typography.Text type="secondary">{filtered.length} of {tasks.length} tasks</Typography.Text></Space>
       <Table rowKey="id" columns={columns} dataSource={filtered} loading={loading} pagination={{ pageSize: 10, showSizeChanger: true }} />
-    </CardLike>
+    </Card>
     <Modal title="Create a task" open={open} onCancel={() => { setOpen(false); form.resetFields(); }} onOk={() => form.submit()} confirmLoading={saving} okText="Save task">
       <Form form={form} layout="vertical" initialValues={{ priority: "medium" }} onFinish={submit}>
         <Form.Item name="title" label="Task title" rules={[{ required: true, whitespace: true }]}><Input maxLength={160} /></Form.Item>
