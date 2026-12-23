@@ -35,7 +35,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <Layout>
       <Sider breakpoint="lg" collapsedWidth={0} collapsible>
-        <Typography.Title level={4} style={{ color: "white" }}>Araha Central</Typography.Title>
+        <Typography.Title level={4}>Araha Central</Typography.Title>
         <Menu
           theme="dark"
           mode="inline"
