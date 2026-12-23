@@ -1,3 +1,4 @@
+import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
@@ -133,8 +134,8 @@ export function TasksPage() {
         const children = task.subtasks ?? [];
         const doneCount = children.filter((item) => item.completed).length;
         return <article className={`flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-start sm:justify-between ${task.status === "completed" ? "opacity-60" : ""}`} key={task.id}>
-          <div className="min-w-0 flex-1 space-y-2"><div className="flex flex-wrap items-center gap-2 text-sm font-medium"><strong>{task.title}</strong><span className={`rounded-md px-2 py-1 text-xs font-medium capitalize ${task.priority === "urgent" ? "bg-destructive/10 text-destructive" : task.priority === "high" ? "bg-orange-500/10 text-orange-700 dark:text-orange-300" : task.priority === "medium" ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground"}`}>{task.priority}</span>{task.category && <span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">{task.category}</span>}</div>{task.description && <p>{task.description}</p>}
-            {(task.tags ?? []).length > 0 && <div className="flex flex-wrap gap-1">{task.tags?.map((tag) => <span className="rounded-md bg-secondary px-2 py-1 text-xs text-secondary-foreground" key={tag}>#{tag}</span>)}</div>}
+          <div className="min-w-0 flex-1 space-y-2"><div className="flex flex-wrap items-center gap-2 text-sm font-medium"><strong>{task.title}</strong><Badge variant={task.priority === "urgent" || task.priority === "high" ? "destructive" : task.priority === "medium" ? "secondary" : "outline"}>{task.priority}</Badge>{task.category && <Badge variant="outline">{task.category}</Badge>}</div>{task.description && <p>{task.description}</p>}
+            {(task.tags ?? []).length > 0 && <div className="flex flex-wrap gap-1">{task.tags?.map((tag) => <Badge variant="secondary" key={tag}>#{tag}</Badge>)}</div>}
             {children.length > 0 && <div className="mt-3 space-y-2 rounded-md bg-muted/50 p-3"><div className="flex items-center gap-2 text-xs text-muted-foreground"><ListChecks size={13}/>{doneCount}/{children.length} steps completed</div>{children.map((item) => <label className={`flex items-center gap-2 text-sm ${item.completed ? "text-muted-foreground line-through" : ""}`} key={item.id}><Checkbox checked={item.completed} onCheckedChange={() => void toggleSubtask(task,item)}/><span>{item.title}</span></label>)}</div>}
             <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">{task.dueAt && <span>Due {new Date(task.dueAt+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</span>}{(task.links ?? []).map((link,index) => <a key={link.url + index} href={link.url} target="_blank" rel="noopener noreferrer">{link.label || link.url}<ExternalLink size={12}/></a>)}</div>
           </div>
