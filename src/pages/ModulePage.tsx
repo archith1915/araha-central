@@ -1,13 +1,5 @@
-import { Construction } from "lucide-react";
+import { Card, Flex, Heading, Text } from "@radix-ui/themes";
 
-type ModulePageProps = { title: string; description: string };
-
-export function ModulePage({ title, description }: ModulePageProps) {
-  return (
-    <div className="page-stack">
-      <div className="eyebrow">ARAHA CENTRAL / WORKSPACE</div>
-      <div className="module-intro"><div className="module-icon"><Construction size={22} strokeWidth={1.7} /></div><h1>{title}</h1><p className="page-subtitle">{description}</p></div>
-      <div className="module-status-card"><span className="status-pill">PLANNED</span><h2>This space is being prepared.</h2><p>This section is part of the approved Araha Central roadmap. It will become functional in its development phase; no sample records or placeholder actions are being presented as real data.</p></div>
-    </div>
-  );
+export function ModulePage({ title, description }: { title: string; description: string }) {
+  return <Flex direction="column" gap="4"><Heading size="7" weight="medium">{title}</Heading><Card size="3"><Flex direction="column" gap="2"><Heading size="4" weight="medium">Not implemented yet</Heading><Text color="gray">{description}</Text><Text size="2" color="gray">This module is unavailable until its data model, privacy requirements, and workflows are implemented and tested.</Text></Flex></Card></Flex>;
 }
