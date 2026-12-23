@@ -1,4 +1,5 @@
 import { Badge } from "../components/ui/badge";
+import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
@@ -133,14 +134,14 @@ export function TasksPage() {
       <div className="space-y-3">{visibleTasks.map((task) => {
         const children = task.subtasks ?? [];
         const doneCount = children.filter((item) => item.completed).length;
-        return <article className={`flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-start sm:justify-between ${task.status === "completed" ? "opacity-60" : ""}`} key={task.id}>
+        return <Card key={task.id}><CardContent className={`flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between ${task.status === "completed" ? "opacity-60" : ""}`}>
           <div className="min-w-0 flex-1 space-y-2"><div className="flex flex-wrap items-center gap-2 text-sm font-medium"><strong>{task.title}</strong><Badge variant={task.priority === "urgent" || task.priority === "high" ? "destructive" : task.priority === "medium" ? "secondary" : "outline"}>{task.priority}</Badge>{task.category && <Badge variant="outline">{task.category}</Badge>}</div>{task.description && <p>{task.description}</p>}
             {(task.tags ?? []).length > 0 && <div className="flex flex-wrap gap-1">{task.tags?.map((tag) => <Badge variant="secondary" key={tag}>#{tag}</Badge>)}</div>}
             {children.length > 0 && <div className="mt-3 space-y-2 rounded-md bg-muted/50 p-3"><div className="flex items-center gap-2 text-xs text-muted-foreground"><ListChecks size={13}/>{doneCount}/{children.length} steps completed</div>{children.map((item) => <label className={`flex items-center gap-2 text-sm ${item.completed ? "text-muted-foreground line-through" : ""}`} key={item.id}><Checkbox checked={item.completed} onCheckedChange={() => void toggleSubtask(task,item)}/><span>{item.title}</span></label>)}</div>}
             <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">{task.dueAt && <span>Due {new Date(task.dueAt+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</span>}{(task.links ?? []).map((link,index) => <a key={link.url + index} href={link.url} target="_blank" rel="noopener noreferrer">{link.label || link.url}<ExternalLink size={12}/></a>)}</div>
           </div>
           <div className="flex items-center gap-2"><SelectField aria-label={`Status for ${task.title}`} value={task.status} onValueChange={(value)=>void changeStatus(task,value as TaskStatus)}>{Object.entries(statusLabels).map(([value,label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectField><Button className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground text-destructive hover:bg-destructive/10" aria-label={`Delete ${task.title}`} onClick={() => void deleteTask(task)}><Trash2 size={16}/></Button></div>
-        </article>;
+        </CardContent></Card>;
       })}</div>}
   </div>;
 }
