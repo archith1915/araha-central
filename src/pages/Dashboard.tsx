@@ -1,5 +1,7 @@
 import { ArrowUpRight, CalendarDays, CheckCircle2, Clock3, Plus, Wallet } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 
 const overviewItems = [
   { label: "Tasks due today", value: "—", icon: CheckCircle2, note: "Review what needs your attention", path: "/tasks" },
@@ -10,49 +12,22 @@ const overviewItems = [
 
 export function Dashboard() {
   const navigate = useNavigate();
-  const date = new Intl.DateTimeFormat("en-IN", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric"
-  }).format(new Date());
-
-  return (
-    <div className="page-stack dashboard-page">
-      <div className="page-heading-row">
-        <div><div className="eyebrow">{date}</div><h1>Good to have you here.</h1><p className="page-subtitle">A clearer view of everything that matters.</p></div>
-        <button className="primary-button" onClick={() => navigate("/tasks")}><Plus size={17} /> Open tasks</button>
-      </div>
-      <section className="welcome-panel">
-        <div className="welcome-copy">
-          <div className="welcome-kicker">YOUR SPACE, IN ORDER</div>
-          <h2>Make room for what matters.</h2>
-          <p>Bring your plans, notes, reminders, and important records into one calm, organised space.</p>
-        </div>
-        <div className="welcome-art" aria-hidden="true"><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-core">A<span>.</span></div></div>
-      </section>
-      <section>
-        <div className="section-heading"><div><div className="eyebrow">AT A GLANCE</div><h2>Your overview</h2></div><span className="muted-label">Your modules, one place</span></div>
-        <div className="overview-grid">
-          {overviewItems.map(({ label, value, icon: Icon, note, path }) => (
-            <button className="overview-card overview-card-action" key={label} onClick={() => navigate(path)} aria-label={`Open ${label}`}>
-              <div className="overview-card-top"><span className="overview-icon"><Icon size={18} strokeWidth={1.8} /></span><ArrowUpRight size={16} className="subtle-arrow" /></div>
-              <div className="overview-value">{value}</div><div className="overview-label">{label}</div><div className="overview-note">{note}</div>
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="dashboard-bottom-grid">
-        <article className="surface-card">
-          <div className="section-heading compact-heading"><div><div className="eyebrow">YOUR DAY</div><h2>Coming up</h2></div><CalendarDays size={19} className="muted-icon" /></div>
-          <div className="empty-state"><div className="empty-state-icon"><CalendarDays size={21} /></div><strong>Your schedule will live here</strong><p>Tasks, calendar events, and reminders will come together in this space.</p><button className="text-action dashboard-text-action" onClick={() => navigate("/calendar")}>Open calendar <ArrowUpRight size={14}/></button></div>
-        </article>
-        <article className="surface-card">
-          <div className="section-heading compact-heading"><div><div className="eyebrow">QUICK ACCESS</div><h2>Pick up where you left off</h2></div><ArrowUpRight size={18} className="muted-icon" /></div>
-          <div className="quick-access-list">
-            <button className="quick-access-item" onClick={() => navigate("/notes")}><span className="quick-access-mark mark-notes" /><span><strong>Notes</strong><small>Your personal knowledge space</small></span><span className="soon-label">COMING SOON</span></button>
-            <button className="quick-access-item" onClick={() => navigate("/journal")}><span className="quick-access-mark mark-journal" /><span><strong>Journal</strong><small>A private place to reflect</small></span><span className="soon-label">COMING SOON</span></button>
-            <button className="quick-access-item" onClick={() => navigate("/subscriptions")}><span className="quick-access-mark mark-records" /><span><strong>Important records</strong><small>Subscriptions and warranties</small></span><span className="soon-label">COMING SOON</span></button>
-          </div>
-        </article>
-      </section>
+  const date = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  return <div className="space-y-8">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div><p className="text-sm text-muted-foreground">{date}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Good to have you here.</h1><p className="mt-2 text-muted-foreground">A clearer view of everything that matters.</p></div>
+      <Button onClick={() => navigate("/tasks")}><Plus className="mr-2 size-4"/>Open tasks</Button>
     </div>
-  );
+    <Card className="overflow-hidden"><CardContent className="relative flex min-h-52 items-center p-8 md:p-10">
+      <div className="max-w-xl"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your space, in order</p><h2 className="mt-4 text-2xl font-semibold tracking-tight md:text-3xl">Make room for what matters.</h2><p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">Bring your plans, notes, reminders, and important records into one calm, organised space.</p></div>
+      <div className="pointer-events-none absolute -right-10 -top-16 hidden size-64 rounded-full border md:block"><div className="absolute inset-8 rounded-full border"/><div className="absolute inset-16 grid place-items-center rounded-full border text-5xl font-semibold text-muted-foreground/40">A.</div></div>
+    </CardContent></Card>
+    <section className="space-y-4"><div className="flex items-end justify-between"><div><p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">At a glance</p><h2 className="mt-1 text-xl font-semibold tracking-tight">Your overview</h2></div><span className="text-sm text-muted-foreground">Your modules, one place</span></div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{overviewItems.map(({label,value,icon:Icon,note,path})=><button key={label} onClick={()=>navigate(path)} className="text-left"><Card className="h-full transition-colors hover:bg-accent/50"><CardContent className="p-5"><div className="flex items-center justify-between"><Icon className="size-5 text-muted-foreground"/><ArrowUpRight className="size-4 text-muted-foreground"/></div><p className="mt-5 text-3xl font-semibold">{value}</p><p className="mt-1 text-sm font-medium">{label}</p><p className="mt-2 text-xs text-muted-foreground">{note}</p></CardContent></Card></button>)}</div>
+    </section>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card><CardHeader><CardTitle className="text-lg">Coming up</CardTitle></CardHeader><CardContent className="flex min-h-40 flex-col items-center justify-center text-center"><CalendarDays className="mb-3 size-8 text-muted-foreground"/><p className="font-medium">Your schedule will live here</p><p className="mt-1 max-w-sm text-sm text-muted-foreground">Tasks, calendar events, and reminders will come together in this space.</p><Button variant="link" onClick={()=>navigate("/calendar")}>Open calendar <ArrowUpRight className="ml-1 size-4"/></Button></CardContent></Card>
+      <Card><CardHeader><CardTitle className="text-lg">Pick up where you left off</CardTitle></CardHeader><CardContent className="space-y-1">{[{title:"Notes",desc:"Your personal knowledge space",path:"/notes"},{title:"Journal",desc:"A private place to reflect",path:"/journal"},{title:"Important records",desc:"Subscriptions and warranties",path:"/subscriptions"}].map(item=><button key={item.title} onClick={()=>navigate(item.path)} className="flex w-full items-center justify-between rounded-md p-3 text-left hover:bg-accent"><span><span className="block text-sm font-medium">{item.title}</span><span className="text-xs text-muted-foreground">{item.desc}</span></span><span className="text-xs text-muted-foreground">Coming soon</span></button>)}</CardContent></Card>
+    </div>
+  </div>;
 }
