@@ -39,7 +39,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       <Theme
         appearance={theme === "black" ? "dark" : "light"}
         grayColor={theme === "sepia" ? "sand" : "gray"}
-        accentColor="olive"
+        accentColor="green"
         radius="large"
         scaling="100%"
       >
