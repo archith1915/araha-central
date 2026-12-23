@@ -933,3 +933,49 @@ h1 { margin: 10px 0 8px; font-family: Inter, ui-sans-serif, system-ui, sans-seri
   .mobile-sidebar .sidebar-brand { margin-bottom: 18px; }
   .mobile-sidebar .sidebar-bottom { margin-top: 14px; }
 }
+
+
+/* Final neutral sepia correction: parchment-grey, not yellow */
+:root.sepia {
+  color-scheme: light;
+  --page: #e7e5df;
+  --surface: #f5f3ed;
+  --surface-soft: #dedcd4;
+  --text: #34342f;
+  --muted: #706f67;
+  --line: #d2d0c7;
+  --accent: #68775c;
+  --accent-dark: #4f6045;
+  --accent-soft: #e1e6dc;
+  --focus-ring: color-mix(in srgb, var(--accent) 52%, transparent);
+  --shadow: 0 8px 24px rgba(40, 39, 32, .055);
+}
+:root.sepia body,
+:root.sepia .main-column {
+  background: var(--page);
+  color: var(--text);
+}
+:root.sepia .desktop-sidebar,
+:root.sepia .mobile-sidebar {
+  background: #efede6;
+  border-color: #d2d0c7;
+}
+:root.sepia .app-topbar,
+:root.sepia .mobile-header {
+  background: rgba(245, 243, 237, .96);
+}
+:root.sepia .welcome-panel {
+  border-color: #d2d0c7;
+  background: linear-gradient(112deg, #deded5 0%, #e9e8e1 58%, #dcded5 100%);
+}
+:root.sepia .welcome-panel h2 { color: #34342f; }
+:root.sepia .welcome-panel p { color: #706f67; }
+:root.sepia .welcome-kicker { color: #596b50; }
+:root.sepia .brand-mark,
+:root.sepia .primary-button { background: #68775c; }
+:root.sepia .primary-button:not(:disabled):hover { background: #4f6045; }
+:root.sepia .setup-banner {
+  border-color: #d2d0c7;
+  background: #eeece5;
+  color: #55564e;
+}
