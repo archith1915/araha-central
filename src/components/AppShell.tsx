@@ -90,17 +90,15 @@ export function AppShell() {
                 </Box>
               ) : null}
             </Flex>
-            {expanded ? (
-              <Button
-                size="1"
-                variant="ghost"
-                color="gray"
-                aria-label={pinned ? "Unpin sidebar" : "Keep sidebar expanded"}
-                onClick={() => setPinned(!pinned)}
-              >
-                {pinned ? <ChevronLeftIcon /> : <ChevronRightIcon />}
-              </Button>
-            ) : null}
+            <Button
+              size="1"
+              variant="ghost"
+              color="gray"
+              aria-label={expanded ? (pinned ? "Unpin sidebar" : "Keep sidebar expanded") : "Expand sidebar"}
+              onClick={() => setPinned(!pinned)}
+            >
+              {expanded ? (pinned ? <ChevronLeftIcon /> : <ChevronRightIcon />) : <ChevronRightIcon />}
+            </Button>
           </Flex>
 
           <Separator size="4" />
