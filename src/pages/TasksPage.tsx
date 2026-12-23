@@ -82,7 +82,3 @@ export function TasksPage() {
     </Modal>
   </Space>;
 }
-
-function CardLike({ children }: { children: React.ReactNode }) {
-  return <div>{children}</div>;
-}
