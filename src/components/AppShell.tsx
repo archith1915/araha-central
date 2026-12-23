@@ -7,7 +7,7 @@ import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command";
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarInset, SidebarTrigger } from "./ui/sidebar";
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarInset, SidebarTrigger, SidebarSeparator } from "./ui/sidebar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 
 type AppShellProps = { children: ReactNode };
@@ -54,10 +54,10 @@ export function AppShell({ children }: AppShellProps) {
   return <SidebarProvider>
     <Sidebar>
       <SidebarHeader><div className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">A</div><div className="grid flex-1 text-left text-sm leading-tight"><span className="truncate font-semibold">araha.central</span><span className="truncate text-xs text-muted-foreground">Personal workspace</span></div></SidebarHeader>
-      <Separator />
+      <SidebarSeparator />
       <SidebarContent>
-        <SidebarGroup><SidebarGroupLabel>Personal</SidebarGroupLabel>{renderMenu(personal)}</SidebarGroup>
-        <SidebarGroup><SidebarGroupLabel>Your space</SidebarGroupLabel>{renderMenu(workspace)}</SidebarGroup>
+        <SidebarGroup><SidebarGroupLabel>Personal</SidebarGroupLabel><SidebarGroupContent>{renderMenu(personal)}</SidebarGroupContent></SidebarGroup>
+        <SidebarGroup><SidebarGroupLabel>Your space</SidebarGroupLabel><SidebarGroupContent>{renderMenu(workspace)}</SidebarGroupContent></SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu><SidebarMenuItem><SidebarMenuButton isActive={currentPath === "/settings"} onClick={() => navigate("/settings")}><Settings className="size-4"/><span>Settings</span></SidebarMenuButton></SidebarMenuItem></SidebarMenu>
@@ -77,6 +77,6 @@ export function AppShell({ children }: AppShellProps) {
       {!isFirebaseConfigured && <div className="p-4"><div className="rounded-md border bg-muted p-3 text-sm text-muted-foreground">Firebase is not connected yet. Connect Firebase before enabling sign-in and live data.</div></div>}
       <main className="flex-1 p-4 md:p-6">{children}</main>
     </SidebarInset>
-    {<Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogContent className="overflow-hidden p-0 sm:max-w-lg"><DialogHeader className="sr-only"><DialogTitle>Search Araha Central</DialogTitle></DialogHeader><Command><CommandInput placeholder="Search modules..."/><CommandList><CommandEmpty>No pages found.</CommandEmpty><CommandGroup heading="Navigation">{allLinks.map((item)=>{const Icon=item.icon;return <CommandItem key={item.path} value={item.label} onSelect={()=>{navigate(item.path);setSearchOpen(false);}}><Icon className="mr-2 size-4"/>{item.label}</CommandItem>;})}</CommandGroup></CommandList></Command></DialogContent></Dialog>}
+    <Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogContent className="overflow-hidden p-0 sm:max-w-lg"><DialogHeader className="sr-only"><DialogTitle>Search Araha Central</DialogTitle></DialogHeader><Command><CommandInput placeholder="Search modules..."/><CommandList><CommandEmpty>No pages found.</CommandEmpty><CommandGroup heading="Navigation">{allLinks.map((item)=>{const Icon=item.icon;return <CommandItem key={item.path} value={item.label} onSelect={()=>{navigate(item.path);setSearchOpen(false);}}><Icon className="mr-2 size-4"/>{item.label}</CommandItem>;})}</CommandGroup></CommandList></Command></DialogContent></Dialog>
   </SidebarProvider>;
 }
