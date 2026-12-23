@@ -8,6 +8,7 @@ import { Separator } from "./ui/separator";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarInset, SidebarTrigger } from "./ui/sidebar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 
 type AppShellProps = { children: ReactNode };
 const personal = [
@@ -76,6 +77,6 @@ export function AppShell({ children }: AppShellProps) {
       {!isFirebaseConfigured && <div className="p-4"><div className="rounded-md border bg-muted p-3 text-sm text-muted-foreground">Firebase is not connected yet. Connect Firebase before enabling sign-in and live data.</div></div>}
       <main className="flex-1 p-4 md:p-6">{children}</main>
     </SidebarInset>
-    {searchOpen && <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-[15vh]" onMouseDown={(event)=>{if(event.target===event.currentTarget)setSearchOpen(false);}}><div className="w-full max-w-lg overflow-hidden rounded-lg border bg-popover shadow-lg" role="dialog" aria-modal="true" aria-label="Search Araha Central"><Command><CommandInput placeholder="Search modules..."/><CommandList><CommandEmpty>No pages found.</CommandEmpty><CommandGroup heading="Navigation">{allLinks.map((item)=>{const Icon=item.icon;return <CommandItem key={item.path} value={item.label} onSelect={()=>{navigate(item.path);setSearchOpen(false);}}><Icon className="mr-2 size-4"/>{item.label}</CommandItem>;})}</CommandGroup></CommandList></Command></div></div>}
+    {<Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogContent className="overflow-hidden p-0 sm:max-w-lg"><DialogHeader className="sr-only"><DialogTitle>Search Araha Central</DialogTitle></DialogHeader><Command><CommandInput placeholder="Search modules..."/><CommandList><CommandEmpty>No pages found.</CommandEmpty><CommandGroup heading="Navigation">{allLinks.map((item)=>{const Icon=item.icon;return <CommandItem key={item.path} value={item.label} onSelect={()=>{navigate(item.path);setSearchOpen(false);}}><Icon className="mr-2 size-4"/>{item.label}</CommandItem>;})}</CommandGroup></CommandList></Command></DialogContent></Dialog>}
   </SidebarProvider>;
 }
