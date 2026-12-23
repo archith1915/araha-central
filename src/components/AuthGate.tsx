@@ -1,4 +1,4 @@
-import { Spin, Result, Button } from "antd";
+import { Spin, Result } from "antd";
 import { useAuth } from "../providers/AuthProvider";
 import { isFirebaseConfigured } from "../lib/firebase";
 import { SignInPage } from "../pages/SignInPage";
