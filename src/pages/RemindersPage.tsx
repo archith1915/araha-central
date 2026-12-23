@@ -3,10 +3,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge, Button, Card, Dialog, Flex, Heading, IconButton, Select, Text, TextArea, TextField } from "@radix-ui/themes";
 import { Cross2Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useAuth } from "../providers/AuthProvider";
-import { completeReminder, createReminder, listReminders, reopenReminder, removeReminder, snoozeReminder, type ReminderInput, type ReminderRecord } from "../lib/reminders";
+import { advanceReminder, completeReminder, createReminder, listReminders, reopenReminder, removeReminder, snoozeReminder, type ReminderInput, type ReminderRecord } from "../lib/reminders";
 
 type Draft = { title: string; notes: string; dueAt: string; frequency: ReminderInput["frequency"]; interval: string; repeatUntil: string };
 const blank: Draft = { title: "", notes: "", dueAt: "", frequency: "none", interval: "1", repeatUntil: "" };
+
+function nextDue(item: ReminderRecord) {
+  const date = new Date(item.dueAt);
+  const interval = Math.max(1, item.interval || 1);
+  if (item.frequency === "daily") date.setDate(date.getDate() + interval);
+  if (item.frequency === "weekly") date.setDate(date.getDate() + interval * 7);
+  if (item.frequency === "monthly") date.setMonth(date.getMonth() + interval);
+  if (item.frequency === "yearly") date.setFullYear(date.getFullYear() + interval);
+  return date;
+}
 
 export function RemindersPage() {
   const { user } = useAuth();
@@ -20,21 +30,39 @@ export function RemindersPage() {
   const create = useMutation({
     mutationFn: async () => {
       if (!draft.title.trim() || !draft.dueAt) throw new Error("Enter a reminder title and due date.");
-      const input: ReminderInput = { title: draft.title.trim(), notes: draft.notes.trim(), dueAt: new Date(draft.dueAt).toISOString(), frequency: draft.frequency, interval: Math.max(1, Number(draft.interval) || 1), repeatUntil: draft.repeatUntil };
+      const due = new Date(draft.dueAt);
+      if (Number.isNaN(due.getTime())) throw new Error("Enter a valid due date.");
+      const input: ReminderInput = { title: draft.title.trim(), notes: draft.notes.trim(), dueAt: due.toISOString(), frequency: draft.frequency, interval: Math.max(1, Number(draft.interval) || 1), repeatUntil: draft.repeatUntil };
       await createReminder(uid, input);
     },
     onSuccess: async () => { await client.invalidateQueries({ queryKey }); setOpen(false); setDraft(blank); },
     onError: cause => setError(cause instanceof Error ? cause.message : "Unable to create reminder.")
   });
+  async function finish(item: ReminderRecord) {
+    if (item.frequency === "none") await completeReminder(uid, item.id);
+    else {
+      const next = nextDue(item);
+      const until = item.repeatUntil ? new Date(`${item.repeatUntil}T23:59:59`) : null;
+      if (until && next > until) await completeReminder(uid, item.id);
+      else await advanceReminder(uid, item.id, next.toISOString());
+    }
+    await client.invalidateQueries({ queryKey });
+  }
+  async function snooze(item: ReminderRecord) {
+    const date = new Date(item.dueAt);
+    date.setDate(date.getDate() + 1);
+    await snoozeReminder(uid, item.id, date.toISOString());
+    await client.invalidateQueries({ queryKey });
+  }
   function submit(event: FormEvent) { event.preventDefault(); create.mutate(); }
-  async function snooze(item: ReminderRecord) { const date = new Date(item.dueAt); date.setDate(date.getDate()+1); await snoozeReminder(uid,item.id,date.toISOString()); await client.invalidateQueries({ queryKey }); }
+
   return <Flex direction="column" gap="4">
     <Flex justify="between" align="center" wrap="wrap" gap="3"><Flex direction="column" gap="1"><Text color="gray" size="2">FOLLOW-THROUGH</Text><Heading size="7" weight="medium">Reminders</Heading><Text color="gray" size="2">One-time and recurring reminders in one place.</Text></Flex><Button onClick={() => { setDraft(blank); setError(""); setOpen(true); }}><PlusIcon /> Add reminder</Button></Flex>
     {reminders.isLoading && <Text color="gray">Loading reminders…</Text>}
     {reminders.isError && <Text color="red">Unable to load reminders.</Text>}
     <Flex direction="column" gap="2">
-      {(reminders.data ?? []).map(item => <Card key={item.id} size="3"><Flex justify="between" align="start" gap="3"><Flex direction="column" gap="2" flexGrow="1"><Flex align="center" gap="2" wrap="wrap"><Heading size="3">{item.title}</Heading><Badge color={item.status === "completed" ? "green" : "blue"}>{item.status}</Badge>{item.frequency !== "none" && <Badge variant="soft">{item.frequency}</Badge>}</Flex>{item.notes && <Text color="gray" size="2">{item.notes}</Text>}<Text size="1" color="gray">Due {new Date(item.dueAt).toLocaleString()}</Text></Flex><Flex gap="1"><IconButton variant="ghost" color="gray" aria-label="Delete reminder" onClick={() => removeReminder(uid,item.id).then(() => client.invalidateQueries({ queryKey }))}><TrashIcon /></IconButton></Flex></Flex>
-        <Flex justify="end" gap="2" mt="3">{item.status === "active" ? <><Button size="2" variant="soft" color="gray" onClick={() => snooze(item)}>Snooze 1 day</Button><Button size="2" onClick={() => completeReminder(uid,item.id).then(() => client.invalidateQueries({ queryKey }))}>Complete</Button></> : <Button size="2" variant="soft" onClick={() => reopenReminder(uid,item.id).then(() => client.invalidateQueries({ queryKey }))}>Reopen</Button>}</Flex>
+      {(reminders.data ?? []).map(item => <Card key={item.id} size="3"><Flex justify="between" align="start" gap="3"><Flex direction="column" gap="2" flexGrow="1"><Flex align="center" gap="2" wrap="wrap"><Heading size="3">{item.title}</Heading><Badge color={item.status === "completed" ? "green" : "blue"}>{item.status}</Badge>{item.frequency !== "none" && <Badge variant="soft">{item.frequency}</Badge>}</Flex>{item.notes && <Text color="gray" size="2">{item.notes}</Text>}<Text size="1" color="gray">Due {new Date(item.snoozedUntil || item.dueAt).toLocaleString()}</Text></Flex><IconButton variant="ghost" color="gray" aria-label="Delete reminder" onClick={() => removeReminder(uid,item.id).then(() => client.invalidateQueries({ queryKey }))}><TrashIcon /></IconButton></Flex>
+        <Flex justify="end" gap="2" mt="3">{item.status === "active" ? <><Button size="2" variant="soft" color="gray" onClick={() => snooze(item)}>Snooze 1 day</Button><Button size="2" onClick={() => finish(item)}>Complete</Button></> : <Button size="2" variant="soft" onClick={() => reopenReminder(uid,item.id).then(() => client.invalidateQueries({ queryKey }))}>Reopen</Button>}</Flex>
       </Card>)}
       {!reminders.isLoading && (reminders.data ?? []).length === 0 && <Card><Text color="gray">No reminders yet.</Text></Card>}
     </Flex>
