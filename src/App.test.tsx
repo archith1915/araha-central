@@ -6,6 +6,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 
 vi.mock("./lib/firebase", () => ({ isFirebaseConfigured: true }));
+vi.mock("./lib/tasks", () => ({ listTasks: vi.fn().mockResolvedValue([]) }));
+vi.mock("./lib/calendar", () => ({ listCalendarEvents: vi.fn().mockResolvedValue([]) }));
+vi.mock("./lib/reminders", () => ({ listReminders: vi.fn().mockResolvedValue([]) }));
 vi.mock("./providers/AuthProvider", () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => children,
   useAuth: () => ({
