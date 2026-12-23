@@ -8,6 +8,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { TasksPage } from "./pages/TasksPage";
 import { CalendarPage } from "./pages/CalendarPage";
 import { RemindersPage } from "./pages/RemindersPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { ModulePage } from "./pages/ModulePage";
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/reminders" element={<RemindersPage />} />
           <Route path="/journal" element={<ModulePage
             title="Journal"
