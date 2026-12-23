@@ -26,34 +26,35 @@ const workspaceLinks = [
   { to: "/email", label: "Email", icon: Mail }
 ];
 const allLinks = [...primaryLinks, ...workspaceLinks, { to: "/settings", label: "Settings", icon: Settings }];
-const pageNames: Record<string, string> = Object.fromEntries(allLinks.map(function (item) { return [item.to, item.label]; }));
+const pageNames: Record<string, string> = Object.fromEntries(allLinks.map((item) => [item.to, item.label]));
 const themeOptions: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light", icon: Sun }, { value: "dark", label: "Dark", icon: Moon },
-  { value: "sepia", label: "Sepia", icon: BookOpen }, { value: "system", label: "System", icon: Laptop }
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "sepia", label: "Sepia", icon: BookOpen },
+  { value: "system", label: "System", icon: Laptop }
 ];
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
-  function renderLinks(items: typeof primaryLinks) {
-    return items.map(function (item) {
-      const Icon = item.icon;
-      return <NavLink key={item.to} to={item.to} end={"end" in item ? item.end : false} onClick={onNavigate} className={function (state) { return "ac-nav-link" + (state.isActive ? " ac-nav-link-active" : ""); }}>
-        <Icon aria-hidden="true" /><span>{item.label}</span>
-      </NavLink>;
-    });
-  }
-  return <>
-    <div><div className="ac-nav-label">Personal</div><nav aria-label="Personal navigation">{renderLinks(primaryLinks)}</nav></div>
-    <Separator className="my-3" />
-    <div><div className="ac-nav-label">Your space</div><nav aria-label="Workspace navigation">{renderLinks(workspaceLinks)}</nav></div>
-  </>;
+  const renderLinks = (items: typeof primaryLinks) => items.map((item) => {
+    const Icon = item.icon;
+    return <NavLink key={item.to} to={item.to} end={"end" in item ? item.end : false} onClick={onNavigate}
+      className={({ isActive }) => `flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors hover:bg-accent hover:text-accent-foreground ${isActive ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground"}`}>
+      <Icon className="size-4" aria-hidden="true" /><span>{item.label}</span>
+    </NavLink>;
+  });
+  return <div className="space-y-5">
+    <div><p className="mb-2 px-3 text-xs font-medium text-muted-foreground">Personal</p><nav aria-label="Personal navigation" className="space-y-1">{renderLinks(primaryLinks)}</nav></div>
+    <Separator />
+    <div><p className="mb-2 px-3 text-xs font-medium text-muted-foreground">Your space</p><nav aria-label="Workspace navigation" className="space-y-1">{renderLinks(workspaceLinks)}</nav></div>
+  </div>;
 }
 
 function ThemeMenu() {
   const theme = useTheme();
   return <DropdownMenu>
-    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Change appearance"><Sun className="h-4 w-4" /></Button></DropdownMenuTrigger>
+    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Change appearance"><Sun className="size-4" /></Button></DropdownMenuTrigger>
     <DropdownMenuContent align="end"><DropdownMenuLabel>Appearance</DropdownMenuLabel><DropdownMenuSeparator />
-      {themeOptions.map(function (option) { const Icon = option.icon; return <DropdownMenuItem key={option.value} onSelect={function () { theme.setPreference(option.value); }}><Icon className="mr-2 h-4 w-4" />{option.label}{theme.preference === option.value ? <span className="ml-auto text-xs text-muted-foreground">Selected</span> : null}</DropdownMenuItem>; })}
+      {themeOptions.map((option) => { const Icon = option.icon; return <DropdownMenuItem key={option.value} onSelect={() => theme.setPreference(option.value)}><Icon className="mr-2 size-4" />{option.label}{theme.preference === option.value ? <span className="ml-auto text-xs text-muted-foreground">Selected</span> : null}</DropdownMenuItem>; })}
     </DropdownMenuContent>
   </DropdownMenu>;
 }
@@ -64,38 +65,54 @@ export function AppShell({ children }: AppShellProps) {
   const navigate = useNavigate();
   const currentPath = location.pathname === "/" ? "/" : "/" + location.pathname.split("/").filter(Boolean)[0];
   const currentPage = pageNames[currentPath] || "Overview";
-  useEffect(function () {
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(true); }
       if (event.key === "Escape") setSearchOpen(false);
     }
     window.addEventListener("keydown", onKeyDown);
-    return function () { window.removeEventListener("keydown", onKeyDown); };
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-  useEffect(function () { setSearchOpen(false); }, [location.pathname]);
-  function openPage(path: string) { navigate(path); setSearchOpen(false); }
-  return <div className="ac-shell">
-    <aside className="ac-sidebar">
-      <div className="ac-sidebar-brand"><div className="ac-brand-mark">A</div><div><div className="ac-brand-name">araha<span>.</span></div><div className="ac-brand-caption">CENTRAL</div></div></div>
+  useEffect(() => setSearchOpen(false), [location.pathname]);
+  const openPage = (path: string) => { navigate(path); setSearchOpen(false); };
+  return <div className="min-h-screen bg-background text-foreground">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-background md:flex">
+      <div className="flex h-16 items-center gap-3 px-6">
+        <div className="grid size-9 place-items-center rounded-md bg-primary text-lg font-semibold text-primary-foreground">A</div>
+        <div><div className="text-lg font-semibold tracking-tight">araha.</div><div className="text-[10px] tracking-[0.22em] text-muted-foreground">CENTRAL</div></div>
+      </div>
       <Separator />
-      <div className="ac-sidebar-scroll"><Navigation /></div>
+      <div className="flex-1 overflow-y-auto px-3 py-5"><Navigation /></div>
       <Separator />
-      <div className="ac-sidebar-footer">
-        <NavLink to="/settings" className={function (state) { return "ac-nav-link" + (state.isActive ? " ac-nav-link-active" : ""); }}><Settings /><span>Settings</span></NavLink>
-        <div className="ac-account"><Avatar><AvatarFallback>A</AvatarFallback></Avatar><div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">Personal workspace</div><div className="text-xs text-muted-foreground">Private account</div></div>
-          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Workspace options"><span aria-hidden="true">•••</span></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuLabel>Personal workspace</DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem onSelect={function () { navigate("/settings"); }}>Account settings</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+      <div className="space-y-3 p-4">
+        <NavLink to="/settings" className={({ isActive }) => `flex h-9 items-center gap-3 rounded-md px-3 text-sm hover:bg-accent ${isActive ? "bg-accent font-medium" : "text-muted-foreground"}`}><Settings className="size-4" />Settings</NavLink>
+        <div className="flex items-center gap-3 px-2">
+          <Avatar className="size-8"><AvatarFallback>A</AvatarFallback></Avatar>
+          <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">Personal workspace</p><p className="text-xs text-muted-foreground">Private account</p></div>
+          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Workspace options">•••</Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuLabel>Personal workspace</DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => navigate("/settings")}>Account settings</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
         </div>
       </div>
     </aside>
-    <div className="ac-main">
-      <header className="ac-header">
-        <div className="flex items-center gap-2 md:hidden"><Sheet><SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Open navigation"><Menu className="h-5 w-5" /></Button></SheetTrigger><SheetContent side="left" className="w-[280px] p-4"><SheetTitle className="mb-4 flex items-center gap-3"><span className="ac-brand-mark">A</span><span>araha.<small className="block text-xs font-normal tracking-widest text-muted-foreground">CENTRAL</small></span></SheetTitle><Separator className="mb-4" /><Navigation /></SheetContent></Sheet><span className="text-sm font-semibold">araha.central</span></div>
+    <div className="md:pl-64">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur md:px-6">
+        <div className="flex items-center gap-2 md:hidden">
+          <Sheet><SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Open navigation"><Menu className="size-5" /></Button></SheetTrigger>
+            <SheetContent side="left" className="w-[280px] p-4"><SheetTitle className="mb-5 flex items-center gap-3"><span className="grid size-9 place-items-center rounded-md bg-primary font-semibold text-primary-foreground">A</span><span>araha.<small className="block text-xs font-normal tracking-widest text-muted-foreground">CENTRAL</small></span></SheetTitle><Navigation /></SheetContent>
+          </Sheet><span className="text-sm font-semibold">araha.central</span>
+        </div>
         <div className="hidden items-center gap-2 text-sm text-muted-foreground md:flex"><span>Personal</span><span>/</span><span className="font-medium text-foreground">{currentPage}</span></div>
-        <div className="ml-auto flex items-center gap-2"><Button variant="outline" className="hidden w-56 justify-start text-muted-foreground sm:inline-flex" onClick={function () { setSearchOpen(true); }}><Search className="mr-2 h-4 w-4" /><span>Search anything...</span><kbd className="ml-auto inline-flex h-5 items-center rounded border bg-muted px-1.5 font-mono text-[10px]"><CommandIcon className="h-3 w-3" />K</kbd></Button><Button variant="ghost" size="icon" className="sm:hidden" aria-label="Search" onClick={function () { setSearchOpen(true); }}><Search className="h-4 w-4" /></Button><ThemeMenu /></div>
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" className="hidden w-56 justify-start text-muted-foreground sm:inline-flex" onClick={() => setSearchOpen(true)}><Search className="mr-2 size-4" /><span>Search pages...</span><kbd className="ml-auto rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px]"><CommandIcon className="inline size-3" />K</kbd></Button>
+          <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Search" onClick={() => setSearchOpen(true)}><Search className="size-4" /></Button><ThemeMenu />
+        </div>
       </header>
       {!isFirebaseConfigured && <div className="mx-4 mt-4 rounded-md border bg-muted/40 px-4 py-3 text-sm text-muted-foreground md:mx-6">Firebase is not connected yet. Connect Firebase before enabling sign-in and live data.</div>}
-      <main className="ac-content">{children}</main>
+      <main className="mx-auto w-full max-w-screen-2xl p-4 md:p-6 lg:p-8">{children}</main>
     </div>
-    {searchOpen && <div className="ac-command-overlay" onMouseDown={function (event) { if (event.target === event.currentTarget) setSearchOpen(false); }}><div className="ac-command-dialog" role="dialog" aria-modal="true" aria-label="Search Araha Central"><Command><CommandInput placeholder="Search pages and modules..." /><CommandList><CommandEmpty>No pages found.</CommandEmpty><CommandGroup heading="Navigation">{allLinks.map(function (item) { const Icon = item.icon; return <CommandItem key={item.to} value={item.label} onSelect={function () { openPage(item.to); }}><Icon className="mr-2 h-4 w-4" />{item.label}</CommandItem>; })}</CommandGroup></CommandList></Command></div></div>}
+    {searchOpen && <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[15vh]" onMouseDown={(event) => { if (event.target === event.currentTarget) setSearchOpen(false); }}>
+      <div className="w-full max-w-xl overflow-hidden rounded-lg border bg-popover shadow-lg" role="dialog" aria-modal="true" aria-label="Search Araha Central">
+        <Command><CommandInput placeholder="Search pages and modules..." /><CommandList><CommandEmpty>No pages found.</CommandEmpty><CommandGroup heading="Navigation">{allLinks.map((item) => { const Icon = item.icon; return <CommandItem key={item.to} value={item.label} onSelect={() => openPage(item.to)}><Icon className="mr-2 size-4" />{item.label}</CommandItem>; })}</CommandGroup></CommandList></Command>
+      </div>
+    </div>}
   </div>;
 }
