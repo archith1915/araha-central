@@ -21,6 +21,7 @@ export function TasksPage() {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("medium");
   const [dueAt, setDueAt] = useState("");
+  const [reminderAt, setReminderAt] = useState("");
   const [category, setCategory] = useState("");
   const [tagsText, setTagsText] = useState("");
   const [links, setLinks] = useState<TaskLink[]>([]);
@@ -63,7 +64,7 @@ export function TasksPage() {
   }, [tasks, search, statusFilter, priorityFilter, categoryFilter, sortBy]);
 
   function resetForm() {
-    setTitle(""); setDescription(""); setPriority("medium"); setDueAt(""); setCategory(""); setTagsText("");
+    setTitle(""); setDescription(""); setPriority("medium"); setDueAt(""); setReminderAt(""); setCategory(""); setTagsText("");
     setLinks([]); setSubtasks([]); setNewSubtask(""); setShowForm(false);
   }
   function addLink() { setLinks((current) => [...current, { label: "", url: "" }]); }
@@ -82,7 +83,7 @@ export function TasksPage() {
       const cleanLinks = links.filter((link) => link.url.trim()).map((link) => ({ label: link.label.trim() || link.url.trim(), url: link.url.trim() }));
       const cleanTags = [...new Set(tagsText.split(",").map((tag) => tag.trim()).filter(Boolean))];
       const taskSubtasks: TaskSubtask[] = subtasks.map((value) => ({ id: crypto.randomUUID(), title: value, completed: false }));
-      await createTask(user.uid, { title: title.trim(), description: description.trim(), priority, status: "todo", dueAt, links: cleanLinks, category: category.trim(), tags: cleanTags, subtasks: taskSubtasks });
+      await createTask(user.uid, { title: title.trim(), description: description.trim(), priority, status: "todo", dueAt, reminderAt, links: cleanLinks, category: category.trim(), tags: cleanTags, subtasks: taskSubtasks });
       resetForm(); await refresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Task could not be saved."); }
   }
@@ -110,7 +111,7 @@ export function TasksPage() {
       <form className="task-form" onSubmit={submit}>
         <label>Task title<input required maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to be done?"/></label>
         <label>Description<textarea rows={3} maxLength={3000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Add useful details (optional)"/></label>
-        <div className="task-form-row"><label>Priority<select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>{priorities.map((p) => <option key={p} value={p}>{p.charAt(0).toUpperCase()+p.slice(1)}</option>)}</select></label><label>Due date<input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)}/></label></div>
+        <div className="task-form-row"><label>Priority<select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>{priorities.map((p) => <option key={p} value={p}>{p.charAt(0).toUpperCase()+p.slice(1)}</option>)}</select></label><label>Due date<input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)}/></label></div><label>Reminder (optional)<input type="datetime-local" value={reminderAt} onChange={(e) => setReminderAt(e.target.value)}/><span className="field-hint">Stores your preferred reminder time. Notification delivery is not enabled yet.</span></label>
         <div className="task-form-row"><label>Category<input maxLength={60} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Work, Personal, Learning"/></label><label>Tags<input maxLength={300} value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder="Comma-separated tags"/></label></div>
         <div className="task-subtask-editor"><div className="task-editor-heading">Subtasks <span>{subtasks.length}</span></div><div className="task-inline-add"><input value={newSubtask} onChange={(e) => setNewSubtask(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSubtask(); } }} placeholder="Add a step"/><button type="button" className="secondary-button" onClick={addSubtask}>Add</button></div>{subtasks.map((item, index) => <div className="task-draft-item" key={index}><span>{item}</span><button type="button" className="icon-button" aria-label={`Remove ${item}`} onClick={() => setSubtasks((current) => current.filter((_, i) => i !== index))}><X size={14}/></button></div>)}</div>
         <div className="task-subtask-editor"><div className="task-editor-heading">Links <span>{links.length}</span></div>{links.map((link, index) => <div className="task-link-editor" key={index}><input aria-label={`Link ${index + 1} URL`} type="url" value={link.url} onChange={(e) => updateLink(index, { url: e.target.value })} placeholder="https://example.com"/><input aria-label={`Link ${index + 1} label`} value={link.label} onChange={(e) => updateLink(index, { label: e.target.value })} placeholder="Link label (optional)"/><button type="button" className="icon-button" aria-label="Remove link" onClick={() => setLinks((current) => current.filter((_, i) => i !== index))}><X size={15}/></button></div>)}<button type="button" className="text-action" onClick={addLink}><Plus size={14}/> Add another link</button></div>
