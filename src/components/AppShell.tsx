@@ -1,51 +1,219 @@
+import { useState } from "react";
 import { Avatar, Box, Button, Container, Flex, Heading, Separator, Text } from "@radix-ui/themes";
-import { BellIcon, CalendarIcon, CheckCircledIcon, DashboardIcon, ExitIcon, FileTextIcon, GearIcon, LayersIcon, ReaderIcon } from "@radix-ui/react-icons";
+import {
+  BellIcon,
+  CalendarIcon,
+  CheckCircledIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DashboardIcon,
+  ExitIcon,
+  FileTextIcon,
+  GearIcon,
+  LayersIcon,
+  ReaderIcon
+} from "@radix-ui/react-icons";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../providers/AuthProvider";
 
-const navigation = [
-  { label: "Overview", path: "/", icon: DashboardIcon },
-  { label: "Tasks", path: "/tasks", icon: CheckCircledIcon },
-  { label: "Calendar", path: "/calendar", icon: CalendarIcon },
-  { label: "Reminders", path: "/reminders", icon: BellIcon },
-  { label: "Notes", path: "/notes", icon: FileTextIcon },
-  { label: "Journal", path: "/journal", icon: FileTextIcon },
-  { label: "Subscriptions", path: "/subscriptions", icon: LayersIcon },
-  { label: "Warranties", path: "/warranties", icon: ReaderIcon },
-  { label: "Custom pages", path: "/pages", icon: LayersIcon }
+const navigationGroups = [
+  {
+    label: "WORKSPACE",
+    items: [
+      { label: "Overview", path: "/", icon: DashboardIcon },
+      { label: "Tasks", path: "/tasks", icon: CheckCircledIcon },
+      { label: "Calendar", path: "/calendar", icon: CalendarIcon },
+      { label: "Reminders", path: "/reminders", icon: BellIcon }
+    ]
+  },
+  {
+    label: "PERSONAL",
+    items: [
+      { label: "Notes", path: "/notes", icon: FileTextIcon },
+      { label: "Journal", path: "/journal", icon: ReaderIcon }
+    ]
+  },
+  {
+    label: "ASSETS",
+    items: [
+      { label: "Subscriptions", path: "/subscriptions", icon: LayersIcon },
+      { label: "Warranties", path: "/warranties", icon: ReaderIcon },
+      { label: "Custom pages", path: "/pages", icon: LayersIcon }
+    ]
+  }
 ];
+
+const pageTitles: Record<string, string> = {
+  "/": "Overview",
+  "/tasks": "Tasks",
+  "/calendar": "Calendar",
+  "/reminders": "Reminders",
+  "/notifications": "Notifications",
+  "/notes": "Notes",
+  "/journal": "Journal",
+  "/subscriptions": "Subscriptions",
+  "/warranties": "Warranties",
+  "/pages": "Custom pages",
+  "/email": "Email",
+  "/settings": "Settings"
+};
 
 export function AppShell() {
   const { user, signOutUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const expanded = hovered || pinned;
+  const pageTitle = pageTitles[location.pathname] ?? "Araha Central";
+
+  const isActive = (path: string) =>
+    path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
+
   return (
-    <Box minHeight="100vh">
-      <Container size="4" py="4">
-        <Flex align="center" justify="between" gap="3" wrap="wrap">
-          <Flex align="center" gap="3">
-            <Avatar fallback="A" radius="large" color="green" />
-            <Box><Heading size="4" weight="medium">Araha Central</Heading><Text size="1" color="gray">Your personal workspace</Text></Box>
+    <Flex minHeight="100vh" gap="0">
+      <Box
+        width={expanded ? "256px" : "76px"}
+        minWidth={expanded ? "256px" : "76px"}
+        p="3"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        <Flex direction="column" height="100%" gap="4">
+          <Flex align="center" justify={expanded ? "between" : "center"} gap="2" py="2">
+            <Flex align="center" gap="3" minWidth="0">
+              <Avatar fallback="A" radius="large" color="olive" size="3" />
+              {expanded ? (
+                <Box>
+                  <Heading size="3" weight="medium">Araha Central</Heading>
+                  <Text size="1" color="gray">Personal workspace</Text>
+                </Box>
+              ) : null}
+            </Flex>
+            {expanded ? (
+              <Button
+                size="1"
+                variant="ghost"
+                color="gray"
+                aria-label={pinned ? "Unpin sidebar" : "Keep sidebar expanded"}
+                onClick={() => setPinned(!pinned)}
+              >
+                {pinned ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+              </Button>
+            ) : null}
           </Flex>
-          <Flex align="center" gap="2">
-            <Text size="2" color="gray">{user?.email}</Text>
-            <Button variant="soft" color="gray" onClick={() => navigate("/settings")}><GearIcon /> Settings</Button>
-            <Button variant="ghost" color="gray" onClick={() => void signOutUser()}><ExitIcon /> Sign out</Button>
+
+          <Separator size="4" />
+
+          <Flex direction="column" gap="5">
+            {navigationGroups.map((group) => (
+              <Flex key={group.label} direction="column" gap="2">
+                {expanded ? (
+                  <Text size="1" weight="medium" color="gray">{group.label}</Text>
+                ) : null}
+                <Flex direction="column" gap="1">
+                  {group.items.map(({ label, path, icon: Icon }) => {
+                    const active = isActive(path);
+                    return (
+                      <Button
+                        key={path}
+                        size="3"
+                        variant={active ? "soft" : "ghost"}
+                        color={active ? "olive" : "gray"}
+                        width="100%"
+                        aria-label={label}
+                        onClick={() => navigate(path)}
+                      >
+                        <Flex align="center" justify={expanded ? "start" : "center"} gap="3" width="100%">
+                          <Icon width="17" height="17" />
+                          {expanded ? <Text size="2" weight={active ? "medium" : "regular"}>{label}</Text> : null}
+                        </Flex>
+                      </Button>
+                    );
+                  })}
+                </Flex>
+              </Flex>
+            ))}
           </Flex>
+
+          <Box flexGrow="1" />
+
+          <Separator size="4" />
+          <Flex direction="column" gap="1">
+            <Button
+              size="3"
+              variant={location.pathname === "/notifications" ? "soft" : "ghost"}
+              color={location.pathname === "/notifications" ? "olive" : "gray"}
+              width="100%"
+              aria-label="Notifications"
+              onClick={() => navigate("/notifications")}
+            >
+              <Flex align="center" justify={expanded ? "start" : "center"} gap="3" width="100%">
+                <BellIcon width="17" height="17" />
+                {expanded ? <Text size="2">Notifications</Text> : null}
+              </Flex>
+            </Button>
+            <Button
+              size="3"
+              variant={location.pathname === "/settings" ? "soft" : "ghost"}
+              color={location.pathname === "/settings" ? "olive" : "gray"}
+              width="100%"
+              aria-label="Settings"
+              onClick={() => navigate("/settings")}
+            >
+              <Flex align="center" justify={expanded ? "start" : "center"} gap="3" width="100%">
+                <GearIcon width="17" height="17" />
+                {expanded ? <Text size="2">Settings</Text> : null}
+              </Flex>
+            </Button>
+          </Flex>
+
+          <Separator size="4" />
+          <Flex align="center" gap="2" justify={expanded ? "between" : "center"}>
+            <Flex align="center" gap="2" minWidth="0">
+              <Avatar fallback={user?.email?.slice(0, 1).toUpperCase() ?? "A"} radius="full" color="gray" />
+              {expanded ? (
+                <Box minWidth="0">
+                  <Text size="2" weight="medium" truncate>{user?.email ?? "Account"}</Text>
+                  <Text size="1" color="gray">Personal account</Text>
+                </Box>
+              ) : null}
+            </Flex>
+            {expanded ? (
+              <Button size="2" variant="ghost" color="gray" aria-label="Sign out" onClick={() => void signOutUser()}>
+                <ExitIcon />
+              </Button>
+            ) : null}
+          </Flex>
+          {!expanded ? (
+            <Button size="2" variant="ghost" color="gray" aria-label="Sign out" onClick={() => void signOutUser()}>
+              <ExitIcon />
+            </Button>
+          ) : null}
         </Flex>
-        <Separator my="4" size="4" />
-        <Flex gap="2" wrap="wrap" align="center">
-          {navigation.map(({ label, path, icon: Icon }) => {
-            const active = path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
-            return <Button key={path} size="2" variant={active ? "solid" : "ghost"} color={active ? "green" : "gray"} onClick={() => navigate(path)}><Icon /> {label}</Button>;
-          })}
-          <Button size="2" variant={location.pathname === "/notifications" ? "solid" : "ghost"} color={location.pathname === "/notifications" ? "green" : "gray"} onClick={() => navigate("/notifications")}><BellIcon /> Notifications</Button>
-        </Flex>
-        <Separator my="4" size="4" />
-        <Box py="2"><Outlet /></Box>
-        <Separator my="5" size="4" />
-        <Text size="1" color="gray">Araha Central · Private by design</Text>
-      </Container>
-    </Box>
+      </Box>
+
+      <Separator orientation="vertical" size="4" />
+
+      <Flex direction="column" flexGrow="1" minWidth="0">
+        <Box py="4" px="6">
+          <Container size="4">
+            <Flex align="center" justify="between">
+              <Box>
+                <Text size="1" color="gray">ARAHA CENTRAL</Text>
+                <Heading size="5" weight="medium">{pageTitle}</Heading>
+              </Box>
+              <Text size="2" color="gray">Private by design</Text>
+            </Flex>
+          </Container>
+        </Box>
+        <Separator size="4" />
+        <Box flexGrow="1" px="6" py="6">
+          <Container size="4">
+            <Outlet />
+          </Container>
+        </Box>
+      </Flex>
+    </Flex>
   );
 }
