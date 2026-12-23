@@ -5,6 +5,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { TasksPage } from "./pages/TasksPage";
 import { CalendarPage } from "./pages/CalendarPage";
 import { RemindersPage } from "./pages/RemindersPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { ModulePage } from "./pages/ModulePage";
 
 export default function App() {
@@ -16,13 +17,14 @@ export default function App() {
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/reminders" element={<RemindersPage />} />
-          <Route path="/journal" element={<ModulePage title="Journal" description="Private daily entries, designed around client-side encryption." />} />
-          <Route path="/notes" element={<ModulePage title="Notes" description="A searchable, structured personal knowledge space." />} />
-          <Route path="/subscriptions" element={<ModulePage title="Subscriptions" description="Track recurring payments, trials, and renewals." />} />
-          <Route path="/warranties" element={<ModulePage title="Warranties" description="Keep product details, invoices, and warranty dates together." />} />
-          <Route path="/pages" element={<ModulePage title="Custom pages" description="Bring useful web tools into configurable personal pages." />} />
-          <Route path="/email" element={<ModulePage title="Email" description="Manual and automated outbound email, using your existing mail hosting." />} />
-          <Route path="/settings" element={<ModulePage title="Settings" description="Manage your account, preferences, privacy, and integrations." />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/notes" element={<ModulePage title="Notes" description="A structured, searchable home for information you want to keep and reuse." />} />
+          <Route path="/journal" element={<ModulePage title="Journal" description="A private, date-led space for reflection and personal history." />} />
+          <Route path="/subscriptions" element={<ModulePage title="Subscriptions" description="Track recurring services, payment cycles and renewals." />} />
+          <Route path="/warranties" element={<ModulePage title="Warranties & Records" description="Keep ownership details, purchase evidence and coverage dates together." />} />
+          <Route path="/pages" element={<ModulePage title="Custom Pages" description="Create focused workspaces from configurable content and approved embeds." />} />
+          <Route path="/email" element={<ModulePage title="Email" description="Bring useful email workflows into Araha Central." />} />
+          <Route path="/settings" element={<ModulePage title="Settings" description="Manage workspace preferences, privacy and connected services." />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppShell>
