@@ -2,7 +2,7 @@ name: Araha Central CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, design-system-foundation]
   pull_request:
     branches: [main]
   workflow_dispatch:
