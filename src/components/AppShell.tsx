@@ -9,7 +9,7 @@ const navigation = [
   { label: "Calendar", path: "/calendar", icon: CalendarIcon },
   { label: "Reminders", path: "/reminders", icon: BellIcon },
   { label: "Notes", path: "/notes", icon: FileTextIcon },
-  { label: "Journal", path: "/journal", icon: NotebookIcon },
+  { label: "Journal", path: "/journal", icon: BookIcon },
   { label: "Subscriptions", path: "/subscriptions", icon: LayersIcon },
   { label: "Warranties", path: "/warranties", icon: ReaderIcon },
   { label: "Custom pages", path: "/pages", icon: LayersIcon }
