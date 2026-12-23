@@ -1,31 +1,43 @@
-import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
-import { Bell,Plus,Search,Check,Clock3,Trash2,X,RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button, DatePicker, Form, Input, Modal, Select, Space, Table, Tag, Typography, Popconfirm, message } from "antd";
+import type { TableProps } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useAuth } from "../providers/AuthProvider";
-import { createReminder,advanceReminder,completeReminder,listReminders,removeReminder,reopenReminder,snoozeReminder,updateReminder,type ReminderFrequency,type ReminderInput,type ReminderRecord } from "../lib/reminders";
-type Filter="upcoming"|"overdue"|"completed"|"all";
-const pad=(n:number)=>String(n).padStart(2,"0");
-const localDateTime=(d:Date)=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const formatDate=(s:string)=>new Intl.DateTimeFormat("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(s));
-const frequencies:ReminderFrequency[]=["none","daily","weekly","monthly","yearly"];
-function nextDate(value:string,f:ReminderFrequency,n:number){const d=new Date(value),step=Math.max(1,n);if(f==="daily")d.setDate(d.getDate()+step);if(f==="weekly")d.setDate(d.getDate()+7*step);if(f==="monthly")d.setMonth(d.getMonth()+step);if(f==="yearly")d.setFullYear(d.getFullYear()+step);return localDateTime(d);}
-export function RemindersPage(){
- const {user}=useAuth();const [items,setItems]=useState<ReminderRecord[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [filter,setFilter]=useState<Filter>("upcoming");const [search,setSearch]=useState("");const [showForm,setShowForm]=useState(false);const [editing,setEditing]=useState<ReminderRecord|null>(null);
- const [title,setTitle]=useState("");const [notes,setNotes]=useState("");const [dueAt,setDueAt]=useState(()=>localDateTime(new Date(Date.now()+3600000)));const [frequency,setFrequency]=useState<ReminderFrequency>("none");const [interval,setInterval]=useState(1);const [repeatUntil,setRepeatUntil]=useState("");
- const refresh=useCallback(async()=>{if(!user)return;setLoading(true);setError("");try{setItems(await listReminders(user.uid));}catch{setError("Reminders could not be loaded. Check your connection and Firestore access.");}finally{setLoading(false);}},[user]);useEffect(()=>{void refresh();},[refresh]);
- const counts=useMemo(()=>({upcoming:items.filter(x=>x.status==="active"&&new Date(x.snoozedUntil||x.dueAt).getTime()>=Date.now()).length,overdue:items.filter(x=>x.status==="active"&&new Date(x.snoozedUntil||x.dueAt).getTime()<Date.now()).length,completed:items.filter(x=>x.status==="completed").length}),[items]);
- const visible=useMemo(()=>items.filter(x=>{const t=new Date(x.snoozedUntil||x.dueAt).getTime();const match=filter==="all"||(filter==="completed"?x.status==="completed":filter==="overdue"?x.status==="active"&&t<Date.now():x.status==="active"&&t>=Date.now());return match&&(!search.trim()||`${x.title} ${x.notes}`.toLowerCase().includes(search.trim().toLowerCase()));}).sort((a,b)=>(a.snoozedUntil||a.dueAt).localeCompare(b.snoozedUntil||b.dueAt)),[items,filter,search]);
- function reset(){setShowForm(false);setEditing(null);setTitle("");setNotes("");setDueAt(localDateTime(new Date(Date.now()+3600000)));setFrequency("none");setInterval(1);setRepeatUntil("");}
- function edit(x:ReminderRecord){setEditing(x);setTitle(x.title);setNotes(x.notes||"");setDueAt(x.dueAt);setFrequency(x.frequency||"none");setInterval(x.interval||1);setRepeatUntil(x.repeatUntil||"");setShowForm(true);}
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!user||!title.trim()||!dueAt)return;if(frequency!=="none"&&repeatUntil&&repeatUntil<dueAt.slice(0,10)){setError("Repeat-until date cannot be before the reminder date.");return;}const input:ReminderInput={title:title.trim(),notes:notes.trim(),dueAt,frequency,interval:Math.max(1,interval),repeatUntil};try{if(editing)await updateReminder(user.uid,editing.id,input);else await createReminder(user.uid,input);reset();await refresh();}catch{setError("The reminder could not be saved.");}}
- async function complete(x:ReminderRecord){if(!user)return;try{if(x.frequency!=="none"){const next=nextDate(x.dueAt,x.frequency,x.interval||1);if(!x.repeatUntil||next.slice(0,10)<=x.repeatUntil)await advanceReminder(user.uid,x.id,next);else await completeReminder(user.uid,x.id);}else await completeReminder(user.uid,x.id);await refresh();}catch{setError("The reminder could not be completed.");}}
- async function snooze(x:ReminderRecord,hours:number){if(!user)return;try{await snoozeReminder(user.uid,x.id,localDateTime(new Date(Date.now()+hours*3600000)));await refresh();}catch{setError("The reminder could not be snoozed.");}}
- async function remove(x:ReminderRecord){if(!user||!window.confirm(`Delete “${x.title}”?`))return;try{await removeReminder(user.uid,x.id);await refresh();}catch{setError("The reminder could not be deleted.");}}
- return <div className="page-stack">
- <div className="page-heading-row"><div><div className="eyebrow">PERSONAL / REMINDERS</div><h1>Reminders</h1><p className="page-subtitle">Keep important things from slipping through the cracks.</p></div><button className="primary-button" onClick={()=>{reset();setShowForm(true);}}><Plus size={16}/> New reminder</button></div>
- {error&&<div className="form-error" role="alert">{error}</div>}
- <div className="reminder-summary"><button className={filter==="upcoming"?"active":""} onClick={()=>setFilter("upcoming")}><span>Upcoming</span><strong>{counts.upcoming}</strong></button><button className={filter==="overdue"?"active":""} onClick={()=>setFilter("overdue")}><span>Overdue</span><strong>{counts.overdue}</strong></button><button className={filter==="completed"?"active":""} onClick={()=>setFilter("completed")}><span>Completed</span><strong>{counts.completed}</strong></button><button className={filter==="all"?"active":""} onClick={()=>setFilter("all")}><span>All</span><strong>{items.length}</strong></button></div>
- <div className="reminder-toolbar"><div className="search-field"><Search size={16}/><input aria-label="Search reminders" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search reminders"/></div><span className="muted-label">{visible.length} reminders</span></div>
- {loading?<div className="surface-card task-empty">Loading reminders…</div>:visible.length===0?<div className="surface-card task-empty"><div className="empty-state-icon"><Bell size={19}/></div><strong>No reminders here</strong><p>Create a reminder or choose another filter.</p></div>:<div className="reminder-list">{visible.map(x=>{const due=new Date(x.snoozedUntil||x.dueAt),overdue=x.status==="active"&&due.getTime()<Date.now();return <article className={`reminder-row ${x.status==="completed"?"reminder-completed":""}`} key={x.id}><div className="reminder-icon"><Bell size={17}/></div><div className="reminder-copy"><strong>{x.title}</strong>{x.notes&&<p>{x.notes}</p>}<span className={overdue?"reminder-overdue":""}>{x.status==="completed"?"Completed":overdue?"Overdue":"Due"} · {formatDate(x.snoozedUntil||x.dueAt)}{x.frequency!=="none"?` · Repeats ${x.frequency} (every ${x.interval})`:""}{x.snoozedUntil?" · Snoozed":""}</span></div><div className="reminder-actions">{x.status==="active"?<><button className="icon-button" title="Snooze 1 hour" aria-label="Snooze 1 hour" onClick={()=>void snooze(x,1)}><Clock3 size={16}/></button><button className="icon-button" title="Complete" aria-label="Complete reminder" onClick={()=>void complete(x)}><Check size={17}/></button><button className="icon-button" title="Edit" aria-label="Edit reminder" onClick={()=>edit(x)}><RotateCcw size={15}/></button></>:<button className="icon-button" title="Reopen" aria-label="Reopen reminder" onClick={async()=>{if(!user)return;await reopenReminder(user.uid,x.id);await refresh();}}><RotateCcw size={15}/></button>}<button className="icon-button danger-button" title="Delete" aria-label="Delete reminder" onClick={()=>void remove(x)}><Trash2 size={15}/></button></div></article>;})}</div>}
- {showForm&&<div className="task-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)reset();}}><section className="task-modal reminder-modal" role="dialog" aria-modal="true" aria-labelledby="reminder-form-title"><div className="section-heading"><div><div className="eyebrow">{editing?"EDIT REMINDER":"NEW REMINDER"}</div><h2 id="reminder-form-title">{editing?"Update reminder":"Create a reminder"}</h2></div><button className="icon-button" aria-label="Close reminder form" onClick={reset}><X size={18}/></button></div><form className="task-form" onSubmit={submit}><label>Title<input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} placeholder="What should you remember?"/></label><label>Notes<textarea rows={3} maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Optional details"/></label><label>Remind me at<input required type="datetime-local" value={dueAt} onChange={e=>setDueAt(e.target.value)}/></label><div className="reminder-recurrence"><label>Repeat<select value={frequency} onChange={e=>setFrequency(e.target.value as ReminderFrequency)}>{frequencies.map(f=><option key={f} value={f}>{f==="none"?"Does not repeat":f.charAt(0).toUpperCase()+f.slice(1)}</option>)}</select></label>{frequency!=="none"&&<><label>Repeat every<input type="number" min="1" max="365" value={interval} onChange={e=>setInterval(Number(e.target.value)||1)}/></label><label>Until (optional)<input type="date" min={dueAt.slice(0,10)} value={repeatUntil} onChange={e=>setRepeatUntil(e.target.value)}/></label><p>Completing a recurring reminder advances it to its next scheduled date. Leave the end date empty for no end.</p></>}</div><div className="form-actions"><button type="button" className="secondary-button" onClick={reset}>Cancel</button><button type="submit" className="primary-button">Save reminder</button></div></form></section></div>}
- </div>;
+import { completeReminder, createReminder, listReminders, removeReminder, snoozeReminder, type ReminderRecord } from "../lib/reminders";
+
+export function RemindersPage() {
+  const { user } = useAuth();
+  const [items, setItems] = useState<ReminderRecord[]>([]);
+  const [open, setOpen] = useState(false);
+  const [form] = Form.useForm();
+  const [loading, setLoading] = useState(true);
+  async function refresh() { if (!user) return; setLoading(true); try { setItems(await listReminders(user.uid)); } catch { message.error("Reminders could not be loaded."); } finally { setLoading(false); } }
+  useEffect(() => { void refresh(); }, [user]);
+  async function submit(values: { title: string; notes?: string; dueAt: Dayjs; frequency: string }) {
+    if (!user) return;
+    try {
+      await createReminder(user.uid, { title: values.title, notes: values.notes ?? "", dueAt: values.dueAt.toISOString(), frequency: values.frequency as ReminderRecord["frequency"], interval: 1, repeatUntil: "" });
+      setOpen(false); form.resetFields(); await refresh(); message.success("Reminder created");
+    } catch { message.error("Reminder could not be saved."); }
+  }
+  const columns: TableProps<ReminderRecord>["columns"] = [
+    { title: "Reminder", dataIndex: "title", render: (value: string, item) => <Space direction="vertical" size={0}><Typography.Text strong>{value}</Typography.Text><Typography.Text type="secondary">{item.notes}</Typography.Text></Space> },
+    { title: "Due", dataIndex: "dueAt", render: (value: string) => dayjs(value).format("D MMM YYYY, h:mm A") },
+    { title: "Repeat", dataIndex: "frequency", render: (value: string) => <Tag>{value}</Tag> },
+    { title: "Status", dataIndex: "status", render: (value: string) => <Tag color={value === "active" ? "green" : "default"}>{value}</Tag> },
+    { title: "Actions", render: (_, item) => <Space><Button size="small" onClick={async () => { if (user) { await completeReminder(user.uid, item.id); await refresh(); } }}>Complete</Button><Button size="small" onClick={async () => { if (user) { await snoozeReminder(user.uid, item.id, dayjs().add(1, "hour").toISOString()); await refresh(); } }}>Snooze 1h</Button><Popconfirm title="Delete reminder?" onConfirm={async () => { if (user) { await removeReminder(user.uid, item.id); await refresh(); } }}><Button size="small" danger icon={<DeleteOutlined />} /></Popconfirm></Space> }
+  ];
+  return <Space direction="vertical" size="large" style={{ width: "100%" }}>
+    <Space style={{ width: "100%", justifyContent: "space-between" }} wrap><div><Typography.Title level={2}>Reminders</Typography.Title><Typography.Text type="secondary">Standalone reminders and recurring follow-ups.</Typography.Text></div><Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>New reminder</Button></Space>
+    <Table rowKey="id" columns={columns} dataSource={items} loading={loading} />
+    <Modal title="Create reminder" open={open} onCancel={() => setOpen(false)} onOk={() => form.submit()}>
+      <Form form={form} layout="vertical" initialValues={{ frequency: "none" }} onFinish={submit}>
+        <Form.Item name="title" label="Title" rules={[{ required: true }]}><Input /></Form.Item>
+        <Form.Item name="notes" label="Notes"><Input.TextArea rows={2} /></Form.Item>
+        <Form.Item name="dueAt" label="Date and time" rules={[{ required: true }]}><DatePicker showTime style={{ width: "100%" }} /></Form.Item>
+        <Form.Item name="frequency" label="Repeat"><Select options={["none","daily","weekly","monthly","yearly"].map((value) => ({ value, label: value }))} /></Form.Item>
+      </Form>
+    </Modal>
+  </Space>;
 }

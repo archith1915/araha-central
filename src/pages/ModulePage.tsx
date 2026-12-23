@@ -1,13 +1,8 @@
-import { Construction } from "lucide-react";
+import { Card, Empty, Typography, Space } from "antd";
 
-type ModulePageProps = { title: string; description: string };
-
-export function ModulePage({ title, description }: ModulePageProps) {
-  return (
-    <div className="page-stack">
-      <div className="eyebrow">ARAHA CENTRAL / WORKSPACE</div>
-      <div className="module-intro"><div className="module-icon"><Construction size={22} strokeWidth={1.7} /></div><h1>{title}</h1><p className="page-subtitle">{description}</p></div>
-      <div className="module-status-card"><span className="status-pill">PLANNED</span><h2>This space is being prepared.</h2><p>This section is part of the approved Araha Central roadmap. It will become functional in its development phase; no sample records or placeholder actions are being presented as real data.</p></div>
-    </div>
-  );
+export function ModulePage({ title, description }: { title: string; description: string }) {
+  return <Space direction="vertical" size="large" style={{ width: "100%" }}>
+    <div><Typography.Title level={2}>{title}</Typography.Title><Typography.Text type="secondary">{description}</Typography.Text></div>
+    <Card><Empty description="This module is planned and has not been implemented yet." /></Card>
+  </Space>;
 }
