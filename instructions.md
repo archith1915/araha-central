@@ -661,3 +661,41 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 - Task due dates and calendar event times are not yet automatically surfaced as linked reminders. Integration is a subsequent step and must not duplicate task or calendar records.
 - No Cloud Functions, scheduled jobs, new Firebase services, external APIs, or additional paid infrastructure were introduced.
 - Validation/deployment status: awaiting user Cloud Shell build and live UI verification.
+
+---
+
+## Authoritative frontend rebuild specification (2026-12-23)
+
+This section supersedes earlier frontend UI-library and styling instructions where they conflict.
+
+### UI library
+- Use Ant Design 6 as the sole UI component library.
+- Use official `antd` components and official `@ant-design/icons` icons.
+- Do not introduce Ionic, gluestack, shadcn/ui, Tailwind UI, Mantine, or any other UI/component library.
+- The frontend is being rebuilt from scratch. Do not port the previous custom frontend layout, CSS, or UI primitives.
+
+### Styling restrictions
+- Use Ant Design's default styling and documented built-in component variants only.
+- Do not write application CSS or Sass.
+- Do not use inline `style` props.
+- Do not use JSX `className` for custom styling.
+- Do not use Tailwind or NativeWind classes.
+- Do not configure custom Ant Design theme tokens or use ConfigProvider theme overrides.
+- The official Ant Design reset stylesheet may be imported.
+- Do not create custom buttons, cards, dialogs, inputs, menus, tables, layout primitives, or other design-system components. Application pages and route composition may compose official Ant Design components.
+
+### Preservation requirements
+- Preserve Firebase Authentication, Firestore and Storage initialization, existing data services, security rules, collection paths, and user data.
+- Do not change backend services, Firestore schemas, security rules, or Firebase billing configuration as part of frontend work unless separately approved.
+- Rebuild existing Tasks, Calendar, and Reminders functionality against the existing service contracts.
+- Preserve task categories, priorities, tags, links, subtasks, filters, sorting, status changes, and deletion.
+- Preserve calendar month and agenda views, event creation/editing/deletion/details, recurrence, and Sunday-first week layout.
+- Preserve reminder creation/editing, recurrence, search/filtering, completion, reopening, snoozing, and recurrence advancement.
+- Do not represent planned modules as implemented functionality.
+
+### Verification and release
+- ESLint must reject JSX `style` and `className` attributes and reject Ant Design ConfigProvider imports and Tailwind imports.
+- Every phase must pass TypeScript, ESLint, automated tests, and production build.
+- Run functional regression checks for every preserved module.
+- Work on a development branch and use a draft pull request for review.
+- Never merge to `main` or deploy to Firebase without explicit user approval.
