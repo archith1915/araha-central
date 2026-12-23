@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Calendar, Form, Input, Modal, Select, Space, Typography, message } from "antd";
+import { Alert, Badge, Button, Calendar, DatePicker, Form, Input, Modal, Select, Space, Typography, message } from "antd";
 import type { CalendarProps } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { PlusOutlined } from "@ant-design/icons";
@@ -45,7 +45,7 @@ export function CalendarPage() {
         <Form.Item name="location" label="Location"><Input /></Form.Item>
         <Form.Item name="startAt" label="Starts" rules={[{ required: true }]}><DatePicker showTime style={{ width: "100%" }} /></Form.Item>
         <Form.Item name="endAt" label="Ends"><DatePicker showTime style={{ width: "100%" }} /></Form.Item>
-        <Form.Item name="recurrence" label="Repeat"><Select options={[{ value: "none", label: "Does not repeat" }, ...["daily","weekly","monthly","yearly"].map((value) => ({ value, label: value[0].toUpperCase()+value.slice(1) }))]} /></Form.Item>
+        <Form.Item name="recurrence" label="Repeat"><Select options={[{ value: "none", label: "Does not repeat" }, ...["daily","weekly","monthly","yearly"].map((value) => ({ value, label: (value.charAt(0).toUpperCase() || "")+value.slice(1) }))]} /></Form.Item>
       </Form>
     </Modal>
   </Space>;
