@@ -2,7 +2,8 @@
 
 > **Purpose:** This is the canonical product, architecture, engineering, and collaboration reference for Araha Central. Read it before making implementation decisions. Update it whenever an agreed requirement, dependency, architectural decision, or development rule changes.
 >
-> **Status (21 December 2026):** Araha Central is deployed and accessible on the Firebase-provided Hosting domain. The user has verified sign-in, Firestore access, task creation, and persistence after page refresh. Firestore rules were deployed separately and are owner-restricted. The task workspace has now been expanded in GitHub to support multiple HTTP(S) links, categories, tags, subtasks, search across task metadata, status/priority/category filters, and sorting. These latest changes still require a fresh Cloud Shell build and Hosting deployment, followed by browser verification. Do not connect the custom domain until the user approves.
+> **Status (23 December 2026):** A complete frontend rebuild using Radix Themes is in progress on the isolated `radix-rebuild` branch. The previous Ant Design draft was closed without merging. The `main` branch and deployed Firebase application remain untouched. Firebase Auth, Firestore services, rules, collection paths, and existing data contracts are to be preserved.
+
 
 ## 1. Product identity
 
@@ -91,22 +92,33 @@ The user may use an ordinary web browser to access GitHub and Firebase. Do not c
 
 ## 4. Approved technology stack
 
-Use this stack unless a change is explicitly discussed and recorded here. Select mutually compatible stable versions at implementation time; do not blindly pin outdated versions from old examples.
+Use this stack unless a change is explicitly discussed and recorded here. Select mutually compatible stable versions at implementation time.
 
 ### Frontend
 - React
 - Vite
 - TypeScript with strict mode
-- Tailwind CSS
-- shadcn/ui components, with component source owned in the repository and built on accessible primitives
+- **Radix Themes as the sole UI component and design system**
+- Radix Primitives only when a required interaction is not available in Radix Themes
+- Radix Icons for interface icons
 - React Router
 - Zustand for small client/UI state
 - TanStack Query for asynchronous/server state where it adds value
-- React Hook Form and Zod for forms and runtime validation
-- TipTap for rich-text editing
-- Lucide icons through the React icon package
-- date-fns and date-fns-tz, or another explicitly approved timezone-aware date utility
+- React Hook Form and Zod for forms and runtime validation when needed
+- TipTap for rich-text editing when that feature is implemented
+- date-fns/date-fns-tz or another explicitly approved timezone-aware date utility
 - `rrule` for recurrence parsing and generation where appropriate
+
+### Styling and component restrictions
+- Use the official Radix Themes components, layout primitives, built-in theme variables, and official stylesheet.
+- The only application stylesheet import permitted is `@radix-ui/themes/styles.css`.
+- **No application-authored CSS, SCSS, Sass, Less, CSS modules, CSS-in-JS, inline `style` props, or styling `className` props.**
+- No Tailwind CSS, NativeWind, shadcn/ui, Ant Design, Material UI, Mantine, Bootstrap, or other competing component/design systems.
+- No custom component library that reimplements Radix Themes components.
+- Do not override Radix theme tokens or inject custom CSS variables. Use Radix Themes' documented defaults and component props.
+- Every visible control must use a Radix Themes component or an official Radix primitive where necessary.
+- Layout must be composed using Radix Themes layout components (for example `Box`, `Flex`, `Grid`, `Container`, and `Section`), not hand-authored CSS.
+- ESLint/CI must enforce the restrictions above so they cannot silently regress.
 
 ### Backend and data
 - Firebase Authentication
@@ -120,7 +132,7 @@ Use this stack unless a change is explicitly discussed and recorded here. Select
 - Dexie.js over IndexedDB for controlled local cache and local application data.
 - Capacitor to package the shared React app for Android.
 - Capacitor Local Notifications for Android scheduled notifications.
-- Add Capacitor plugins only when a real feature requires them (for example filesystem, network status, app lifecycle, share, camera, or secure storage).
+- Add Capacitor plugins only when a real feature requires them.
 
 ### Testing and quality
 - Vitest
