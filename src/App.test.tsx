@@ -4,9 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 
-vi.mock("./lib/firebase", () => ({ isFirebaseConfigured: true }));
 vi.mock("./providers/AuthProvider", () => ({
-  AuthProvider: ({ children }: { children: React.ReactNode }) => children,
   useAuth: () => ({
     user: { uid: "test-owner", email: "owner@example.test" },
     loading: false,
@@ -14,16 +12,20 @@ vi.mock("./providers/AuthProvider", () => ({
     signOutUser: vi.fn()
   })
 }));
+vi.mock("./lib/tasks", () => ({ listTasks: vi.fn().mockResolvedValue([]) }));
+vi.mock("./lib/calendar", () => ({ listCalendarEvents: vi.fn().mockResolvedValue([]) }));
+vi.mock("./lib/reminders", () => ({ listReminders: vi.fn().mockResolvedValue([]) }));
 
-describe("Araha Central application shell", () => {
-  it("renders the dashboard and product identity for an authenticated user", () => {
+describe("Araha Central Radix application", () => {
+  it("renders the authenticated dashboard", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter><App /></MemoryRouter>
       </QueryClientProvider>
     );
-    expect(screen.getByText("Good to have you here.")).toBeInTheDocument();
-    expect(screen.getByText("Your overview")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "A little more clarity." })).toBeInTheDocument();
+    expect(screen.getByText("Your priorities, schedule, and things worth remembering — together.")).toBeInTheDocument();
+    expect(screen.getByText("Open tasks")).toBeInTheDocument();
   });
 });

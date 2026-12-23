@@ -6,44 +6,47 @@ A private personal workspace for tasks, time, knowledge, reminders, subscription
 
 ## Current status
 
-The repository contains the initial React/Vite/TypeScript application shell, responsive dashboard, route placeholders, Firebase client initialisation, and a basic test. It is not yet connected to a Firebase project. The dashboard currently displays deliberate empty states rather than fabricated personal data.
+A clean frontend rebuild is underway on the `radix-rebuild` branch using Radix Themes. The previous Ant Design draft was closed without merging. The production `main` branch and deployed Firebase application remain unchanged. This branch is not approved for production deployment.
 
-## Stack
+## Frontend
 
 - React, Vite, TypeScript (strict mode)
-- Tailwind CSS v4
+- **Radix Themes as the sole UI component and design system**
+- Radix Icons for interface icons
 - React Router
-- Firebase client SDK: Authentication, Firestore, Storage
 - TanStack Query and Zustand
-- Lucide React icons
+- Firebase client SDK: Authentication, Firestore, Storage
 - Vitest and React Testing Library
 - GitHub Actions for cloud validation
+
+### Styling contract
+
+- Only the official `@radix-ui/themes/styles.css` stylesheet is imported.
+- No application-authored CSS/SCSS/Less, CSS modules, inline styles, or styling `className` props.
+- No Tailwind, shadcn/ui, Ant Design, Mantine, Material UI, or competing UI systems.
+- A dedicated CI contract check enforces the stylesheet, inline-style, className, and dependency restrictions.
+
+## Existing backend and data
+
+The rebuild starts from the original `main` baseline. Firebase initialization, Authentication, Firestore services, collection paths, security rules, and existing data contracts are retained. The frontend rebuild does not require a Firebase project migration or Firestore schema reset.
 
 ## Cloud-only development
 
 The project is maintained through GitHub's browser interface and supported GitHub integrations. GitHub Actions installs dependencies and runs checks. No local Git client, VS Code, Node.js, Android Studio, or Android SDK is required.
 
-## Firebase setup (pending)
+## Firebase and release policy
 
-1. Create a Firebase project.
-2. Register a Web App in Firebase Project settings.
-3. Copy the Web App configuration values into GitHub Actions repository secrets (or variables if deliberately public).
-4. Enable Authentication and create/authorise the single intended account.
-5. Create Firestore and Storage in the chosen region.
-6. Keep the committed deny-by-default rules until user-scoped rules have been implemented and tested.
-7. Configure Firebase Hosting. Initial browser testing will use the Firebase-provided `web.app` domain.
-
-The custom Araha domain will be connected only after the application is ready and the user approves the cutover. Existing email hosting and MX records must remain untouched.
+The existing Firebase project and Hosting deployment are preserved. Do not change Firebase billing, security rules, production configuration, or user data as part of a frontend-only rebuild. Do not merge to `main`, deploy Hosting, or connect the custom domain without explicit user approval.
 
 Firebase web configuration is not a privileged secret, but it is not an access-control mechanism. Never place service-account JSON, Admin SDK credentials, SMTP passwords, signing keys, or OAuth client secrets in frontend configuration.
 
 ## Checks
 
-The GitHub Actions workflow runs dependency installation, TypeScript checks, ESLint, Vitest, and a production Vite build on pushes and pull requests to `main`.
+GitHub Actions runs dependency installation, TypeScript checks, ESLint, Vitest, and a production Vite build for pull requests targeting `main`.
 
 ## Security
 
-- Firestore and Storage rules currently deny all client access by default.
-- Do not loosen rules until authenticated, UID-scoped access rules and tests are ready.
+- Keep all Firestore and Storage access scoped to the authenticated user's UID.
+- Do not loosen security rules without a separately reviewed requirement.
 - Private notes and journal content must be encrypted client-side before persistence.
 - Never commit real personal data, environment secrets, service-account files, signing keys, or encryption recovery material.

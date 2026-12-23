@@ -2,7 +2,8 @@
 
 > **Purpose:** This is the canonical product, architecture, engineering, and collaboration reference for Araha Central. Read it before making implementation decisions. Update it whenever an agreed requirement, dependency, architectural decision, or development rule changes.
 >
-> **Status (21 December 2026):** Araha Central is deployed and accessible on the Firebase-provided Hosting domain. The user has verified sign-in, Firestore access, task creation, and persistence after page refresh. Firestore rules were deployed separately and are owner-restricted. The task workspace has now been expanded in GitHub to support multiple HTTP(S) links, categories, tags, subtasks, search across task metadata, status/priority/category filters, and sorting. These latest changes still require a fresh Cloud Shell build and Hosting deployment, followed by browser verification. Do not connect the custom domain until the user approves.
+> **Status (23 December 2026):** The Radix Themes frontend rebuild is in progress on the isolated `radix-rebuild` branch. The approved visual direction is a professional personal life-management workspace with White, Black, and Sepia themes and an organised compact/expandable sidebar. The previous Ant Design draft was closed without merging. The `main` branch and deployed Firebase application remain untouched. Firebase Auth, Firestore services, rules, collection paths, and existing data contracts are to be preserved.
+
 
 ## 1. Product identity
 
@@ -91,22 +92,33 @@ The user may use an ordinary web browser to access GitHub and Firebase. Do not c
 
 ## 4. Approved technology stack
 
-Use this stack unless a change is explicitly discussed and recorded here. Select mutually compatible stable versions at implementation time; do not blindly pin outdated versions from old examples.
+Use this stack unless a change is explicitly discussed and recorded here. Select mutually compatible stable versions at implementation time.
 
 ### Frontend
 - React
 - Vite
 - TypeScript with strict mode
-- Tailwind CSS
-- shadcn/ui components, with component source owned in the repository and built on accessible primitives
+- **Radix Themes as the sole UI component and design system**
+- Radix Primitives only when a required interaction is not available in Radix Themes
+- Radix Icons for interface icons
 - React Router
 - Zustand for small client/UI state
 - TanStack Query for asynchronous/server state where it adds value
-- React Hook Form and Zod for forms and runtime validation
-- TipTap for rich-text editing
-- Lucide icons through the React icon package
-- date-fns and date-fns-tz, or another explicitly approved timezone-aware date utility
+- React Hook Form and Zod for forms and runtime validation when needed
+- TipTap for rich-text editing when that feature is implemented
+- date-fns/date-fns-tz or another explicitly approved timezone-aware date utility
 - `rrule` for recurrence parsing and generation where appropriate
+
+### Styling and component restrictions
+- Use the official Radix Themes components, layout primitives, built-in theme variables, and official stylesheet.
+- The only application stylesheet import permitted is `@radix-ui/themes/styles.css`.
+- **No application-authored CSS, SCSS, Sass, Less, CSS modules, CSS-in-JS, inline `style` props, or styling `className` props.**
+- No Tailwind CSS, NativeWind, shadcn/ui, Ant Design, Material UI, Mantine, Bootstrap, or other competing component/design systems.
+- No custom component library that reimplements Radix Themes components.
+- Do not override Radix theme tokens or inject custom CSS variables. Use Radix Themes' documented defaults and component props.
+- Every visible control must use a Radix Themes component or an official Radix primitive where necessary.
+- Layout must be composed using Radix Themes layout components (for example `Box`, `Flex`, `Grid`, `Container`, and `Section`), not hand-authored CSS.
+- ESLint/CI must enforce the restrictions above so they cannot silently regress.
 
 ### Backend and data
 - Firebase Authentication
@@ -120,7 +132,7 @@ Use this stack unless a change is explicitly discussed and recorded here. Select
 - Dexie.js over IndexedDB for controlled local cache and local application data.
 - Capacitor to package the shared React app for Android.
 - Capacitor Local Notifications for Android scheduled notifications.
-- Add Capacitor plugins only when a real feature requires them (for example filesystem, network status, app lifecycle, share, camera, or secure storage).
+- Add Capacitor plugins only when a real feature requires them.
 
 ### Testing and quality
 - Vitest
@@ -367,14 +379,15 @@ Implement a central `ReminderService` and a clear boundary between Firestore rem
 
 ## 13. UI and user experience standards
 
-- Visual direction: premium, modern, calm, polished, and restrained.
-- Build a coherent design system: spacing, typography, colours, borders, elevation, radii, states, and responsive breakpoints.
-- Support light and dark themes. Choose a neutral, refined base palette; avoid excessive gradients, saturated colours, decorative effects, and visual clutter.
+- Visual direction: a professional, aesthetic personal life-management workspace — premium, calm, organised, and restrained. It must not resemble a generic administration dashboard.
+- **Approved themes: White, Black, and Sepia only.** White uses a clean neutral light appearance; Black uses a deep dark appearance; Sepia uses Radix's warm sand neutral palette. All three use the muted olive accent direction.
+- Themes must be implemented through documented Radix Themes properties and apply consistently across the entire application. The user's selection must persist on the device.
+- Use a well-organised desktop sidebar with grouped navigation, clear active states, compact-by-default behaviour, and expansion on hover. Provide an accessible way to keep it expanded. Mobile navigation must be deliberately adapted.
+- Use Inter typography throughout.
+- Use Radix Themes components and Radix Icons consistently. Use Radix Primitives only where a required interaction is not available in Themes.
+- No application-authored CSS, inline `style` props, styling `className` props, Tailwind, or competing component libraries.
 - Prioritise readability, information hierarchy, keyboard accessibility, responsive behaviour, and useful empty/loading/error states.
-- Desktop should use space effectively; mobile should feel intentionally designed, not merely compressed.
-- Navigation should be consistent across modules. Use a desktop sidebar and an appropriate mobile navigation pattern.
-- Use Lucide icons consistently. Avoid mixing unrelated icon styles.
-- Use accessible shadcn/ui components and preserve focus states, labels, and keyboard interaction.
+- Use spacing, component variants, typography, and layout deliberately. Avoid excessive coloured cards, gradients, decorative effects, and visual clutter.
 - Use confirmation for destructive actions and clear feedback for successful/failed operations.
 - Do not use emoji as a substitute for interface icons.
 - Do not add visual controls that are not connected to real functionality.
@@ -487,7 +500,7 @@ Implement in phases. Each phase must build on a working application and include 
 ### Phase 0 — Repository and project foundation
 - Establish this document as the canonical specification.
 - Create project scaffolding and safe `.gitignore`.
-- Configure React, Vite, TypeScript strict mode, Tailwind, shadcn/ui, linting, formatting, and tests.
+- Configure React, Vite, TypeScript strict mode, Radix Themes, Radix Icons, linting, formatting, and tests.
 - Establish responsive app shell, routing, design tokens, and theme.
 - Create Firebase project and configure Authentication, Firestore, Storage, and Functions as needed.
 - Add environment configuration and safe example file.

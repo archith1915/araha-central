@@ -1,12 +1,11 @@
-import type { ReactNode } from "react";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Card, Flex, Spinner, Text } from "@radix-ui/themes";
 import { useAuth } from "../providers/AuthProvider";
-import { SignInPage } from "../pages/SignInPage";
-import { isFirebaseConfigured } from "../lib/firebase";
 
-export function AuthGate({ children }: { children: ReactNode }) {
+export function AuthGate() {
   const { user, loading } = useAuth();
-  if (!isFirebaseConfigured) return <div className="auth-screen"><section className="auth-card"><h1>Firebase setup required</h1><p>Firebase configuration is missing from this deployment.</p></section></div>;
-  if (loading) return <div className="auth-screen"><div className="auth-loading">Loading your private workspace…</div></div>;
-  if (!user) return <SignInPage />;
-  return <>{children}</>;
+  const location = useLocation();
+  if (loading) return <Flex align="center" justify="center" minHeight="100vh"><Card><Flex align="center" gap="3"><Spinner /><Text>Loading Araha Central…</Text></Flex></Card></Flex>;
+  if (!user) return <Navigate to="/signin" replace state={{ from: location }} />;
+  return <Outlet />;
 }
