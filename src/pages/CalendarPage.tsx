@@ -1,55 +1,280 @@
-import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
-import { ChevronLeft,ChevronRight,Plus,X,CalendarDays,Trash2,Pencil,MapPin,Repeat2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert, Badge, Button, Calendar, DatePicker, Descriptions, Form, Input, List, Modal, Popconfirm, Select, Space, Tag, Typography, message } from "antd";
+import type { CalendarProps } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { useAuth } from "../providers/AuthProvider";
-import { createCalendarEvent,deleteCalendarEvent,listCalendarEvents,updateCalendarEvent,type CalendarEvent,type CalendarEventInput,type RecurrenceFrequency } from "../lib/calendar";
-type View="month"|"agenda";
-type Occurrence={event:CalendarEvent;startAt:string;endAt:string};
-const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const pad=(n:number)=>String(n).padStart(2,"0");
-const key=(d:Date)=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const fromKey=(s:string)=>new Date(`${s}T12:00:00`);
-const monthLabel=(d:Date)=>new Intl.DateTimeFormat("en-IN",{month:"long",year:"numeric"}).format(d);
-const timeLabel=(s:string)=>new Intl.DateTimeFormat("en-IN",{hour:"numeric",minute:"2-digit"}).format(new Date(s));
-const dateLabel=(s:string)=>new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(fromKey(s.slice(0,10)));
-function occurs(e:CalendarEvent,d:Date):boolean {
- const r=e.recurrence;if(!r)return key(d)===e.startAt.slice(0,10);
- const start=fromKey(e.startAt.slice(0,10));const diff=Math.round((fromKey(key(d)).getTime()-start.getTime())/86400000);
- if(diff<0||(r.until&&key(d)>r.until))return false;
- const n=Math.max(1,r.interval||1);
- if(r.frequency==="daily")return diff%n===0;
- if(r.frequency==="weekly")return Math.floor(diff/7)%n===0&&d.getDay()===start.getDay();
- if(r.frequency==="monthly"){const m=(d.getFullYear()-start.getFullYear())*12+d.getMonth()-start.getMonth();return m>=0&&m%n===0&&d.getDate()===start.getDate();}
- const y=d.getFullYear()-start.getFullYear();return y>=0&&y%n===0&&d.getMonth()===start.getMonth()&&d.getDate()===start.getDate();
+import { createCalendarEvent, deleteCalendarEvent, listCalendarEvents, updateCalendarEvent, type CalendarEvent, type CalendarEventInput, type RecurrenceFrequency } from "../lib/calendar";
+
+type EventFormValues = {
+  title: string;
+  description?: string;
+  location?: string;
+  startAt: Dayjs;
+  endAt: Dayjs;
+  allDay?: boolean;
+  frequency: "none" | RecurrenceFrequency;
+  interval?: number;
+  until?: Dayjs | null;
+};
+
+const recurrenceOptions = [
+  { value: "none", label: "Does not repeat" },
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+  { value: "yearly", label: "Yearly" }
+];
+
+function nextOccurrence(event: CalendarEvent, date: Dayjs): Dayjs | null {
+  const recurrence = event.recurrence;
+  if (!recurrence) return null;
+  const interval = Math.max(1, recurrence.interval || 1);
+  const next = date.add(interval, recurrence.frequency);
+  if (recurrence.until && next.format("YYYY-MM-DD") > recurrence.until) return null;
+  return next;
 }
-function expand(events:CalendarEvent[],from:Date,to:Date):Occurrence[] {
- const out:Occurrence[]=[];
- for(const event of events){const first=new Date(Math.max(fromKey(event.startAt.slice(0,10)).getTime(),from.getTime()));const duration=Math.max(0,new Date(event.endAt).getTime()-new Date(event.startAt).getTime());
- for(let d=new Date(first);d<=to;d.setDate(d.getDate()+1)){if(!occurs(event,d))continue;const k=key(d);const start=`${k}${event.startAt.slice(10)}`;const endDate=new Date(new Date(start).getTime()+duration);out.push({event,startAt:start,endAt:`${key(endDate)}T${pad(endDate.getHours())}:${pad(endDate.getMinutes())}`});}}
- return out.sort((a,b)=>a.startAt.localeCompare(b.startAt));
+
+export function CalendarPage() {
+  const { user } = useAuth();
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [selectedDate, setSelectedDate] = useState<Dayjs>(dayjs());
+  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const [editing, setEditing] = useState<CalendarEvent | null>(null);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [form] = Form.useForm<EventFormValues>();
+
+  const refresh = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setError("");
+    try {
+      setEvents(await listCalendarEvents(user.uid));
+    } catch {
+      setError("Calendar events could not be loaded. Check your connection and Firestore access.");
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const selectedEvents = useMemo(
+    () => events.filter((event) => dayjs(event.startAt).isSame(selectedDate, "day")),
+    [events, selectedDate]
+  );
+
+  function openCreate(date = selectedDate) {
+    setEditing(null);
+    setSelectedEvent(null);
+    form.resetFields();
+    form.setFieldsValue({
+      startAt: date.hour(9).minute(0),
+      endAt: date.hour(10).minute(0),
+      frequency: "none",
+      interval: 1,
+      allDay: false
+    });
+    setOpen(true);
+  }
+
+  function openEdit(event: CalendarEvent) {
+    setEditing(event);
+    setSelectedEvent(null);
+    form.setFieldsValue({
+      title: event.title,
+      description: event.description,
+      location: event.location,
+      startAt: dayjs(event.startAt),
+      endAt: dayjs(event.endAt),
+      allDay: event.allDay,
+      frequency: event.recurrence?.frequency ?? "none",
+      interval: event.recurrence?.interval ?? 1,
+      until: event.recurrence?.until ? dayjs(event.recurrence.until) : null
+    });
+    setOpen(true);
+  }
+
+  async function submit(values: EventFormValues) {
+    if (!user) return;
+    if (!values.startAt || !values.endAt || !values.endAt.isAfter(values.startAt)) {
+      message.error("The end must be later than the start.");
+      return;
+    }
+    const recurrence = values.frequency === "none" ? null : {
+      frequency: values.frequency,
+      interval: Math.max(1, values.interval ?? 1),
+      until: values.until?.format("YYYY-MM-DD") ?? null
+    };
+    const input: CalendarEventInput = {
+      title: values.title.trim(),
+      description: values.description?.trim() ?? "",
+      location: values.location?.trim() ?? "",
+      startAt: values.startAt.toISOString(),
+      endAt: values.endAt.toISOString(),
+      allDay: Boolean(values.allDay),
+      recurrence
+    };
+    try {
+      if (editing) {
+        await updateCalendarEvent(user.uid, editing.id, input);
+        message.success("Event updated");
+      } else {
+        await createCalendarEvent(user.uid, input);
+        message.success("Event created");
+      }
+      setOpen(false);
+      setEditing(null);
+      form.resetFields();
+      await refresh();
+    } catch {
+      message.error("The event could not be saved.");
+    }
+  }
+
+  async function removeEvent(event: CalendarEvent) {
+    if (!user) return;
+    try {
+      await deleteCalendarEvent(user.uid, event.id);
+      setSelectedEvent(null);
+      await refresh();
+      message.success("Event deleted");
+    } catch {
+      message.error("The event could not be deleted.");
+    }
+  }
+
+  const cellRender: CalendarProps<Dayjs>["cellRender"] = (date, info) => {
+    if (info.type !== "date") return null;
+    const matches = events.filter((event) => dayjs(event.startAt).isSame(date, "day"));
+    return (
+      <Space direction="vertical">
+        {matches.slice(0, 2).map((event) => <Badge key={event.id} status="processing" text={event.title} />)}
+        {matches.length > 2 && <Typography.Text type="secondary">+{matches.length - 2} more</Typography.Text>}
+      </Space>
+    );
+  };
+
+  const onSelect: CalendarProps<Dayjs>["onSelect"] = (date) => setSelectedDate(date);
+
+  return (
+    <Space direction="vertical">
+      <Typography.Title level={2}>Calendar</Typography.Title>
+      <Typography.Paragraph type="secondary">Your schedule, appointments and recurring events.</Typography.Paragraph>
+      {error && <Alert type="error" showIcon message={error} />}
+      <CardWithCalendar
+        loading={loading}
+        selectedDate={selectedDate}
+        onSelect={onSelect}
+        cellRender={cellRender}
+        onCreate={() => openCreate()}
+      />
+      <CardWithEvents
+        date={selectedDate}
+        events={selectedEvents}
+        onView={setSelectedEvent}
+        onEdit={openEdit}
+        onDelete={(event) => void removeEvent(event)}
+      />
+      <Modal
+        title={editing ? "Edit event" : "Create event"}
+        open={open}
+        onCancel={() => { setOpen(false); setEditing(null); form.resetFields(); }}
+        onOk={() => form.submit()}
+        okText={editing ? "Save changes" : "Create event"}
+      >
+        <Form form={form} layout="vertical" onFinish={submit}>
+          <Form.Item name="title" label="Event title" rules={[{ required: true, whitespace: true }]}><Input maxLength={160} /></Form.Item>
+          <Form.Item name="description" label="Description"><Input.TextArea rows={3} /></Form.Item>
+          <Form.Item name="location" label="Location"><Input /></Form.Item>
+          <Form.Item name="allDay" label="All day" valuePropName="checked"><Select options={[{ value: true, label: "Yes" }, { value: false, label: "No" }]} /></Form.Item>
+          <Form.Item name="startAt" label="Starts" rules={[{ required: true }]}><DatePicker showTime /></Form.Item>
+          <Form.Item name="endAt" label="Ends" rules={[{ required: true }]}><DatePicker showTime /></Form.Item>
+          <Form.Item name="frequency" label="Repeat"><Select options={recurrenceOptions} /></Form.Item>
+          <Form.Item noStyle shouldUpdate={(previous, current) => previous.frequency !== current.frequency}>
+            {({ getFieldValue }) => getFieldValue("frequency") !== "none" ? (
+              <>
+                <Form.Item name="interval" label="Repeat every"><Select options={[1, 2, 3, 4, 5, 6, 7, 14, 30].map((value) => ({ value, label: value }))} /></Form.Item>
+                <Form.Item name="until" label="Repeat until"><DatePicker /></Form.Item>
+              </>
+            ) : null}
+          </Form.Item>
+        </Form>
+      </Modal>
+      <Modal title="Event details" open={Boolean(selectedEvent)} onCancel={() => setSelectedEvent(null)} footer={[
+        <Button key="close" onClick={() => setSelectedEvent(null)}>Close</Button>,
+        <Button key="edit" icon={<EditOutlined />} onClick={() => selectedEvent && openEdit(selectedEvent)}>Edit</Button>,
+        <Popconfirm key="delete" title="Delete this event and its recurring series?" onConfirm={() => selectedEvent && void removeEvent(selectedEvent)}>
+          <Button danger icon={<DeleteOutlined />}>Delete</Button>
+        </Popconfirm>
+      ]}>
+        {selectedEvent && (
+          <Descriptions column={1}>
+            <Descriptions.Item label="Title">{selectedEvent.title}</Descriptions.Item>
+            <Descriptions.Item label="Starts">{dayjs(selectedEvent.startAt).format("dddd, D MMMM YYYY, h:mm A")}</Descriptions.Item>
+            <Descriptions.Item label="Ends">{dayjs(selectedEvent.endAt).format("dddd, D MMMM YYYY, h:mm A")}</Descriptions.Item>
+            <Descriptions.Item label="Location">{selectedEvent.location || "—"}</Descriptions.Item>
+            <Descriptions.Item label="Description">{selectedEvent.description || "—"}</Descriptions.Item>
+            <Descriptions.Item label="Repeat">{selectedEvent.recurrence ? <Tag>{selectedEvent.recurrence.frequency}</Tag> : "Does not repeat"}</Descriptions.Item>
+          </Descriptions>
+        )}
+      </Modal>
+    </Space>
+  );
 }
-export function CalendarPage(){
- const {user}=useAuth();const [events,setEvents]=useState<CalendarEvent[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [cursor,setCursor]=useState(()=>new Date());const [view,setView]=useState<View>("month");const [showForm,setShowForm]=useState(false);const [editing,setEditing]=useState<CalendarEvent|null>(null);const [selected,setSelected]=useState<Occurrence|null>(null);
- const [title,setTitle]=useState("");const [description,setDescription]=useState("");const [location,setLocation]=useState("");const [startAt,setStartAt]=useState("");const [endAt,setEndAt]=useState("");const [allDay,setAllDay]=useState(false);const [frequency,setFrequency]=useState<"none"|RecurrenceFrequency>("none");const [interval,setInterval]=useState(1);const [until,setUntil]=useState("");
- const today=key(new Date());
- const refresh=useCallback(async()=>{if(!user)return;setLoading(true);setError("");try{setEvents(await listCalendarEvents(user.uid));}catch{setError("Calendar events could not be loaded. Check your connection and Firestore access.");}finally{setLoading(false);}},[user]);
- useEffect(()=>{void refresh();},[refresh]);
- const firstOfMonth=new Date(cursor.getFullYear(),cursor.getMonth(),1);const gridStart=new Date(cursor.getFullYear(),cursor.getMonth(),1-firstOfMonth.getDay());const days=Array.from({length:42},(_,i)=>{const d=new Date(gridStart);d.setDate(gridStart.getDate()+i);return d;});const gridEnd=new Date(gridStart);gridEnd.setDate(gridStart.getDate()+41);
- const monthItems=useMemo(()=>expand(events,gridStart,gridEnd),[events,cursor]);const agendaItems=useMemo(()=>expand(events,new Date(cursor.getFullYear(),cursor.getMonth(),1),new Date(cursor.getFullYear(),cursor.getMonth()+1,0)),[events,cursor]);
- const byDay=useMemo(()=>{const m=new Map<string,Occurrence[]>();for(const o of monthItems){const k=o.startAt.slice(0,10);m.set(k,[...(m.get(k)??[]),o]);}return m;},[monthItems]);
- function reset(){setShowForm(false);setEditing(null);setTitle("");setDescription("");setLocation("");setStartAt("");setEndAt("");setAllDay(false);setFrequency("none");setInterval(1);setUntil("");}
- function newEvent(date=today){setEditing(null);setTitle("");setDescription("");setLocation("");setAllDay(false);setFrequency("none");setInterval(1);setUntil("");setStartAt(date+"T09:00");setEndAt(date+"T10:00");setSelected(null);setShowForm(true);}
- function editEvent(e:CalendarEvent){setEditing(e);setTitle(e.title);setDescription(e.description||"");setLocation(e.location||"");setStartAt(e.startAt);setEndAt(e.endAt);setAllDay(e.allDay);setFrequency(e.recurrence?.frequency??"none");setInterval(e.recurrence?.interval??1);setUntil(e.recurrence?.until??"");setSelected(null);setShowForm(true);}
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!user||!title.trim()||!startAt||!endAt)return;if(new Date(endAt)<=new Date(startAt)){setError("End time must be after the start time.");return;}if(frequency!=="none"&&until&&until<startAt.slice(0,10)){setError("The recurrence end date cannot be before the event start date.");return;}
- const input:CalendarEventInput={title:title.trim(),description:description.trim(),location:location.trim(),startAt,endAt,allDay,recurrence:frequency==="none"?null:{frequency,interval:Math.max(1,interval),until:until||null}};
- try{if(editing)await updateCalendarEvent(user.uid,editing.id,input);else await createCalendarEvent(user.uid,input);reset();await refresh();}catch{setError("The event could not be saved.");}}
- async function remove(e:CalendarEvent){if(!user||!window.confirm(`Delete “${e.title}” and its entire recurring series?`))return;try{await deleteCalendarEvent(user.uid,e.id);setSelected(null);await refresh();}catch{setError("The event could not be deleted.");}}
- function shift(n:number){setCursor(c=>new Date(c.getFullYear(),c.getMonth()+n,1));}
- return <div className="page-stack">
- <div className="page-heading-row"><div><div className="eyebrow">PERSONAL / CALENDAR</div><h1>Calendar</h1><p className="page-subtitle">Your time, organised in one place.</p></div><button className="primary-button" onClick={()=>newEvent()}><Plus size={16}/> New event</button></div>
- {error&&<div className="form-error" role="alert">{error}</div>}
- <div className="calendar-toolbar"><div className="calendar-controls"><button className="calendar-nav-button" onClick={()=>setCursor(new Date())}>Today</button><button className="icon-button" aria-label="Previous month" onClick={()=>shift(-1)}><ChevronLeft size={19}/></button><button className="icon-button" aria-label="Next month" onClick={()=>shift(1)}><ChevronRight size={19}/></button><strong className="calendar-month-title">{monthLabel(cursor)}</strong></div><div className="calendar-view-switch"><button className={`calendar-view-button ${view==="month"?"active":""}`} onClick={()=>setView("month")}>Month</button><button className={`calendar-view-button ${view==="agenda"?"active":""}`} onClick={()=>setView("agenda")}>Agenda</button></div></div>
- {loading?<div className="surface-card task-empty">Loading calendar…</div>:view==="month"?<div className="calendar-grid">{weekdays.map(d=><div className="calendar-weekday" key={d}>{d}</div>)}{days.map(d=>{const k=key(d);const items=byDay.get(k)??[];return <div key={k} className={`calendar-cell ${d.getMonth()!==cursor.getMonth()?"outside-month":""} ${k===today?"today":""}`} onDoubleClick={()=>newEvent(k)}><div className="calendar-day-number">{d.getDate()}</div>{items.slice(0,3).map(o=><button key={o.event.id} className="calendar-event-chip" title={o.event.title} onClick={()=>setSelected(o)}>{o.event.allDay?"":timeLabel(o.startAt)+" "}{o.event.title}</button>)}{items.length>3&&<div className="calendar-more">+{items.length-3} more</div>}</div>;})}</div>:<div className="calendar-event-list">{agendaItems.length===0?<div className="calendar-empty">No events in {monthLabel(cursor)}. Use the arrows to browse other months.</div>:agendaItems.map(o=><article className="calendar-event-row" key={o.event.id+o.startAt}><div className="calendar-event-date">{new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"}).format(fromKey(o.startAt.slice(0,10)))}</div><div className="calendar-event-copy"><strong>{o.event.title}</strong><span>{o.event.allDay?"All day":`${timeLabel(o.startAt)} – ${timeLabel(o.endAt)}`}{o.event.location?` · ${o.event.location}`:""}{o.event.recurrence?" · Repeats":""}</span></div><button className="icon-button" aria-label={`View ${o.event.title}`} onClick={()=>setSelected(o)}><CalendarDays size={16}/></button></article>)}</div>}
- {selected&&<div className="calendar-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}><section className="calendar-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-details-title"><div className="section-heading"><div><div className="eyebrow">EVENT DETAILS</div><h2 id="calendar-details-title">{selected.event.title}</h2></div><button className="icon-button" aria-label="Close event details" onClick={()=>setSelected(null)}><X size={18}/></button></div><div className="calendar-detail-meta"><div><CalendarDays size={16}/><span>{dateLabel(selected.startAt)}{selected.event.allDay?" · All day":` · ${timeLabel(selected.startAt)} – ${timeLabel(selected.endAt)}`}</span></div>{selected.event.location&&<div><MapPin size={16}/><span>{selected.event.location}</span></div>}{selected.event.recurrence&&<div><Repeat2 size={16}/><span>Repeats {selected.event.recurrence.frequency}, every {selected.event.recurrence.interval}{selected.event.recurrence.until?` until ${selected.event.recurrence.until}`:" · indefinitely"}</span></div>}{selected.event.description&&<p>{selected.event.description}</p>}</div><div className="form-actions"><button className="secondary-button" onClick={()=>void remove(selected.event)}><Trash2 size={14}/> Delete series</button><button className="primary-button" onClick={()=>editEvent(selected.event)}><Pencil size={14}/> Edit event</button></div></section></div>}
- {showForm&&<div className="calendar-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)reset();}}><section className="calendar-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-form-title"><div className="section-heading"><div><div className="eyebrow">{editing?"EDIT EVENT":"NEW EVENT"}</div><h2 id="calendar-form-title">{editing?"Update event":"Create an event"}</h2></div><button className="icon-button" aria-label="Close event form" onClick={reset}><X size={18}/></button></div><form className="calendar-form" onSubmit={submit}><label>Event title<input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} placeholder="What is happening?"/></label><label>Description<textarea maxLength={3000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Additional details (optional)"/></label><label>Location<input maxLength={200} value={location} onChange={e=>setLocation(e.target.value)} placeholder="Location (optional)"/></label><label className="calendar-all-day"><input type="checkbox" checked={allDay} onChange={e=>setAllDay(e.target.checked)}/> All-day event</label><div className="task-form-row"><label>Starts<input required type="datetime-local" value={startAt} onChange={e=>setStartAt(e.target.value)}/></label><label>Ends<input required type="datetime-local" value={endAt} onChange={e=>setEndAt(e.target.value)}/></label></div><div className="calendar-recurrence-panel"><label>Repeat<select value={frequency} onChange={e=>setFrequency(e.target.value as typeof frequency)}><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>{frequency!=="none"&&<><label>Repeat every<input type="number" min="1" max="365" value={interval} onChange={e=>setInterval(Number(e.target.value)||1)}/></label><label>End date (optional)<input type="date" min={startAt.slice(0,10)} value={until} onChange={e=>setUntil(e.target.value)}/></label><p>Leave the end date empty to repeat indefinitely.</p></>}</div><div className="form-actions"><button type="button" className="secondary-button" onClick={reset}>Cancel</button><button className="primary-button" type="submit">Save event</button></div></form></section></div>}
- </div>;
+
+function CardWithCalendar(props: {
+  loading: boolean;
+  selectedDate: Dayjs;
+  onSelect: CalendarProps<Dayjs>["onSelect"];
+  cellRender: CalendarProps<Dayjs>["cellRender"];
+  onCreate: () => void;
+}) {
+  return (
+    <Card title="Month" extra={<Button type="primary" icon={<PlusOutlined />} onClick={props.onCreate}>New event</Button>}>
+      <SpinIfLoading loading={props.loading}>
+        <Calendar value={props.selectedDate} onSelect={props.onSelect} cellRender={props.cellRender} />
+      </SpinIfLoading>
+    </Card>
+  );
+}
+
+function SpinIfLoading({ loading, children }: { loading: boolean; children: React.ReactNode }) {
+  return loading ? <Alert type="info" message="Loading calendar events…" /> : <>{children}</>;
+}
+
+function CardWithEvents(props: {
+  date: Dayjs;
+  events: CalendarEvent[];
+  onView: (event: CalendarEvent) => void;
+  onEdit: (event: CalendarEvent) => void;
+  onDelete: (event: CalendarEvent) => void;
+}) {
+  return (
+    <Card title={props.date.format("dddd, D MMMM YYYY")}>
+      {props.events.length === 0 ? (
+        <Typography.Text type="secondary">No events scheduled for this day.</Typography.Text>
+      ) : (
+        <List
+          dataSource={props.events}
+          renderItem={(event) => (
+            <List.Item actions={[
+              <Button key="view" type="link" onClick={() => props.onView(event)}>View</Button>,
+              <Button key="edit" type="link" onClick={() => props.onEdit(event)}>Edit</Button>,
+              <Popconfirm key="delete" title="Delete this event?" onConfirm={() => props.onDelete(event)}>
+                <Button danger type="link">Delete</Button>
+              </Popconfirm>
+            ]}>
+              <List.Item.Meta
+                title={event.title}
+                description={`${dayjs(event.startAt).format("h:mm A")} – ${dayjs(event.endAt).format("h:mm A")}${event.location ? ` · ${event.location}` : ""}`}
+              />
+            </List.Item>
+          )}
+        />
+      )}
+    </Card>
+  );
 }
