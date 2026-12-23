@@ -1,5 +1,5 @@
 import { Avatar, Box, Button, Container, Flex, Heading, Separator, Text } from "@radix-ui/themes";
-import { BellIcon, CalendarIcon, CheckCircledIcon, DashboardIcon, ExitIcon, FileTextIcon, GearIcon, LayersIcon, NotebookIcon, ReaderIcon } from "@radix-ui/react-icons";
+import { BellIcon, CalendarIcon, CheckCircledIcon, DashboardIcon, ExitIcon, FileTextIcon, GearIcon, LayersIcon, BookIcon, ReaderIcon } from "@radix-ui/react-icons";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../providers/AuthProvider";
 
@@ -24,7 +24,7 @@ export function AppShell() {
       <Container size="4" py="4">
         <Flex align="center" justify="between" gap="3" wrap="wrap">
           <Flex align="center" gap="3">
-            <Avatar fallback="A" radius="large" color="olive" />
+            <Avatar fallback="A" radius="large" color="sage" />
             <Box><Heading size="4" weight="medium">Araha Central</Heading><Text size="1" color="gray">Your personal workspace</Text></Box>
           </Flex>
           <Flex align="center" gap="2">
@@ -37,9 +37,9 @@ export function AppShell() {
         <Flex gap="2" wrap="wrap" align="center">
           {navigation.map(({ label, path, icon: Icon }) => {
             const active = path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
-            return <Button key={path} size="2" variant={active ? "solid" : "ghost"} color={active ? "olive" : "gray"} onClick={() => navigate(path)}><Icon /> {label}</Button>;
+            return <Button key={path} size="2" variant={active ? "solid" : "ghost"} color={active ? "sage" : "gray"} onClick={() => navigate(path)}><Icon /> {label}</Button>;
           })}
-          <Button size="2" variant={location.pathname === "/notifications" ? "solid" : "ghost"} color={location.pathname === "/notifications" ? "olive" : "gray"} onClick={() => navigate("/notifications")}><BellIcon /> Notifications</Button>
+          <Button size="2" variant={location.pathname === "/notifications" ? "solid" : "ghost"} color={location.pathname === "/notifications" ? "sage" : "gray"} onClick={() => navigate("/notifications")}><BellIcon /> Notifications</Button>
         </Flex>
         <Separator my="4" size="4" />
         <Box py="2"><Outlet /></Box>
