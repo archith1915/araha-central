@@ -18,6 +18,26 @@ type EventFormValues = {
   until?: Dayjs | null;
 };
 
+function occursOn(event: CalendarEvent, date: Dayjs): boolean {
+  const recurrence = event.recurrence;
+  const start = dayjs(event.startAt);
+  if (!recurrence) return start.isSame(date, "day");
+  if (date.isBefore(start, "day")) return false;
+  if (recurrence.until && date.format("YYYY-MM-DD") > recurrence.until) return false;
+  const interval = Math.max(1, recurrence.interval || 1);
+  if (recurrence.frequency === "daily") return date.diff(start, "day") % interval === 0;
+  if (recurrence.frequency === "weekly") {
+    const weeks = date.startOf("week").diff(start.startOf("week"), "week");
+    return weeks >= 0 && weeks % interval === 0 && date.day() === start.day();
+  }
+  if (recurrence.frequency === "monthly") {
+    const months = date.diff(start, "month");
+    return months >= 0 && months % interval === 0 && date.date() === start.date();
+  }
+  const years = date.year() - start.year();
+  return years >= 0 && years % interval === 0 && date.month() === start.month() && date.date() === start.date();
+}
+
 const recurrenceOptions = [
   { value: "none", label: "Does not repeat" },
   { value: "daily", label: "Daily" },
@@ -53,7 +73,7 @@ export function CalendarPage() {
   useEffect(() => { void refresh(); }, [refresh]);
 
   const selectedEvents = useMemo(
-    () => events.filter((event) => dayjs(event.startAt).isSame(selectedDate, "day")),
+    () => events.filter((event) => occursOn(event, selectedDate)),
     [events, selectedDate]
   );
 
@@ -139,7 +159,7 @@ export function CalendarPage() {
 
   const cellRender: CalendarProps<Dayjs>["cellRender"] = (date, info) => {
     if (info.type !== "date") return null;
-    const matches = events.filter((event) => dayjs(event.startAt).isSame(date, "day"));
+    const matches = events.filter((event) => occursOn(event, date));
     return (
       <Space direction="vertical">
         {matches.slice(0, 2).map((event) => <Badge key={event.id} status="processing" text={event.title} />)}
