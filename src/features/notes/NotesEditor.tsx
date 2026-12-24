@@ -2,7 +2,6 @@ import { useMemo, type ReactNode } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Highlight from "@tiptap/extension-highlight";
-import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import Table from "@tiptap/extension-table";
@@ -15,7 +14,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import Underline from "@tiptap/extension-underline";
 import {
   AlignCenter, AlignLeft, AlignRight, Bold, CheckSquare, Code, Heading1,
-  Heading2, Highlighter, Italic, List, ListOrdered,
+  Heading2, Highlighter, Italic, Link2, List, ListOrdered,
   Minus, Quote, Redo2, Strikethrough, Table2, Underline as UnderlineIcon,
   Undo2
 } from "lucide-react";
@@ -36,8 +35,7 @@ export function NotesEditor({ content, editable, onChange }: NotesEditorProps) {
     }),
     Underline,
     Highlight.configure({ multicolor: false }),
-    Link.configure({ openOnClick: false, autolink: true, protocols: ["http", "https", "mailto"] }),
-    Image.configure({ inline: false, allowBase64: false }),
+    Link.configure({ openOnClick: false, autolink: true }),
     Table.configure({ resizable: true }),
     TableRow,
     TableHeader,
@@ -94,6 +92,19 @@ export function NotesEditor({ content, editable, onChange }: NotesEditorProps) {
         {button("Code block", editor.isActive("codeBlock"), <Code size={16}/>, () => editor.chain().focus().toggleCodeBlock().run())}
         {button("Insert table", false, <Table2 size={16}/>, () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())}
         {button("Horizontal rule", false, <Minus size={16}/>, () => editor.chain().focus().setHorizontalRule().run())}
+        {button("Link", editor.isActive("link"), <Link2 size={16}/>, () => {
+          const previous = editor.getAttributes("link").href as string | undefined;
+          const href = window.prompt("Link URL (https, http or mailto)", previous ?? "https://");
+          if (href === null) return;
+          if (!href.trim()) editor.chain().focus().extendMarkRange("link").unsetLink().run();
+          else {
+            try {
+              const parsed = new URL(href.trim());
+              if (!["https:", "http:", "mailto:"].includes(parsed.protocol)) return;
+              editor.chain().focus().extendMarkRange("link").setLink({ href: parsed.href }).run();
+            } catch { /* Invalid URLs are ignored. */ }
+          }
+        })}
         {button("Align left", editor.isActive({ textAlign: "left" }), <AlignLeft size={16}/>, () => editor.chain().focus().setTextAlign("left").run())}
         {button("Align center", editor.isActive({ textAlign: "center" }), <AlignCenter size={16}/>, () => editor.chain().focus().setTextAlign("center").run())}
         {button("Align right", editor.isActive({ textAlign: "right" }), <AlignRight size={16}/>, () => editor.chain().focus().setTextAlign("right").run())}
