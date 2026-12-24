@@ -4,7 +4,7 @@ import {
   ActionIcon, Badge, Button, Card, Grid, Group, Modal, Select, Stack,
   Text, TextInput, Textarea, Title
 } from "@mantine/core";
-import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { useAuth } from "../providers/AuthProvider";
 import { advanceReminder, completeReminder, createReminder, listReminders, reopenReminder, removeReminder, snoozeReminder, type ReminderInput, type ReminderRecord } from "../lib/reminders";
 
@@ -76,7 +76,7 @@ export function RemindersPage() {
           <Title order={1}>Reminders</Title>
           <Text c="dimmed" size="sm">One-time and recurring reminders in one place.</Text>
         </Stack>
-        <Button color="olive" leftSection={<PlusIcon />} onClick={() => { setDraft(blank); setError(""); setOpen(true); }}>Add reminder</Button>
+        <Button color="olive" leftSection={<IconPlus />} onClick={() => { setDraft(blank); setError(""); setOpen(true); }}>Add reminder</Button>
       </Group>
 
       {reminders.isLoading && <Text c="dimmed" size="sm">Loading reminders…</Text>}
@@ -96,7 +96,7 @@ export function RemindersPage() {
                   {item.notes && <Text c="dimmed" size="sm">{item.notes}</Text>}
                   <Text c="dimmed" size="xs">Due {new Date(item.snoozedUntil || item.dueAt).toLocaleString()}</Text>
                 </Stack>
-                <ActionIcon variant="subtle" color="gray" aria-label="Delete reminder" onClick={() => removeReminder(uid, item.id).then(() => client.invalidateQueries({ queryKey }))}><TrashIcon /></ActionIcon>
+                <ActionIcon variant="subtle" color="gray" aria-label="Delete reminder" onClick={() => removeReminder(uid, item.id).then(() => client.invalidateQueries({ queryKey }))}><IconTrash /></ActionIcon>
               </Group>
               <Group justify="flex-end">
                 {item.status === "active" ? (
