@@ -91,7 +91,7 @@ export function NotesPage() {
     }
     void loadVault();
     return () => { active = false; };
-  }, [user]);
+  }, [user, configRetry]);
 
   const loadWorkspace = useCallback(async (activeVault: UnlockedNotesVault) => {
     if (!user) return;
@@ -389,6 +389,10 @@ export function NotesPage() {
 
   if (loading && !vault && !configLoaded) {
     return <div className="page-stack"><div className="eyebrow">PRIVATE WORKSPACE / NOTES</div><h1>Notes</h1><div className="surface-card task-empty">Preparing your private Notes workspace…</div></div>;
+  }
+
+  if (!configLoaded && !loading) {
+    return <div className="notes-lock-screen"><div className="notes-lock-card"><div className="notes-lock-icon"><LockKeyhole size={23}/></div><h1>Notes unavailable</h1><p>The Notes security settings could not be read. No new vault will be created until this is resolved.</p>{error && <div className="form-error" role="alert">{error}</div>}<button className="primary-button" onClick={() => { setError(""); setLoading(true); setConfigRetry((value) => value + 1); }}>Retry</button></div></div>;
   }
 
   if (!vault) {
