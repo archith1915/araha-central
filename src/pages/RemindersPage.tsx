@@ -69,11 +69,11 @@ export function RemindersPage() {
   function submit(event: FormEvent) { event.preventDefault(); create.mutate(); }
 
   return (
-    <Stack gap="lg">
+    <Stack gap="sm">
       <Group justify="space-between" align="end">
         <Stack gap={4}>
           <Text c="dimmed" size="xs" fw={600} tt="uppercase">Follow-through</Text>
-          <Title order={1}>Reminders</Title>
+          <Title order={2}>Reminders</Title>
           <Text c="dimmed" size="sm">One-time and recurring reminders in one place.</Text>
         </Stack>
         <Button color="olive" leftSection={<IconPlus />} onClick={() => { setDraft(blank); setError(""); setOpen(true); }}>Add reminder</Button>
@@ -84,8 +84,8 @@ export function RemindersPage() {
 
       <Stack gap="sm">
         {(reminders.data ?? []).map(item => (
-          <Card key={item.id} withBorder radius="md" padding="lg">
-            <Stack gap="md">
+          <Card key={item.id} withBorder radius="md" padding="md">
+            <Stack gap="sm">
               <Group justify="space-between" align="flex-start" wrap="nowrap">
                 <Stack gap="xs">
                   <Group gap="xs">
@@ -114,9 +114,9 @@ export function RemindersPage() {
         {!reminders.isLoading && (reminders.data ?? []).length === 0 && <Card withBorder><Text c="dimmed" size="sm">No reminders yet.</Text></Card>}
       </Stack>
 
-      <Modal opened={open} onClose={() => setOpen(false)} title="New reminder" centered size="lg">
+      <Modal opened={open} onClose={() => setOpen(false)} title="New reminder" centered size="md">
         <form onSubmit={submit}>
-          <Stack gap="md">
+          <Stack gap="sm">
             <TextInput label="Title" value={draft.title} onChange={event => setDraft({ ...draft, title: event.currentTarget.value })} required />
             <Textarea label="Notes" value={draft.notes} onChange={event => setDraft({ ...draft, notes: event.currentTarget.value })} autosize minRows={2} />
             <TextInput label="Due date and time" type="datetime-local" value={draft.dueAt} onChange={event => setDraft({ ...draft, dueAt: event.currentTarget.value })} required />
