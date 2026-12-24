@@ -107,12 +107,12 @@ export function AppShell() {
 
   return (
     <MantineAppShell
-      padding="md"
-      header={{ height: 60 }}
+      padding="sm"
+      header={{ height: 54 }}
       transitionDuration={200}
       transitionTimingFunction="ease"
       navbar={{
-        width: expanded ? 248 : 64,
+        width: expanded ? 224 : 56,
         breakpoint: "sm",
         collapsed: { mobile: !mobileOpened }
       }}
@@ -131,7 +131,7 @@ export function AppShell() {
               <Avatar radius="md" color="olive" size="md">A</Avatar>
               <Stack gap={0}>
                 <Text fw={600} size="sm">Araha Central</Text>
-                <Text c="dimmed" size="xs" visibleFrom="sm">{pageTitle}</Text>
+                
               </Stack>
             </Group>
             <Text c="dimmed" size="xs" visibleFrom="sm">Private by design</Text>
@@ -194,7 +194,7 @@ export function AppShell() {
 
       <MantineAppShell.Main pb={80}>
         <Container size="xl">
-          <Stack gap="lg">
+          <Stack gap="md">
             <Outlet />
           </Stack>
         </Container>
