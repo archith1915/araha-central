@@ -114,7 +114,7 @@ export function AppShell() {
         breakpoint: "sm",
         collapsed: { mobile: !mobileOpened }
       }}
-      footer={{ height: 68, collapsed: { desktop: true } }}
+      footer={{ height: 68 }}
     >
       <MantineAppShell.Header>
         <Container size="xl" h="100%">
@@ -186,7 +186,7 @@ export function AppShell() {
           </Stack>
           <Divider my="sm" />
           <Group justify={expanded ? "space-between" : "center"} wrap="nowrap">
-            {expanded && <Stack gap={0} style={{ minWidth: 0 }}><Text size="xs" fw={500} truncate>{user?.email ?? "Account"}</Text><Text c="dimmed" size="xs">Personal account</Text></Stack>}
+            {expanded && <Stack gap={0} miw={0}><Text size="xs" fw={500} truncate>{user?.email ?? "Account"}</Text><Text c="dimmed" size="xs">Personal account</Text></Stack>}
             <Tooltip label="Sign out">
               <ActionIcon variant="subtle" color="gray" aria-label="Sign out" onClick={() => void signOutUser()}>
                 <ExitIcon />
@@ -211,7 +211,7 @@ export function AppShell() {
         </Container>
       </MantineAppShell.Main>
 
-      <MantineAppShell.Footer p="xs">
+      <MantineAppShell.Footer p="xs" hiddenFrom="sm">
         <Group grow gap={4} h="100%">
           {[
             { label: "Home", path: "/", icon: DashboardIcon },
