@@ -29,6 +29,12 @@ export type UnlockedNotesVault = CryptoKey;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+function asBufferSource(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.length);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
 function requireWebCrypto(): Crypto {
   if (!globalThis.crypto?.subtle || !globalThis.crypto.getRandomValues) {
     throw new Error("This browser does not provide the cryptographic APIs required by Notes.");
@@ -68,7 +74,7 @@ async function deriveWrappingKey(passphrase: string, salt: Uint8Array, iteration
     ["deriveKey"]
   );
   return crypto.subtle.deriveKey(
-    { name: KDF_ALGORITHM, hash: "SHA-256", salt, iterations },
+    { name: KDF_ALGORITHM, hash: "SHA-256", salt: asBufferSource(salt), iterations },
     material,
     { name: AES_ALGORITHM, length: 256 },
     false,
@@ -79,7 +85,7 @@ async function deriveWrappingKey(passphrase: string, salt: Uint8Array, iteration
 async function importVaultKey(rawKey: Uint8Array): Promise<UnlockedNotesVault> {
   return requireWebCrypto().subtle.importKey(
     "raw",
-    rawKey,
+    asBufferSource(rawKey),
     { name: AES_ALGORITHM },
     false,
     ["encrypt", "decrypt"]
@@ -89,7 +95,7 @@ async function importVaultKey(rawKey: Uint8Array): Promise<UnlockedNotesVault> {
 async function wrapRawKey(rawVaultKey: Uint8Array, wrappingKey: CryptoKey): Promise<WrappedKey> {
   const iv = randomBytes(12);
   const ciphertext = await requireWebCrypto().subtle.encrypt(
-    { name: AES_ALGORITHM, iv },
+    { name: AES_ALGORITHM, iv: asBufferSource(iv) },
     wrappingKey,
     rawVaultKey
   );
@@ -98,7 +104,7 @@ async function wrapRawKey(rawVaultKey: Uint8Array, wrappingKey: CryptoKey): Prom
 
 async function unwrapRawKey(wrapped: WrappedKey, wrappingKey: CryptoKey): Promise<Uint8Array> {
   const plaintext = await requireWebCrypto().subtle.decrypt(
-    { name: AES_ALGORITHM, iv: fromBase64(wrapped.iv) },
+    { name: AES_ALGORITHM, iv: asBufferSource(fromBase64(wrapped.iv)) },
     wrappingKey,
     fromBase64(wrapped.ciphertext)
   );
@@ -120,7 +126,7 @@ function recoveryKeyBytes(recoveryKey: string): Uint8Array {
 async function importRecoveryWrappingKey(recoveryKey: string): Promise<CryptoKey> {
   return requireWebCrypto().subtle.importKey(
     "raw",
-    recoveryKeyBytes(recoveryKey),
+    asBufferSource(recoveryKeyBytes(recoveryKey)),
     { name: AES_ALGORITHM },
     false,
     ["encrypt", "decrypt"]
@@ -210,7 +216,7 @@ export async function encryptNotesText(
 ): Promise<EncryptedValue> {
   const iv = randomBytes(12);
   const ciphertext = await requireWebCrypto().subtle.encrypt(
-    { name: AES_ALGORITHM, iv, additionalData: encoder.encode(context) },
+    { name: AES_ALGORITHM, iv: asBufferSource(iv), additionalData: asBufferSource(encoder.encode(context)) },
     vault,
     encoder.encode(value)
   );
@@ -232,7 +238,7 @@ export async function decryptNotesText(
   }
   try {
     const plaintext = await requireWebCrypto().subtle.decrypt(
-      { name: AES_ALGORITHM, iv: fromBase64(value.iv), additionalData: encoder.encode(context) },
+      { name: AES_ALGORITHM, iv: asBufferSource(fromBase64(value.iv)), additionalData: asBufferSource(encoder.encode(context)) },
       vault,
       fromBase64(value.ciphertext)
     );
