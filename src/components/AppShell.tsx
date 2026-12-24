@@ -1,5 +1,18 @@
 import { useState } from "react";
-import { Avatar, Box, Button, Container, Flex, Heading, Separator, Text } from "@radix-ui/themes";
+import {
+  ActionIcon,
+  AppShell as MantineAppShell,
+  Avatar,
+  Burger,
+  Container,
+  Divider,
+  Group,
+  NavLink,
+  Stack,
+  Text,
+  Title,
+  Tooltip
+} from "@mantine/core";
 import {
   BellIcon,
   CalendarIcon,
@@ -18,7 +31,7 @@ import { useAuth } from "../providers/AuthProvider";
 
 const navigationGroups = [
   {
-    label: "WORKSPACE",
+    label: "Workspace",
     items: [
       { label: "Overview", path: "/", icon: DashboardIcon },
       { label: "Tasks", path: "/tasks", icon: CheckCircledIcon },
@@ -27,14 +40,14 @@ const navigationGroups = [
     ]
   },
   {
-    label: "PERSONAL",
+    label: "Personal",
     items: [
       { label: "Notes", path: "/notes", icon: FileTextIcon },
       { label: "Journal", path: "/journal", icon: ReaderIcon }
     ]
   },
   {
-    label: "ASSETS",
+    label: "Assets",
     items: [
       { label: "Subscriptions", path: "/subscriptions", icon: LayersIcon },
       { label: "Warranties", path: "/warranties", icon: ReaderIcon },
@@ -64,181 +77,151 @@ export function AppShell() {
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const [mobileOpened, setMobileOpened] = useState(false);
   const expanded = hovered || pinned;
   const pageTitle = pageTitles[location.pathname] ?? "Araha Central";
 
   const isActive = (path: string) =>
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
+  const renderLink = (item: { label: string; path: string; icon: typeof DashboardIcon }, compact = false) => {
+    const Icon = item.icon;
+    const active = isActive(item.path);
+    const link = (
+      <NavLink
+        key={item.path}
+        label={compact ? undefined : item.label}
+        leftSection={<Icon width="18" height="18" />}
+        active={active}
+        variant="light"
+        color="olive"
+        aria-label={item.label}
+        onClick={() => {
+          navigate(item.path);
+          setMobileOpened(false);
+        }}
+      />
+    );
+    return compact ? <Tooltip key={item.path} label={item.label} position="right">{link}</Tooltip> : link;
+  };
+
   return (
-    <Flex minHeight="100vh" gap="0">
-      <Box
-        display={{ initial: "none", md: "block" }}
-        minHeight="100vh"
-        width={expanded ? "256px" : "76px"}
-        minWidth={expanded ? "256px" : "76px"}
-        p="3"
+    <MantineAppShell
+      padding="lg"
+      header={{ height: 72 }}
+      navbar={{
+        width: expanded ? 264 : 76,
+        breakpoint: "sm",
+        collapsed: { mobile: !mobileOpened }
+      }}
+      footer={{ height: 68, collapsed: { desktop: true } }}
+    >
+      <MantineAppShell.Header>
+        <Container size="xl" h="100%">
+          <Group h="100%" justify="space-between">
+            <Group gap="sm">
+              <Burger
+                opened={mobileOpened}
+                onClick={() => setMobileOpened((value) => !value)}
+                hiddenFrom="sm"
+                size="sm"
+                aria-label="Toggle navigation"
+              />
+              <Avatar radius="md" color="olive" size="md">A</Avatar>
+              <Stack gap={0}>
+                <Text fw={600} size="sm">Araha Central</Text>
+                <Text c="dimmed" size="xs" visibleFrom="sm">{pageTitle}</Text>
+              </Stack>
+            </Group>
+            <Group gap="sm">
+              <Text c="dimmed" size="xs" visibleFrom="sm">Private by design</Text>
+              <Avatar radius="xl" size="sm" color="gray">
+                {user?.email?.slice(0, 1).toUpperCase() ?? "A"}
+              </Avatar>
+            </Group>
+          </Group>
+        </Container>
+      </MantineAppShell.Header>
+
+      <MantineAppShell.Navbar
+        p="sm"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
-        <Flex direction="column" minHeight="calc(100vh - 24px)" gap="4">
-          <Flex align="center" justify={expanded ? "between" : "center"} gap="2" py="2">
-            <Flex align="center" gap="3" minWidth="0">
-              <Avatar fallback="A" radius="large" color="green" size="3" />
-              {expanded ? (
-                <Box>
-                  <Heading size="3" weight="medium">Araha Central</Heading>
-                  <Text size="1" color="gray">Personal workspace</Text>
-                </Box>
-              ) : null}
-            </Flex>
-            <Button
-              size="1"
-              variant="ghost"
-              color="gray"
-              aria-label={expanded ? (pinned ? "Unpin sidebar" : "Keep sidebar expanded") : "Expand sidebar"}
-              onClick={() => setPinned(!pinned)}
-            >
-              {expanded ? (pinned ? <ChevronLeftIcon /> : <ChevronRightIcon />) : <ChevronRightIcon />}
-            </Button>
-          </Flex>
+        <MantineAppShell.Section>
+          <Group justify={expanded ? "space-between" : "center"} mb="md">
+            {expanded && <Stack gap={0}><Text fw={600} size="sm">Navigation</Text><Text c="dimmed" size="xs">Your workspace</Text></Stack>}
+            <Tooltip label={pinned ? "Unpin sidebar" : "Pin sidebar"}>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label={pinned ? "Unpin sidebar" : "Pin sidebar"}
+                onClick={() => setPinned((value) => !value)}
+              >
+                {pinned ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+              </ActionIcon>
+            </Tooltip>
+          </Group>
+          <Divider mb="md" />
+        </MantineAppShell.Section>
 
-          <Separator size="4" />
-
-          <Flex direction="column" gap="5">
+        <MantineAppShell.Section grow>
+          <Stack gap="md">
             {navigationGroups.map((group) => (
-              <Flex key={group.label} direction="column" gap="2">
-                {expanded ? (
-                  <Text size="1" weight="medium" color="gray">{group.label}</Text>
-                ) : null}
-                <Flex direction="column" gap="1">
-                  {group.items.map(({ label, path, icon: Icon }) => {
-                    const active = isActive(path);
-                    return (
-                      <Button
-                        key={path}
-                        size="3"
-                        variant={active ? "soft" : "ghost"}
-                        color={active ? "green" : "gray"}
-                        aria-label={label}
-                        onClick={() => navigate(path)}
-                      >
-                        <Flex align="center" justify={expanded ? "start" : "center"} gap="3" width="100%">
-                          <Icon width="17" height="17" />
-                          {expanded ? <Text size="2" weight={active ? "medium" : "regular"}>{label}</Text> : null}
-                        </Flex>
-                      </Button>
-                    );
-                  })}
-                </Flex>
-              </Flex>
+              <Stack key={group.label} gap={4}>
+                {expanded && <Text c="dimmed" size="xs" fw={600} tt="uppercase">{group.label}</Text>}
+                <Stack gap={2}>
+                  {group.items.map((item) => renderLink(item, !expanded))}
+                </Stack>
+              </Stack>
             ))}
-          </Flex>
+          </Stack>
+        </MantineAppShell.Section>
 
-          <Box flexGrow="1" />
-
-          <Separator size="4" />
-          <Flex direction="column" gap="1">
-            <Button
-              size="3"
-              variant={location.pathname === "/notifications" ? "soft" : "ghost"}
-              color={location.pathname === "/notifications" ? "green" : "gray"}
-              aria-label="Notifications"
-              onClick={() => navigate("/notifications")}
-            >
-              <Flex align="center" justify={expanded ? "start" : "center"} gap="3" width="100%">
-                <BellIcon width="17" height="17" />
-                {expanded ? <Text size="2">Notifications</Text> : null}
-              </Flex>
-            </Button>
-            <Button
-              size="3"
-              variant={location.pathname === "/settings" ? "soft" : "ghost"}
-              color={location.pathname === "/settings" ? "green" : "gray"}
-              aria-label="Settings"
-              onClick={() => navigate("/settings")}
-            >
-              <Flex align="center" justify={expanded ? "start" : "center"} gap="3" width="100%">
-                <GearIcon width="17" height="17" />
-                {expanded ? <Text size="2">Settings</Text> : null}
-              </Flex>
-            </Button>
-          </Flex>
-
-          <Separator size="4" />
-          <Flex align="center" gap="2" justify={expanded ? "between" : "center"}>
-            <Flex align="center" gap="2" minWidth="0">
-              <Avatar fallback={user?.email?.slice(0, 1).toUpperCase() ?? "A"} radius="full" color="gray" />
-              {expanded ? (
-                <Box minWidth="0">
-                  <Text size="2" weight="medium" truncate>{user?.email ?? "Account"}</Text>
-                  <Text size="1" color="gray">Personal account</Text>
-                </Box>
-              ) : null}
-            </Flex>
-            {expanded ? (
-              <Button size="2" variant="ghost" color="gray" aria-label="Sign out" onClick={() => void signOutUser()}>
+        <MantineAppShell.Section>
+          <Divider my="sm" />
+          <Stack gap={2}>
+            {renderLink({ label: "Notifications", path: "/notifications", icon: BellIcon }, !expanded)}
+            {renderLink({ label: "Settings", path: "/settings", icon: GearIcon }, !expanded)}
+          </Stack>
+          <Divider my="sm" />
+          <Group justify={expanded ? "space-between" : "center"} wrap="nowrap">
+            {expanded && <Stack gap={0} style={{ minWidth: 0 }}><Text size="xs" fw={500} truncate>{user?.email ?? "Account"}</Text><Text c="dimmed" size="xs">Personal account</Text></Stack>}
+            <Tooltip label="Sign out">
+              <ActionIcon variant="subtle" color="gray" aria-label="Sign out" onClick={() => void signOutUser()}>
                 <ExitIcon />
-              </Button>
-            ) : null}
-          </Flex>
-          {!expanded ? (
-            <Button size="2" variant="ghost" color="gray" aria-label="Sign out" onClick={() => void signOutUser()}>
-              <ExitIcon />
-            </Button>
-          ) : null}
-        </Flex>
-      </Box>
+              </ActionIcon>
+            </Tooltip>
+          </Group>
+        </MantineAppShell.Section>
+      </MantineAppShell.Navbar>
 
-      <Box display={{ initial: "none", md: "block" }}><Separator orientation="vertical" size="4" /></Box>
-
-      <Flex direction="column" flexGrow="1" minWidth="0">
-        <Box py="4" px="6">
-          <Container size="4">
-            <Flex align="center" justify="between">
-              <Box>
-                <Text size="1" color="gray">ARAHA CENTRAL</Text>
-                <Heading size="5" weight="medium">{pageTitle}</Heading>
-              </Box>
-              <Text size="2" color="gray">Private by design</Text>
-            </Flex>
-          </Container>
-        </Box>
-        <Separator size="4" />
-        <Box flexGrow="1" px="6" pt="6" pb={{ initial: "8", md: "6" }}>
-          <Container size="4">
+      <MantineAppShell.Main>
+        <Container size="xl">
+          <Stack gap="xl">
+            <Group justify="space-between" align="end">
+              <Stack gap={2}>
+                <Text c="dimmed" size="xs" fw={600} tt="uppercase">Araha Central</Text>
+                <Title order={2} fw={600}>{pageTitle}</Title>
+              </Stack>
+              <Text c="dimmed" size="xs" visibleFrom="sm">Your personal workspace</Text>
+            </Group>
             <Outlet />
-          </Container>
-        </Box>
-      </Flex>
-      <Box position="fixed" bottom="0" left="0" right="0" p="2" display={{ initial: "block", md: "none" }}>
-        <Flex justify="between" gap="1">
+          </Stack>
+        </Container>
+      </MantineAppShell.Main>
+
+      <MantineAppShell.Footer p="xs">
+        <Group grow gap={4} h="100%">
           {[
             { label: "Home", path: "/", icon: DashboardIcon },
             { label: "Tasks", path: "/tasks", icon: CheckCircledIcon },
             { label: "Calendar", path: "/calendar", icon: CalendarIcon },
             { label: "Reminders", path: "/reminders", icon: BellIcon },
             { label: "Settings", path: "/settings", icon: GearIcon }
-          ].map(({ label, path, icon: Icon }) => (
-            <Box key={path} flexGrow="1">
-              <Flex direction="column">
-                <Button
-                  size="2"
-                  variant={isActive(path) ? "soft" : "ghost"}
-                  color={isActive(path) ? "green" : "gray"}
-                  onClick={() => navigate(path)}
-                  aria-label={label}
-                >
-                  <Flex direction="column" align="center" gap="1">
-                    <Icon width="17" height="17" />
-                    <Text size="1">{label}</Text>
-                  </Flex>
-                </Button>
-              </Flex>
-            </Box>
-          ))}
-        </Flex>
-      </Box>
-    </Flex>
+          ].map((item) => renderLink(item))}
+        </Group>
+      </MantineAppShell.Footer>
+    </MantineAppShell>
   );
 }
