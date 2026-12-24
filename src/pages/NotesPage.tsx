@@ -41,6 +41,12 @@ type SaveState = "Saved" | "Saving…" | "Unsaved";
 const EMPTY_DOCUMENT: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
 const NOTE_LIMIT_LABEL = "14 MB per attachment";
 
+function extractDocumentText(node: JSONContent): string {
+  const ownText = typeof node.text === "string" ? node.text : "";
+  const childText = Array.isArray(node.content) ? node.content.map(extractDocumentText).join(" ") : "";
+  return `${ownText} ${childText}`.trim();
+}
+
 function timestampValue(value: NoteRecord["updatedAt"]): number {
   return value?.toMillis?.() ?? Date.now();
 }
@@ -378,12 +384,17 @@ export function NotesPage() {
     } catch { setError("The attachment could not be removed."); }
   }
 
+  function lockVault() {
+    setVault(null); setNotes([]); setFolders([]); setAttachments([]); setSelectedId(null);
+    setPassphrase(""); setConfirmPassphrase(""); setRecoveryInput(""); setError("");
+  }
+
   const visibleNotes = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return notes.filter((note) => {
       if (note.archived !== showArchived) return false;
       if (selectedFolder !== "all" && note.folderId !== selectedFolder) return false;
-      return !needle || [note.title, ...note.tags].join(" ").toLowerCase().includes(needle);
+      return !needle || [note.title, ...note.tags, extractDocumentText(note.content)].join(" ").toLowerCase().includes(needle);
     }).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
   }, [notes, search, selectedFolder, showArchived]);
 
@@ -449,7 +460,7 @@ export function NotesPage() {
       <div className="notes-folder-heading"><span>FOLDERS</span><button className="icon-button" aria-label="Create folder" onClick={() => void createFolder()}><FolderPlus size={15}/></button></div>
       {folders.map((folder) => <button key={folder.id} className={`notes-folder-link ${selectedFolder === folder.id ? "active" : ""}`} onClick={() => { setSelectedFolder(folder.id); setShowArchived(false); }}><Folder size={15}/>{folder.name}</button>)}
       <button className={`notes-folder-link notes-archive-link ${showArchived ? "active" : ""}`} onClick={() => { setShowArchived(true); setSelectedFolder("all"); }}><Archive size={15}/> Archived</button>
-      <div className="notes-sidebar-foot"><LockKeyhole size={13}/> End-to-end encrypted vault</div>
+      <div className="notes-sidebar-foot"><LockKeyhole size={13}/> End-to-end encrypted vault<button type="button" className="text-action" onClick={lockVault}>Lock</button></div>
     </aside>
 
     <section className="notes-list-panel">
