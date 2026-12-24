@@ -8,8 +8,9 @@ service firebase.storage {
 
     match /users/{userId}/{allPaths=**} {
       allow read: if isOwner() && userId == "m50wrCE1wDQnR0PvzaNSZDyOQL23";
-      allow write: if isOwner() && userId == "m50wrCE1wDQnR0PvzaNSZDyOQL23"
+      allow create, update: if isOwner() && userId == "m50wrCE1wDQnR0PvzaNSZDyOQL23"
         && request.resource.size < 20 * 1024 * 1024;
+      allow delete: if isOwner() && userId == "m50wrCE1wDQnR0PvzaNSZDyOQL23";
     }
   }
 }
