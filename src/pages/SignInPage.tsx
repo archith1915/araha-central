@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button, Card, Center, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Button, Card, Center, PasswordInput, Stack, Text, TextInput, ThemeIcon, Title } from "@mantine/core";
 import { LockClosedIcon } from "@radix-ui/react-icons";
 import { useAuth } from "../providers/AuthProvider";
 
@@ -34,7 +34,7 @@ export function SignInPage() {
         <form onSubmit={submit}>
           <Stack gap="lg">
             <Stack gap="xs">
-              <GroupPlaceholder />
+              <ThemeIcon color="olive" variant="light" radius="md" size="lg"><LockClosedIcon /></ThemeIcon>
               <Text c="dimmed" size="xs" fw={600} tt="uppercase">Private workspace</Text>
               <Title order={1}>Araha Central</Title>
               <Text c="dimmed" size="sm">Sign in to continue to your personal workspace.</Text>
@@ -50,6 +50,3 @@ export function SignInPage() {
   );
 }
 
-function GroupPlaceholder() {
-  return <LockClosedIcon width="20" height="20" />;
-}
