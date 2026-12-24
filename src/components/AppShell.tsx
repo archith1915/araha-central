@@ -8,6 +8,7 @@ import {
   Divider,
   Group,
   NavLink,
+  Paper,
   Stack,
   Text,
   Title,
@@ -114,7 +115,6 @@ export function AppShell() {
         breakpoint: "sm",
         collapsed: { mobile: !mobileOpened }
       }}
-      footer={{ height: 68 }}
     >
       <MantineAppShell.Header>
         <Container size="xl" h="100%">
@@ -196,7 +196,7 @@ export function AppShell() {
         </MantineAppShell.Section>
       </MantineAppShell.Navbar>
 
-      <MantineAppShell.Main>
+      <MantineAppShell.Main pb={80}>
         <Container size="xl">
           <Stack gap="xl">
             <Group justify="space-between" align="end">
@@ -211,7 +211,7 @@ export function AppShell() {
         </Container>
       </MantineAppShell.Main>
 
-      <MantineAppShell.Footer p="xs" hiddenFrom="sm">
+      <Paper p="xs" pos="fixed" bottom={0} left={0} right={0} hiddenFrom="sm" withBorder radius={0} zIndex={100}>
         <Group grow gap={4} h="100%">
           {[
             { label: "Home", path: "/", icon: IconLayoutDashboard },
@@ -221,7 +221,7 @@ export function AppShell() {
             { label: "Settings", path: "/settings", icon: IconSettings }
           ].map((item) => renderLink(item))}
         </Group>
-      </MantineAppShell.Footer>
+      </Paper>
     </MantineAppShell>
   );
 }
