@@ -168,10 +168,13 @@ export async function unlockNotesVaultWithPassphrase(
   passphrase: string,
   envelope: NotesVaultEnvelope
 ): Promise<UnlockedNotesVault> {
-  if (envelope.version !== VAULT_VERSION || envelope.kdf !== "PBKDF2-SHA256") {
+  if (envelope.version !== VAULT_VERSION || envelope.kdf !== "PBKDF2-SHA256"
+    || !Number.isSafeInteger(envelope.iterations) || envelope.iterations < 100_000 || envelope.iterations > 1_000_000) {
     throw new Error("This Notes vault uses an unsupported encryption format.");
   }
-  const wrappingKey = await deriveWrappingKey(passphrase, fromBase64(envelope.salt), envelope.iterations);
+  const salt = fromBase64(envelope.salt);
+  if (salt.length !== 16) throw new Error("The Notes vault configuration is invalid.");
+  const wrappingKey = await deriveWrappingKey(passphrase, salt, envelope.iterations);
   try {
     const rawVaultKey = await unwrapRawKey(envelope.passwordWrappedKey, wrappingKey);
     const vault = await importVaultKey(rawVaultKey);
