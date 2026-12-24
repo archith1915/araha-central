@@ -63,6 +63,17 @@ function attachmentsCollection(uid: string, noteId: string) {
   return collection(noteDocument(uid, noteId), "attachments");
 }
 
+async function removeStorageObject(storagePath: string): Promise<void> {
+  try {
+    await deleteObject(ref(requireStorage(), storagePath));
+  } catch (error) {
+    const code = typeof error === "object" && error !== null && "code" in error
+      ? (error as { code?: unknown }).code
+      : undefined;
+    if (code !== "storage/object-not-found") throw error;
+  }
+}
+
 export async function getNotesVaultEnvelope(uid: string): Promise<NotesVaultEnvelope | null> {
   const snapshot = await getDoc(doc(requireFirestore(), "users", uid, "notesVault", "config"));
   if (!snapshot.exists()) return null;
@@ -103,10 +114,12 @@ export async function updateNote(
 
 export async function deleteNote(uid: string, noteId: string): Promise<void> {
   const attachmentSnapshot = await getDocs(attachmentsCollection(uid, noteId));
-  const bucket = requireStorage();
   await Promise.all(attachmentSnapshot.docs.map(async (item) => {
     const attachment = item.data() as NoteAttachmentRecord;
-    await deleteObject(ref(bucket, attachment.storagePath)).catch(() => undefined);
+    if (!attachment.storagePath.startsWith(`users/${uid}/notes/${noteId}/`)) {
+      throw new Error("Attachment path does not belong to this note.");
+    }
+    await removeStorageObject(attachment.storagePath);
   }));
   await Promise.all(attachmentSnapshot.docs.map((item) => deleteDoc(item.ref)));
   await deleteDoc(noteDocument(uid, noteId));
