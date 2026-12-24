@@ -28,6 +28,7 @@ export default tseslint.config(
         paths: [
           { name: "antd", message: "Mantine is the only UI component library." },
           { name: "@radix-ui/themes", message: "Mantine is the only UI component library." },
+          { name: "@radix-ui/react-icons", message: "Use the selected Tabler icon package." },
           { name: "@mui/material", message: "Mantine is the only UI component library." },
           { name: "@mantine/styles", message: "Use Mantine's documented theme API." },
           { name: "@tailwindcss/vite", message: "Tailwind is not part of this project." },
