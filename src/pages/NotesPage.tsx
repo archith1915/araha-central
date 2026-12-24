@@ -8,7 +8,7 @@ import type { JSONContent } from "@tiptap/core";
 import { NotesEditor } from "../features/notes/NotesEditor";
 import { useAuth } from "../providers/AuthProvider";
 import {
-  createNote, createNoteFolder, deleteNote, deleteNoteAttachment,
+  createNote, createNoteFolder, deleteNote, deleteNoteAttachment, hasNotesData,
   downloadNoteAttachment, getNotesVaultEnvelope, listNoteAttachments,
   listNoteFolders, listNotes, NOTES_MAX_ATTACHMENT_BYTES, saveNotesVaultEnvelope, updateNote,
   uploadNoteAttachment, type NoteAttachmentRecord, type NoteFolder, type NoteRecord
@@ -203,6 +203,9 @@ export function NotesPage() {
     if (passphrase !== confirmPassphrase) { setError("The passphrases do not match."); return; }
     setWorking(true); setError("");
     try {
+      if (await hasNotesData(user.uid)) {
+        throw new Error("Notes or folders already exist without a vault configuration. Setup has been stopped to protect that data.");
+      }
       const created = await createNotesVault(passphrase);
       setEnvelope(created.envelope);
       setVault(created.vault);
