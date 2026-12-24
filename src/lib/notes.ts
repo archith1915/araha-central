@@ -213,7 +213,7 @@ export async function deleteNoteAttachment(uid: string, noteId: string, attachme
     throw new Error("Attachment path does not belong to the signed-in account.");
   }
   await deleteObject(ref(requireStorage(), attachment.storagePath));
-  await deleteDoc(doc(attachmentsCollection(uid), attachment.id));
+  await deleteDoc(doc(attachmentsCollection(uid, noteId), attachment.id));
 }
 
 export const NOTES_MAX_ATTACHMENT_BYTES = 14 * 1024 * 1024;
