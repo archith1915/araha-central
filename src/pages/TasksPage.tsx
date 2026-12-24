@@ -57,11 +57,11 @@ export function TasksPage() {
   function submit(event: FormEvent) { event.preventDefault(); save.mutate(); }
 
   return (
-    <Stack gap="lg">
+    <Stack gap="sm">
       <Group justify="space-between" align="end">
         <Stack gap={4}>
           <Text c="dimmed" size="xs" fw={600} tt="uppercase">Workspace</Text>
-          <Title order={1}>Tasks</Title>
+          <Title order={2}>Tasks</Title>
           <Text c="dimmed" size="sm">Capture, prioritise, and move work forward.</Text>
         </Stack>
         <Button color="olive" leftSection={<IconPlus />} onClick={openNew}>Add task</Button>
@@ -74,8 +74,8 @@ export function TasksPage() {
 
       <Stack gap="sm">
         {visible.map(task => (
-          <Card key={task.id} withBorder radius="md" padding="lg">
-            <Stack gap="md">
+          <Card key={task.id} withBorder radius="md" padding="md">
+            <Stack gap="sm">
               <Group align="flex-start" justify="space-between" wrap="nowrap">
                 <Stack gap="xs" flex={1}>
                   <Group gap="xs">
@@ -110,9 +110,9 @@ export function TasksPage() {
         {!tasks.isLoading && visible.length === 0 && <Card withBorder><Text c="dimmed" size="sm">No tasks match this view.</Text></Card>}
       </Stack>
 
-      <Modal opened={dialogOpen} onClose={() => setDialogOpen(false)} title={editing ? "Edit task" : "New task"} centered size="lg">
+      <Modal opened={dialogOpen} onClose={() => setDialogOpen(false)} title={editing ? "Edit task" : "New task"} centered size="md">
         <form onSubmit={submit}>
-          <Stack gap="md">
+          <Stack gap="sm">
             <TextInput label="Title" value={draft.title} onChange={event => setDraft({ ...draft, title: event.currentTarget.value })} required />
             <Textarea label="Description" value={draft.description} onChange={event => setDraft({ ...draft, description: event.currentTarget.value })} autosize minRows={3} />
             <Grid>
