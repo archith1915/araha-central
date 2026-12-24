@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Highlight from "@tiptap/extension-highlight";
@@ -15,7 +15,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import Underline from "@tiptap/extension-underline";
 import {
   AlignCenter, AlignLeft, AlignRight, Bold, CheckSquare, Code, Heading1,
-  Heading2, Highlighter, ImagePlus, Italic, Link2, List, ListOrdered,
+  Heading2, Highlighter, Italic, List, ListOrdered,
   Minus, Quote, Redo2, Strikethrough, Table2, Underline as UnderlineIcon,
   Undo2
 } from "lucide-react";
@@ -61,7 +61,7 @@ export function NotesEditor({ content, editable, onChange }: NotesEditorProps) {
   const run = (action: () => void) => {
     if (editable) action();
   };
-  const button = (label: string, active: boolean, icon: React.ReactNode, action: () => void) => (
+  const button = (label: string, active: boolean, icon: ReactNode, action: () => void) => (
     <button
       key={label}
       type="button"
