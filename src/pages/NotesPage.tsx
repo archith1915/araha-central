@@ -194,7 +194,6 @@ export function NotesPage() {
     setWorking(true); setError("");
     try {
       const created = await createNotesVault(passphrase);
-      await saveEnvelope(created.envelope);
       setEnvelope(created.envelope);
       setVault(created.vault);
       setRecoveryKeyToShow(created.recoveryKey);
@@ -209,7 +208,15 @@ export function NotesPage() {
     await saveNotesVaultEnvelope(user.uid, value);
   }
 
-  async function finishVaultSetup() {\n    if (!envelope) return;\n    setWorking(true); setError("");\n    try { await saveEnvelope(envelope); setRecoveryKeyToShow(""); setRecoveryConfirmed(false); }\n    catch { setError("The vault could not be saved. Keep this recovery key visible and try again."); }\n    finally { setWorking(false); }\n  }\n\n  async function unlock(event: FormEvent<HTMLFormElement>) {
+  async function finishVaultSetup() {
+    if (!envelope) return;
+    setWorking(true); setError("");
+    try { await saveEnvelope(envelope); setRecoveryKeyToShow(""); setRecoveryConfirmed(false); }
+    catch { setError("The vault could not be saved. Keep this recovery key visible and try again."); }
+    finally { setWorking(false); }
+  }
+
+  async function unlock(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user || !envelope || working) return;
     setWorking(true); setError("");
@@ -226,6 +233,10 @@ export function NotesPage() {
 
   async function createNewNote() {
     if (!user || !vault) return;
+    if (selectedNote && viewMode === "edit") {
+      try { await persistNote(selectedNote); }
+      catch { setError("Save the current note before creating another one."); return; }
+    }
     const id = crypto.randomUUID();
     const prefix = `${user.uid}/notes/${id}`;
     try {
@@ -266,7 +277,15 @@ export function NotesPage() {
     setNotes((current) => current.map((note) => note.id === selectedId ? { ...note, ...patch, updatedAt: Date.now() } : note));
   }
 
-  async function switchToReadMode() {\n    if (selectedNote && viewMode === "edit") {\n      try { await persistNote(selectedNote); setSaveState("Saved"); }\n      catch { setError("The note could not be saved. Stay in edit mode and try again."); return; }\n    }\n    setViewMode("view");\n  }\n\n  async function selectNote(note: NoteView) {
+  async function switchToReadMode() {
+    if (selectedNote && viewMode === "edit") {
+      try { await persistNote(selectedNote); setSaveState("Saved"); }
+      catch { setError("The note could not be saved. Stay in edit mode and try again."); return; }
+    }
+    setViewMode("view");
+  }
+
+  async function selectNote(note: NoteView) {
     if (selectedNote && selectedNote.id !== note.id && viewMode === "edit") {
       try { await persistNote(selectedNote); }
       catch { setError("The current note could not be saved before switching."); return; }
@@ -288,6 +307,10 @@ export function NotesPage() {
 
   async function toggleNoteFlag(flag: "pinned" | "archived") {
     if (!user || !selectedNote) return;
+    if (viewMode === "edit") {
+      try { await persistNote(selectedNote); }
+      catch { setError("Save the current note before changing its status."); return; }
+    }
     const updated = { ...selectedNote, [flag]: !selectedNote[flag] };
     try {
       await updateNote(user.uid, selectedNote.id, { [flag]: updated[flag] });
