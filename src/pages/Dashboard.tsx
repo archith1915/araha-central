@@ -23,11 +23,11 @@ export function Dashboard() {
   ];
 
   return (
-    <Stack gap="xl">
+    <Stack gap="lg">
       <Stack gap="xs">
         <Text c="dimmed" size="xs" fw={600} tt="uppercase">Your workspace · {today}</Text>
-        <Title order={1} fw={600}>A little more clarity.</Title>
-        <Text c="dimmed">Your priorities, schedule, and things worth remembering — together.</Text>
+        <Title order={2} fw={600}>A little more clarity.</Title>
+        <Text c="dimmed" size="sm">Your priorities, schedule, and things worth remembering — together.</Text>
       </Stack>
 
       {(tasks.isError || events.isError || reminders.isError) && (
@@ -39,7 +39,7 @@ export function Dashboard() {
       <Grid>
         {metrics.map((metric) => (
           <Grid.Col key={metric.label} span={{ base: 12, sm: 4 }}>
-            <Card withBorder radius="md" padding="lg">
+            <Card withBorder radius="md" padding="md">
               <Stack gap="sm">
                 <Text c="dimmed" size="sm">{metric.label}</Text>
                 {metric.value === null ? <Skeleton height={34} width={54} /> : <Title order={2}>{metric.value}</Title>}
@@ -53,7 +53,7 @@ export function Dashboard() {
       <Grid>
         <Grid.Col span={{ base: 12, md: 6 }}>
           <Card withBorder radius="md" padding="lg" h="100%">
-            <Stack gap="md">
+            <Stack gap="sm">
               <Group justify="space-between">
                 <Title order={4}>Tasks to focus on</Title>
                 <Badge color="olive" variant="light">{tasks.isLoading ? "Loading" : openTasks.length}</Badge>
