@@ -48,6 +48,8 @@ function timestampValue(value: NoteRecord["updatedAt"]): number {
 export function NotesPage() {
   const { user } = useAuth();
   const [envelope, setEnvelope] = useState<NotesVaultEnvelope | null>(null);
+  const [configLoaded, setConfigLoaded] = useState(false);
+  const [configRetry, setConfigRetry] = useState(0);
   const [vault, setVault] = useState<UnlockedNotesVault | null>(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
@@ -80,7 +82,7 @@ export function NotesPage() {
       setError("");
       try {
         const saved = await getNotesVaultEnvelope(user.uid);
-        if (active) setEnvelope(saved);
+        if (active) { setEnvelope(saved); setConfigLoaded(true); }
       } catch {
         if (active) setError("The Notes security settings could not be loaded. Check your Firebase connection.");
       } finally {
@@ -207,7 +209,7 @@ export function NotesPage() {
     await saveNotesVaultEnvelope(user.uid, value);
   }
 
-  async function unlock(event: FormEvent<HTMLFormElement>) {
+  async function finishVaultSetup() {\n    if (!envelope) return;\n    setWorking(true); setError("");\n    try { await saveEnvelope(envelope); setRecoveryKeyToShow(""); setRecoveryConfirmed(false); }\n    catch { setError("The vault could not be saved. Keep this recovery key visible and try again."); }\n    finally { setWorking(false); }\n  }\n\n  async function unlock(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user || !envelope || working) return;
     setWorking(true); setError("");
@@ -264,7 +266,7 @@ export function NotesPage() {
     setNotes((current) => current.map((note) => note.id === selectedId ? { ...note, ...patch, updatedAt: Date.now() } : note));
   }
 
-  async function selectNote(note: NoteView) {
+  async function switchToReadMode() {\n    if (selectedNote && viewMode === "edit") {\n      try { await persistNote(selectedNote); setSaveState("Saved"); }\n      catch { setError("The note could not be saved. Stay in edit mode and try again."); return; }\n    }\n    setViewMode("view");\n  }\n\n  async function selectNote(note: NoteView) {
     if (selectedNote && selectedNote.id !== note.id && viewMode === "edit") {
       try { await persistNote(selectedNote); }
       catch { setError("The current note could not be saved before switching."); return; }
@@ -362,7 +364,7 @@ export function NotesPage() {
     }).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
   }, [notes, search, selectedFolder, showArchived]);
 
-  if (loading && !vault && !envelope) {
+  if (loading && !vault && !configLoaded) {
     return <div className="page-stack"><div className="eyebrow">PRIVATE WORKSPACE / NOTES</div><h1>Notes</h1><div className="surface-card task-empty">Preparing your private Notes workspace…</div></div>;
   }
 
@@ -408,7 +410,7 @@ export function NotesPage() {
       <div className="notes-recovery-key">{recoveryKeyToShow}</div>
       <button className="secondary-button" type="button" onClick={() => void navigator.clipboard.writeText(recoveryKeyToShow)}>Copy recovery key</button>
       <label className="notes-recovery-confirm"><input type="checkbox" checked={recoveryConfirmed} onChange={(event) => setRecoveryConfirmed(event.target.checked)}/> I have saved this recovery key somewhere safe.</label>
-      <button className="primary-button" disabled={!recoveryConfirmed} onClick={() => setRecoveryKeyToShow("")}>Continue to Notes</button>
+      <button className="primary-button" disabled={!recoveryConfirmed || working} onClick={() => void finishVaultSetup()}>{working ? "Saving vault…" : "Continue to Notes"}</button>
     </div></div>;
   }
 
@@ -440,7 +442,7 @@ export function NotesPage() {
         <div className="notes-document-toolbar">
           <div className="notes-document-status"><span className="notes-save-indicator"/>{saveState}</div>
           <div className="notes-document-actions">
-            <button className={`secondary-button notes-mode-button ${viewMode === "view" ? "active" : ""}`} onClick={() => setViewMode("view")}>Read</button>
+            <button className={`secondary-button notes-mode-button ${viewMode === "view" ? "active" : ""}`} onClick={() => void switchToReadMode()}>Read</button>
             <button className={`secondary-button notes-mode-button ${viewMode === "edit" ? "active" : ""}`} onClick={() => setViewMode("edit")}>Edit</button>
             <button className="icon-button" title={selectedNote.pinned ? "Unpin note" : "Pin note"} aria-label={selectedNote.pinned ? "Unpin note" : "Pin note"} onClick={() => void toggleNoteFlag("pinned")}><Pin size={16}/></button>
             <button className="icon-button" title={selectedNote.archived ? "Unarchive note" : "Archive note"} aria-label={selectedNote.archived ? "Unarchive note" : "Archive note"} onClick={() => void toggleNoteFlag("archived")}><Archive size={16}/></button>
