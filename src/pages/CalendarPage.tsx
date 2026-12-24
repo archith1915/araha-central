@@ -102,7 +102,7 @@ export function CalendarPage() {
           <Card key={event.id} withBorder radius="md" padding="lg">
             <Group justify="space-between" align="flex-start" wrap="nowrap">
               <Stack gap="xs" flex={1}>
-                <Button variant="subtle" color="dark" justify="flex-start" px={0} onClick={() => setSelected(event)}>{event.title}</Button>
+                <Button variant="subtle" color="dark" onClick={() => setSelected(event)}>{event.title}</Button>
                 <Text c="dimmed" size="sm">{new Date(event.startAt).toLocaleString()}</Text>
                 {event.recurrence && <Badge color="blue" variant="light">Repeats {event.recurrence.frequency}</Badge>}
                 {event.location && <Text size="sm">{event.location}</Text>}
