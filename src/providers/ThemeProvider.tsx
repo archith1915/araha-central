@@ -32,7 +32,15 @@ const mantineTheme = createTheme({
       "#424d2e"
     ]
   },
-  defaultRadius: "md"
+  defaultRadius: "sm",
+  components: {
+    Button: { defaultProps: { size: "sm" } },
+    ActionIcon: { defaultProps: { size: "sm" } },
+    TextInput: { defaultProps: { size: "sm" } },
+    PasswordInput: { defaultProps: { size: "sm" } },
+    Select: { defaultProps: { size: "sm" } },
+    Textarea: { defaultProps: { size: "sm" } }
+  }
 });
 
 function readSavedTheme(): ArahaTheme {
