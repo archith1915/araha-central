@@ -35,12 +35,6 @@ export type NoteAttachmentRecord = {
   createdAt?: Timestamp;
 };
 
-export type NoteAttachmentMetadata = {
-  name: string;
-  contentType: string;
-  size: number;
-};
-
 export type EncryptedNoteInput = Pick<NoteRecord, "encryptedTitle" | "encryptedContent" | "encryptedTags" | "folderId">;
 
 function requireFirestore() {
@@ -159,7 +153,6 @@ export async function listNoteAttachments(uid: string, noteId: string): Promise<
 export async function uploadNoteAttachment(
   uid: string,
   noteId: string,
-  file: File,
   encryptedMetadata: EncryptedValue,
   encryptedFile: Blob
 ): Promise<string> {
