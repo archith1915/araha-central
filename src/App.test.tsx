@@ -16,7 +16,7 @@ vi.mock("./lib/tasks", () => ({ listTasks: vi.fn().mockResolvedValue([]) }));
 vi.mock("./lib/calendar", () => ({ listCalendarEvents: vi.fn().mockResolvedValue([]) }));
 vi.mock("./lib/reminders", () => ({ listReminders: vi.fn().mockResolvedValue([]) }));
 
-describe("Araha Central Radix application", () => {
+describe("Araha Central Mantine application", () => {
   it("renders the authenticated dashboard", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
