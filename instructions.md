@@ -2,7 +2,7 @@
 
 > **Purpose:** This is the canonical product, architecture, engineering, and collaboration reference for Araha Central. Read it before making implementation decisions. Update it whenever an agreed requirement, dependency, architectural decision, or development rule changes.
 >
-> **Status (23 December 2026):** The Radix Themes frontend rebuild is in progress on the isolated `radix-rebuild` branch. The approved visual direction is a professional personal life-management workspace with White, Black, and Sepia themes and an organised compact/expandable sidebar. The previous Ant Design draft was closed without merging. The `main` branch and deployed Firebase application remain untouched. Firebase Auth, Firestore services, rules, collection paths, and existing data contracts are to be preserved.
+> **Status (24 December 2026):** The Mantine frontend migration is in progress on the isolated `mantine-rebuild` branch. Mantine is the sole approved UI component library. The visual direction is a professional personal life-management workspace with White, Black, and Sepia themes, Inter typography, a muted olive accent, and an organised compact/expandable sidebar. The earlier Radix rebuild remains unmerged and must not be merged. The `main` branch and deployed Firebase application remain untouched. Firebase Auth, Firestore services, rules, collection paths, and existing data contracts must be preserved.
 
 
 ## 1. Product identity
@@ -98,9 +98,8 @@ Use this stack unless a change is explicitly discussed and recorded here. Select
 - React
 - Vite
 - TypeScript with strict mode
-- **Radix Themes as the sole UI component and design system**
-- Radix Primitives only when a required interaction is not available in Radix Themes
-- Radix Icons for interface icons
+- **Mantine as the sole UI component and design system**
+- Tabler Icons for interface icons
 - React Router
 - Zustand for small client/UI state
 - TanStack Query for asynchronous/server state where it adds value
@@ -110,15 +109,14 @@ Use this stack unless a change is explicitly discussed and recorded here. Select
 - `rrule` for recurrence parsing and generation where appropriate
 
 ### Styling and component restrictions
-- Use the official Radix Themes components, layout primitives, built-in theme variables, and official stylesheet.
-- The only application stylesheet import permitted is `@radix-ui/themes/styles.css`.
-- **No application-authored CSS, SCSS, Sass, Less, CSS modules, CSS-in-JS, inline `style` props, or styling `className` props.**
-- No Tailwind CSS, NativeWind, shadcn/ui, Ant Design, Material UI, Mantine, Bootstrap, or other competing component/design systems.
-- No custom component library that reimplements Radix Themes components.
-- Do not override Radix theme tokens or inject custom CSS variables. Use Radix Themes' documented defaults and component props.
-- Every visible control must use a Radix Themes component or an official Radix primitive where necessary.
-- Layout must be composed using Radix Themes layout components (for example `Box`, `Flex`, `Grid`, `Container`, and `Section`), not hand-authored CSS.
-- ESLint/CI must enforce the restrictions above so they cannot silently regress.
+- Use documented Mantine components, layout primitives, component props, and the official `@mantine/core/styles.css` stylesheet.
+- Use Mantine's documented `MantineProvider` and theme configuration APIs for the approved Inter typography, olive palette, and three application themes. Do not create a separate styling system.
+- **No application-authored CSS, SCSS, Sass, Less, CSS modules, CSS-in-JS, raw inline `style` props, or styling `className` props.**
+- Do not add PostCSS styling plugins, Tailwind CSS, NativeWind, shadcn/ui, Radix Themes, Ant Design, Material UI, Bootstrap, or another competing component/design system.
+- Do not create custom replacements for Mantine components. Prefer the documented Mantine component and its documented props over bespoke markup.
+- Do not use Mantine's `styles`, `classNames`, `unstyled`, or Styles API to override individual component appearance. Use documented theme tokens and component props only.
+- Every visible interactive control must use a Mantine component. Tabler Icons are permitted for iconography only.
+- ESLint and `check:ui-contract` must enforce the restrictions above so they cannot silently regress.
 
 ### Backend and data
 - Firebase Authentication
@@ -380,11 +378,11 @@ Implement a central `ReminderService` and a clear boundary between Firestore rem
 ## 13. UI and user experience standards
 
 - Visual direction: a professional, aesthetic personal life-management workspace — premium, calm, organised, and restrained. It must not resemble a generic administration dashboard.
-- **Approved themes: White, Black, and Sepia only.** White uses a clean neutral light appearance; Black uses a deep dark appearance; Sepia uses Radix's warm sand neutral palette. All three use the muted olive accent direction.
-- Themes must be implemented through documented Radix Themes properties and apply consistently across the entire application. The user's selection must persist on the device.
+- **Approved themes: White, Black, and Sepia only.** White uses a clean neutral light appearance; Black uses a deep dark appearance; Sepia uses warm parchment neutrals. All three use the muted olive accent direction.
+- Themes must be implemented through Mantine's documented `MantineProvider` and theme APIs and apply consistently across the entire application. The user's selection must persist on the device.
 - Use a well-organised desktop sidebar with grouped navigation, clear active states, compact-by-default behaviour, and expansion on hover. Provide an accessible way to keep it expanded. Mobile navigation must be deliberately adapted.
 - Use Inter typography throughout.
-- Use Radix Themes components and Radix Icons consistently. Use Radix Primitives only where a required interaction is not available in Themes.
+- Use Mantine components consistently and Tabler Icons for iconography.
 - No application-authored CSS, inline `style` props, styling `className` props, Tailwind, or competing component libraries.
 - Prioritise readability, information hierarchy, keyboard accessibility, responsive behaviour, and useful empty/loading/error states.
 - Use spacing, component variants, typography, and layout deliberately. Avoid excessive coloured cards, gradients, decorative effects, and visual clutter.
@@ -500,7 +498,7 @@ Implement in phases. Each phase must build on a working application and include 
 ### Phase 0 — Repository and project foundation
 - Establish this document as the canonical specification.
 - Create project scaffolding and safe `.gitignore`.
-- Configure React, Vite, TypeScript strict mode, Radix Themes, Radix Icons, linting, formatting, and tests.
+- Configure React, Vite, TypeScript strict mode, Mantine, Tabler Icons, Inter typography, linting, formatting, and tests.
 - Establish responsive app shell, routing, design tokens, and theme.
 - Create Firebase project and configure Authentication, Firestore, Storage, and Functions as needed.
 - Add environment configuration and safe example file.
