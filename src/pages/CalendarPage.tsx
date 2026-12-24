@@ -4,7 +4,7 @@ import {
   ActionIcon, Badge, Button, Card, Grid, Group, Modal, Select, Stack, Text,
   TextInput, Textarea, Title
 } from "@mantine/core";
-import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { useAuth } from "../providers/AuthProvider";
 import { createCalendarEvent, deleteCalendarEvent, listCalendarEvents, type CalendarEventInput, type CalendarEvent } from "../lib/calendar";
 
@@ -84,7 +84,7 @@ export function CalendarPage() {
           <Title order={1}>Calendar</Title>
           <Text c="dimmed" size="sm">Your internal calendar and recurring events.</Text>
         </Stack>
-        <Button color="olive" leftSection={<PlusIcon />} onClick={() => { setDraft(blank); setError(""); setOpen(true); }}>Add event</Button>
+        <Button color="olive" leftSection={<IconPlus />} onClick={() => { setDraft(blank); setError(""); setOpen(true); }}>Add event</Button>
       </Group>
 
       <Card withBorder radius="md" padding="md">
@@ -108,7 +108,7 @@ export function CalendarPage() {
                 {event.location && <Text size="sm">{event.location}</Text>}
                 {event.description && <Text c="dimmed" size="sm">{event.description}</Text>}
               </Stack>
-              <ActionIcon color="gray" variant="subtle" aria-label="Delete event" onClick={() => deleteCalendarEvent(uid, event.sourceId).then(() => client.invalidateQueries({ queryKey }))}><TrashIcon /></ActionIcon>
+              <ActionIcon color="gray" variant="subtle" aria-label="Delete event" onClick={() => deleteCalendarEvent(uid, event.sourceId).then(() => client.invalidateQueries({ queryKey }))}><IconTrash /></ActionIcon>
             </Group>
           </Card>
         ))}
