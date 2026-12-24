@@ -56,21 +56,6 @@ const navigationGroups = [
   }
 ];
 
-const pageTitles: Record<string, string> = {
-  "/": "Overview",
-  "/tasks": "Tasks",
-  "/calendar": "Calendar",
-  "/reminders": "Reminders",
-  "/notifications": "Notifications",
-  "/notes": "Notes",
-  "/journal": "Journal",
-  "/subscriptions": "Subscriptions",
-  "/warranties": "Warranties",
-  "/pages": "Custom pages",
-  "/email": "Email",
-  "/settings": "Settings"
-};
-
 export function AppShell() {
   const { user, signOutUser } = useAuth();
   const location = useLocation();
