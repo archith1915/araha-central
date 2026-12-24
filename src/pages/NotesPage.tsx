@@ -70,6 +70,7 @@ export function NotesPage() {
   const [uploading, setUploading] = useState(false);
 
   const selectedNote = notes.find((note) => note.id === selectedId) ?? null;
+  const selectedNoteId = selectedNote?.id ?? null;
 
   useEffect(() => {
     let active = true;
@@ -167,11 +168,11 @@ export function NotesPage() {
   useEffect(() => {
     let active = true;
     async function loadAttachments() {
-      if (!user || !vault || !selectedNote) { setAttachments([]); return; }
+      if (!user || !vault || !selectedNoteId) { setAttachments([]); return; }
       try {
-        const records = await listNoteAttachments(user.uid, selectedNote.id);
+        const records = await listNoteAttachments(user.uid, selectedNoteId);
         const values = await Promise.all(records.map(async (record) => {
-          const raw = await decryptNotesText(record.encryptedMetadata, vault, `${user.uid}/notes/${selectedNote.id}/attachments/${record.id}/metadata`);
+          const raw = await decryptNotesText(record.encryptedMetadata, vault, `${user.uid}/notes/${selectedNoteId}/attachments/${record.id}/metadata`);
           const metadata = JSON.parse(raw) as { name: string; contentType: string; size: number };
           return { record, ...metadata };
         }));
@@ -182,7 +183,7 @@ export function NotesPage() {
     }
     void loadAttachments();
     return () => { active = false; };
-  }, [user, vault, selectedNote]);
+  }, [user, vault, selectedNoteId]);
 
   async function setupVault(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -325,18 +326,23 @@ export function NotesPage() {
 
   async function openAttachment(attachment: AttachmentView) {
     if (!user || !vault || !selectedNote) return;
+    const previewWindow = window.open("about:blank", "_blank");
+    if (previewWindow) previewWindow.opener = null;
     try {
       const bytes = await downloadNoteAttachment(user.uid, attachment.record);
       const encrypted = JSON.parse(new TextDecoder().decode(bytes)) as EncryptedValue;
       const plaintext = await decryptNotesBytes(encrypted, vault, `${user.uid}/notes/${selectedNote.id}/attachments/${attachment.record.id}/file`);
       const url = URL.createObjectURL(new Blob([plaintext], { type: attachment.contentType }));
-      const opened = window.open(url, "_blank", "noopener,noreferrer");
-      if (!opened) {
+      if (previewWindow) previewWindow.location.href = url;
+      else {
         const link = document.createElement("a");
         link.href = url; link.download = attachment.name; link.click();
       }
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch { setError("The attachment could not be decrypted or opened."); }
+    } catch {
+      previewWindow?.close();
+      setError("The attachment could not be decrypted or opened.");
+    }
   }
 
   async function removeAttachment(attachment: AttachmentView) {
