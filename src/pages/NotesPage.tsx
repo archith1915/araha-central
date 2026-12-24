@@ -99,7 +99,7 @@ export function NotesPage() {
     return () => { active = false; };
   }, [user, configRetry]);
 
-  const loadWorkspace = useCallback(async (activeVault: UnlockedNotesVault) => {
+  const loadWorkspace = useCallback(async (activeVault: UnlockedNotesVault, isCurrent: () => boolean) => {
     if (!user) return;
     setLoading(true);
     setError("");
@@ -132,18 +132,21 @@ export function NotesPage() {
         name: await decryptNotesText(record.encryptedName, activeVault, `${user.uid}/folders/${record.id}/name`),
         parentId: record.parentId ?? null
       })));
+      if (!isCurrent()) return;
       setNotes(decryptedNotes);
       setFolders(decryptedFolders);
       setSelectedId((current) => current && decryptedNotes.some((note) => note.id === current) ? current : decryptedNotes.find((note) => !note.archived)?.id ?? null);
     } catch {
-      setError("Notes could not be decrypted or loaded. Check the vault key and Firebase access.");
+      if (isCurrent()) setError("Notes could not be decrypted or loaded. Check the vault key and Firebase access.");
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
-    if (vault) void loadWorkspace(vault);
+    let active = true;
+    if (vault) void loadWorkspace(vault, () => active);
+    return () => { active = false; };
   }, [vault, loadWorkspace]);
 
   const persistNote = useCallback(async (note: NoteView) => {
