@@ -1,13 +1,17 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Badge, Button, Card, Dialog, Flex, Grid, Heading, IconButton, Select, Text, TextArea, TextField } from "@radix-ui/themes";
-import { Cross2Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import {
+  ActionIcon, Badge, Button, Card, Grid, Group, Modal, Select, Stack, Text,
+  TextInput, Textarea, Title
+} from "@mantine/core";
+import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useAuth } from "../providers/AuthProvider";
 import { createCalendarEvent, deleteCalendarEvent, listCalendarEvents, type CalendarEventInput, type CalendarEvent } from "../lib/calendar";
 
 type Draft = { title: string; description: string; location: string; startAt: string; endAt: string; frequency: "none" | "daily" | "weekly" | "monthly" | "yearly"; interval: string; until: string };
 type EventOccurrence = CalendarEvent & { sourceId: string };
 const blank: Draft = { title: "", description: "", location: "", startAt: "", endAt: "", frequency: "none", interval: "1", until: "" };
+const frequencyOptions = [{ value: "none", label: "Does not repeat" }, { value: "daily", label: "Daily" }, { value: "weekly", label: "Weekly" }, { value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }];
 
 function nextDate(date: Date, frequency: "daily" | "weekly" | "monthly" | "yearly", interval: number) {
   const next = new Date(date);
@@ -17,6 +21,7 @@ function nextDate(date: Date, frequency: "daily" | "weekly" | "monthly" | "yearl
   if (frequency === "yearly") next.setFullYear(next.getFullYear() + interval);
   return next;
 }
+
 function expandMonth(events: CalendarEvent[], month: Date): EventOccurrence[] {
   const from = new Date(month.getFullYear(), month.getMonth(), 1);
   const to = new Date(month.getFullYear(), month.getMonth() + 1, 1);
@@ -52,6 +57,7 @@ export function CalendarPage() {
   const [draft, setDraft] = useState(blank);
   const [error, setError] = useState("");
   const [month, setMonth] = useState(() => new Date());
+
   const create = useMutation({
     mutationFn: async () => {
       if (!draft.title.trim() || !draft.startAt) throw new Error("Enter an event title and start date.");
@@ -65,42 +71,86 @@ export function CalendarPage() {
     onSuccess: async () => { await client.invalidateQueries({ queryKey }); setOpen(false); setDraft(blank); },
     onError: cause => setError(cause instanceof Error ? cause.message : "Unable to create event.")
   });
-  const monthEvents = useMemo(() => expandMonth(events.data ?? [], month), [events.data, month]);
-  function submit(event: FormEvent) { event.preventDefault(); create.mutate(); }
-  const monthLabel = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
-  return <Flex direction="column" gap="4">
-    <Flex justify="between" align="center" wrap="wrap" gap="3"><Flex direction="column" gap="1"><Text color="gray" size="2">TIME & PLANNING</Text><Heading size="7" weight="medium">Calendar</Heading><Text color="gray" size="2">Your internal calendar and recurring events.</Text></Flex><Button onClick={() => { setDraft(blank); setError(""); setOpen(true); }}><PlusIcon /> Add event</Button></Flex>
-    <Card size="3"><Flex justify="between" align="center" gap="3"><Button variant="soft" color="gray" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()-1, 1))}>Previous</Button><Heading size="4">{monthLabel}</Heading><Button variant="soft" color="gray" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()+1, 1))}>Next</Button></Flex></Card>
-    {events.isLoading && <Text color="gray">Loading calendar…</Text>}
-    {events.isError && <Text color="red">Unable to load calendar events.</Text>}
-    <Flex direction="column" gap="2">
-      {monthEvents.map(event => <Card key={event.id} size="3"><Flex justify="between" align="start" gap="3"><Flex direction="column" gap="1" flexGrow="1">
-        <Button variant="ghost" color="gray" onClick={() => setSelected(event)}>{event.title}</Button>
-        <Text color="gray" size="2">{new Date(event.startAt).toLocaleString()}</Text>
-        {event.recurrence && <Badge color="blue">Repeats {event.recurrence.frequency}</Badge>}
-        {event.location && <Text size="2">{event.location}</Text>}
-        {event.description && <Text color="gray" size="2">{event.description}</Text>}
-      </Flex><IconButton color="gray" variant="ghost" aria-label="Delete event" onClick={() => deleteCalendarEvent(uid, event.sourceId).then(() => client.invalidateQueries({ queryKey }))}><TrashIcon /></IconButton></Flex></Card>)}
-      {!events.isLoading && monthEvents.length === 0 && <Card><Text color="gray">No events for this month.</Text></Card>}
-    </Flex>
-    <Dialog.Root open={open} onOpenChange={setOpen}><Dialog.Content maxWidth="560px"><Flex justify="between" align="center"><Dialog.Title>New event</Dialog.Title><Dialog.Close><IconButton variant="ghost" color="gray"><Cross2Icon /></IconButton></Dialog.Close></Flex>
-      <form onSubmit={submit}><Flex direction="column" gap="3">
-        <label><Text size="2" weight="medium">Title</Text><TextField.Root mt="1" value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} required /></label>
-        <label><Text size="2" weight="medium">Description</Text><TextArea mt="1" value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} /></label>
-        <label><Text size="2" weight="medium">Location</Text><TextField.Root mt="1" value={draft.location} onChange={e => setDraft({ ...draft, location: e.target.value })} /></label>
-        <Grid columns="2" gap="3">
-          <label><Text size="2" weight="medium">Starts</Text><TextField.Root mt="1" type="datetime-local" value={draft.startAt} onChange={e => setDraft({ ...draft, startAt: e.target.value })} required /></label>
-          <label><Text size="2" weight="medium">Ends</Text><TextField.Root mt="1" type="datetime-local" value={draft.endAt} onChange={e => setDraft({ ...draft, endAt: e.target.value })} /></label>
-        </Grid>
-        <label><Text size="2" weight="medium">Repeat</Text><Select.Root value={draft.frequency} onValueChange={frequency => setDraft({ ...draft, frequency: frequency as Draft["frequency"] })}><Select.Trigger mt="1" /><Select.Content><Select.Item value="none">Does not repeat</Select.Item><Select.Item value="daily">Daily</Select.Item><Select.Item value="weekly">Weekly</Select.Item><Select.Item value="monthly">Monthly</Select.Item><Select.Item value="yearly">Yearly</Select.Item></Select.Content></Select.Root></label>
-        {draft.frequency !== "none" && <Grid columns="2" gap="3"><label><Text size="2" weight="medium">Every (interval)</Text><TextField.Root mt="1" type="number" min="1" value={draft.interval} onChange={e => setDraft({ ...draft, interval: e.target.value })} /></label><label><Text size="2" weight="medium">Repeat until</Text><TextField.Root mt="1" type="date" value={draft.until} onChange={e => setDraft({ ...draft, until: e.target.value })} /></label></Grid>}
-        {error && <Text color="red" size="2">{error}</Text>}
-        <Flex justify="end" gap="2"><Dialog.Close><Button type="button" variant="soft" color="gray">Cancel</Button></Dialog.Close><Button type="submit" disabled={create.isPending}>{create.isPending ? "Saving…" : "Save event"}</Button></Flex>
-      </Flex></form>
-    </Dialog.Content></Dialog.Root>
-    <Dialog.Root open={Boolean(selected)} onOpenChange={isOpen => { if (!isOpen) setSelected(null); }}><Dialog.Content maxWidth="480px"><Flex justify="between" align="center"><Dialog.Title>{selected?.title ?? "Event details"}</Dialog.Title><Dialog.Close><IconButton variant="ghost" color="gray"><Cross2Icon /></IconButton></Dialog.Close></Flex>
-      {selected && <Flex direction="column" gap="3"><Text color="gray">{new Date(selected.startAt).toLocaleString()}</Text>{selected.location && <Text>{selected.location}</Text>}{selected.description && <Text>{selected.description}</Text>}{selected.recurrence && <Badge color="blue">Recurring · {selected.recurrence.frequency}</Badge>}</Flex>}
-    </Dialog.Content></Dialog.Root>
-  </Flex>;
+  const monthEvents = useMemo(() => expandMonth(events.data ?? [], month), [events.data, month]);
+  const monthLabel = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  function submit(event: FormEvent) { event.preventDefault(); create.mutate(); }
+
+  return (
+    <Stack gap="lg">
+      <Group justify="space-between" align="end">
+        <Stack gap={4}>
+          <Text c="dimmed" size="xs" fw={600} tt="uppercase">Time & planning</Text>
+          <Title order={1}>Calendar</Title>
+          <Text c="dimmed" size="sm">Your internal calendar and recurring events.</Text>
+        </Stack>
+        <Button color="olive" leftSection={<PlusIcon />} onClick={() => { setDraft(blank); setError(""); setOpen(true); }}>Add event</Button>
+      </Group>
+
+      <Card withBorder radius="md" padding="md">
+        <Group justify="space-between">
+          <Button variant="default" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>Previous</Button>
+          <Title order={3}>{monthLabel}</Title>
+          <Button variant="default" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>Next</Button>
+        </Group>
+      </Card>
+
+      {events.isLoading && <Text c="dimmed" size="sm">Loading calendar…</Text>}
+      {events.isError && <Text c="red" size="sm">Unable to load calendar events.</Text>}
+      <Stack gap="sm">
+        {monthEvents.map(event => (
+          <Card key={event.id} withBorder radius="md" padding="lg">
+            <Group justify="space-between" align="flex-start" wrap="nowrap">
+              <Stack gap="xs" style={{ flex: 1 }}>
+                <Button variant="subtle" color="dark" justify="flex-start" px={0} onClick={() => setSelected(event)}>{event.title}</Button>
+                <Text c="dimmed" size="sm">{new Date(event.startAt).toLocaleString()}</Text>
+                {event.recurrence && <Badge color="blue" variant="light">Repeats {event.recurrence.frequency}</Badge>}
+                {event.location && <Text size="sm">{event.location}</Text>}
+                {event.description && <Text c="dimmed" size="sm">{event.description}</Text>}
+              </Stack>
+              <ActionIcon color="gray" variant="subtle" aria-label="Delete event" onClick={() => deleteCalendarEvent(uid, event.sourceId).then(() => client.invalidateQueries({ queryKey }))}><TrashIcon /></ActionIcon>
+            </Group>
+          </Card>
+        ))}
+        {!events.isLoading && monthEvents.length === 0 && <Card withBorder><Text c="dimmed" size="sm">No events for this month.</Text></Card>}
+      </Stack>
+
+      <Modal opened={open} onClose={() => setOpen(false)} title="New event" centered size="lg">
+        <form onSubmit={submit}>
+          <Stack gap="md">
+            <TextInput label="Title" value={draft.title} onChange={event => setDraft({ ...draft, title: event.currentTarget.value })} required />
+            <Textarea label="Description" value={draft.description} onChange={event => setDraft({ ...draft, description: event.currentTarget.value })} autosize minRows={2} />
+            <TextInput label="Location" value={draft.location} onChange={event => setDraft({ ...draft, location: event.currentTarget.value })} />
+            <Grid>
+              <Grid.Col span={{ base: 12, sm: 6 }}><TextInput label="Starts" type="datetime-local" value={draft.startAt} onChange={event => setDraft({ ...draft, startAt: event.currentTarget.value })} required /></Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6 }}><TextInput label="Ends" type="datetime-local" value={draft.endAt} onChange={event => setDraft({ ...draft, endAt: event.currentTarget.value })} /></Grid.Col>
+            </Grid>
+            <Select label="Repeat" data={frequencyOptions} value={draft.frequency} onChange={value => value && setDraft({ ...draft, frequency: value as Draft["frequency"] })} />
+            {draft.frequency !== "none" && (
+              <Grid>
+                <Grid.Col span={{ base: 12, sm: 6 }}><TextInput label="Every (interval)" type="number" min={1} value={draft.interval} onChange={event => setDraft({ ...draft, interval: event.currentTarget.value })} /></Grid.Col>
+                <Grid.Col span={{ base: 12, sm: 6 }}><TextInput label="Repeat until" type="date" value={draft.until} onChange={event => setDraft({ ...draft, until: event.currentTarget.value })} /></Grid.Col>
+              </Grid>
+            )}
+            {error && <Text c="red" size="sm">{error}</Text>}
+            <Group justify="flex-end">
+              <Button variant="default" type="button" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button color="olive" type="submit" loading={create.isPending}>Save event</Button>
+            </Group>
+          </Stack>
+        </form>
+      </Modal>
+
+      <Modal opened={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.title ?? "Event details"} centered>
+        {selected && (
+          <Stack gap="sm">
+            <Text c="dimmed">{new Date(selected.startAt).toLocaleString()}</Text>
+            {selected.location && <Text>{selected.location}</Text>}
+            {selected.description && <Text>{selected.description}</Text>}
+            {selected.recurrence && <Badge color="blue" variant="light">Recurring · {selected.recurrence.frequency}</Badge>}
+          </Stack>
+        )}
+      </Modal>
+    </Stack>
+  );
 }
