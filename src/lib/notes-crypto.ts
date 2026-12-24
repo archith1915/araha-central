@@ -279,7 +279,7 @@ export async function decryptNotesBytes(
     return await requireWebCrypto().subtle.decrypt(
       { name: AES_ALGORITHM, iv: asBufferSource(fromBase64(value.iv)), additionalData: asBufferSource(encoder.encode(context)) },
       vault,
-      fromBase64(value.ciphertext)
+      asBufferSource(fromBase64(value.ciphertext))
     );
   } catch {
     throw new Error("The attachment could not be decrypted. Check the vault key and attachment integrity.");
