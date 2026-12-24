@@ -6,6 +6,7 @@ import { TasksPage } from "./pages/TasksPage";
 import { CalendarPage } from "./pages/CalendarPage";
 import { RemindersPage } from "./pages/RemindersPage";
 import { ModulePage } from "./pages/ModulePage";
+import { NotesPage } from "./pages/NotesPage";
 
 export default function App() {
   return (
@@ -17,7 +18,7 @@ export default function App() {
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/reminders" element={<RemindersPage />} />
           <Route path="/journal" element={<ModulePage title="Journal" description="Private daily entries, designed around client-side encryption." />} />
-          <Route path="/notes" element={<ModulePage title="Notes" description="A searchable, structured personal knowledge space." />} />
+          <Route path="/notes" element={<NotesPage />} />
           <Route path="/subscriptions" element={<ModulePage title="Subscriptions" description="Track recurring payments, trials, and renewals." />} />
           <Route path="/warranties" element={<ModulePage title="Warranties" description="Keep product details, invoices, and warranty dates together." />} />
           <Route path="/pages" element={<ModulePage title="Custom pages" description="Bring useful web tools into configurable personal pages." />} />
