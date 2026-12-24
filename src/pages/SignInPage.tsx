@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button, Card, Center, PasswordInput, Stack, Text, TextInput, ThemeIcon, Title } from "@mantine/core";
-import { LockClosedIcon } from "@radix-ui/react-icons";
+import { IconLock } from "@tabler/icons-react";
 import { useAuth } from "../providers/AuthProvider";
 
 export function SignInPage() {
@@ -34,7 +34,7 @@ export function SignInPage() {
         <form onSubmit={submit}>
           <Stack gap="lg">
             <Stack gap="xs">
-              <ThemeIcon color="olive" variant="light" radius="md" size="lg"><LockClosedIcon /></ThemeIcon>
+              <ThemeIcon color="olive" variant="light" radius="md" size="lg"><IconLock /></ThemeIcon>
               <Text c="dimmed" size="xs" fw={600} tt="uppercase">Private workspace</Text>
               <Title order={1}>Araha Central</Title>
               <Text c="dimmed" size="sm">Sign in to continue to your personal workspace.</Text>
