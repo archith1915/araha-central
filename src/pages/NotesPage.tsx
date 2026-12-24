@@ -371,21 +371,19 @@ export function NotesPage() {
 
   async function openAttachment(attachment: AttachmentView) {
     if (!user || !vault || !selectedNote) return;
-    const previewWindow = window.open("about:blank", "_blank");
-    if (previewWindow) previewWindow.opener = null;
     try {
       const bytes = await downloadNoteAttachment(user.uid, attachment.record);
       const encrypted = JSON.parse(new TextDecoder().decode(bytes)) as EncryptedValue;
       const plaintext = await decryptNotesBytes(encrypted, vault, `${user.uid}/notes/${selectedNote.id}/attachments/${attachment.record.id}/file`);
       const url = URL.createObjectURL(new Blob([plaintext], { type: attachment.contentType }));
-      if (previewWindow) previewWindow.location.href = url;
-      else {
-        const link = document.createElement("a");
-        link.href = url; link.download = attachment.name; link.click();
-      }
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.download = attachment.contentType.startsWith("image/") || attachment.contentType === "application/pdf" ? "" : attachment.name;
+      link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch {
-      previewWindow?.close();
       setError("The attachment could not be decrypted or opened.");
     }
   }
