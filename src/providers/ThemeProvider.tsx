@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createTheme, MantineProvider, type CSSVariablesResolver } from "@mantine/core";
-import { Theme } from "@radix-ui/themes";
 
 export type ArahaTheme = "white" | "black" | "sepia";
 
@@ -80,15 +79,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         forceColorScheme={theme === "black" ? "dark" : "light"}
         cssVariablesResolver={sepiaVariables}
       >
-        <Theme
-          appearance={theme === "black" ? "dark" : "light"}
-          grayColor={theme === "sepia" ? "sand" : "gray"}
-          accentColor="green"
-          radius="large"
-          scaling="100%"
-        >
-          {children}
-        </Theme>
+        {children}
       </MantineProvider>
     </ThemeContext.Provider>
   );
