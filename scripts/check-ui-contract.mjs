@@ -7,6 +7,7 @@ const allowedStylesheets = new Set(["@mantine/core/styles.css"]);
 const forbiddenPackages = new Set([
   "antd",
   "@radix-ui/themes",
+  "@radix-ui/react-icons",
   "@mui/material",
   "@mantine/styles",
   "tailwindcss",
