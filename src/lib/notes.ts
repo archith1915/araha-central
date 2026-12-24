@@ -82,8 +82,8 @@ export async function listNotes(uid: string): Promise<NoteRecord[]> {
   return snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as NoteRecord));
 }
 
-export async function createNote(uid: string, input: EncryptedNoteInput): Promise<string> {
-  const noteRef = doc(notesCollection(uid));
+export async function createNote(uid: string, noteId: string, input: EncryptedNoteInput): Promise<void> {
+  const noteRef = doc(notesCollection(uid), noteId);
   await setDoc(noteRef, {
     ...input,
     pinned: false,
@@ -120,10 +120,11 @@ export async function listNoteFolders(uid: string): Promise<NoteFolder[]> {
 
 export async function createNoteFolder(
   uid: string,
+  folderId: string,
   encryptedName: EncryptedValue,
   parentId: string | null
-): Promise<string> {
-  const folderRef = doc(foldersCollection(uid));
+): Promise<void> {
+  const folderRef = doc(foldersCollection(uid), folderId);
   await setDoc(folderRef, {
     encryptedName,
     parentId,
@@ -153,11 +154,12 @@ export async function listNoteAttachments(uid: string, noteId: string): Promise<
 export async function uploadNoteAttachment(
   uid: string,
   noteId: string,
+  attachmentId: string,
   encryptedMetadata: EncryptedValue,
   encryptedFile: Blob
-): Promise<string> {
+): Promise<void> {
   const bucket = requireStorage();
-  const attachmentRef = doc(attachmentsCollection(uid, noteId));
+  const attachmentRef = doc(attachmentsCollection(uid, noteId), attachmentId);
   const storagePath = `users/${uid}/notes/${noteId}/${attachmentRef.id}.enc`;
   await uploadBytes(ref(bucket, storagePath), encryptedFile, {
     contentType: "application/octet-stream",
@@ -173,7 +175,6 @@ export async function uploadNoteAttachment(
     await deleteObject(ref(bucket, storagePath)).catch(() => undefined);
     throw error;
   }
-  return attachmentRef.id;
 }
 
 export async function downloadNoteAttachment(uid: string, attachment: NoteAttachmentRecord): Promise<ArrayBuffer> {
