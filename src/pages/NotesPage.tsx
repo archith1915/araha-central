@@ -380,7 +380,9 @@ export function NotesPage() {
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.download = attachment.contentType.startsWith("image/") || attachment.contentType === "application/pdf" ? "" : attachment.name;
+      if (!attachment.contentType.startsWith("image/") && attachment.contentType !== "application/pdf") {
+        link.download = attachment.name;
+      }
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch {
