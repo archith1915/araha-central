@@ -108,10 +108,12 @@ export function AppShell() {
 
   return (
     <MantineAppShell
-      padding="lg"
-      header={{ height: 72 }}
+      padding="md"
+      header={{ height: 60 }}
+      transitionDuration={200}
+      transitionTimingFunction="ease"
       navbar={{
-        width: expanded ? 264 : 76,
+        width: expanded ? 248 : 64,
         breakpoint: "sm",
         collapsed: { mobile: !mobileOpened }
       }}
@@ -133,18 +135,13 @@ export function AppShell() {
                 <Text c="dimmed" size="xs" visibleFrom="sm">{pageTitle}</Text>
               </Stack>
             </Group>
-            <Group gap="sm">
-              <Text c="dimmed" size="xs" visibleFrom="sm">Private by design</Text>
-              <Avatar radius="xl" size="sm" color="gray">
-                {user?.email?.slice(0, 1).toUpperCase() ?? "A"}
-              </Avatar>
-            </Group>
+            <Text c="dimmed" size="xs" visibleFrom="sm">Private by design</Text>
           </Group>
         </Container>
       </MantineAppShell.Header>
 
       <MantineAppShell.Navbar
-        p="sm"
+        p="xs"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
@@ -166,7 +163,7 @@ export function AppShell() {
         </MantineAppShell.Section>
 
         <MantineAppShell.Section grow>
-          <Stack gap="md">
+          <Stack gap="sm">
             {navigationGroups.map((group) => (
               <Stack key={group.label} gap={4}>
                 {expanded && <Text c="dimmed" size="xs" fw={600} tt="uppercase">{group.label}</Text>}
@@ -198,14 +195,7 @@ export function AppShell() {
 
       <MantineAppShell.Main pb={80}>
         <Container size="xl">
-          <Stack gap="xl">
-            <Group justify="space-between" align="end">
-              <Stack gap={2}>
-                <Text c="dimmed" size="xs" fw={600} tt="uppercase">Araha Central</Text>
-                <Title order={2} fw={600}>{pageTitle}</Title>
-              </Stack>
-              <Text c="dimmed" size="xs" visibleFrom="sm">Your personal workspace</Text>
-            </Group>
+          <Stack gap="lg">
             <Outlet />
           </Stack>
         </Container>
