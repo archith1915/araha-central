@@ -11,7 +11,6 @@ import {
   Paper,
   Stack,
   Text,
-  Title,
   Tooltip
 } from "@mantine/core";
 import {
