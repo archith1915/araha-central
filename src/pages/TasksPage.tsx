@@ -4,7 +4,7 @@ import {
   ActionIcon, Anchor, Badge, Button, Card, Grid, Group, Modal, Select,
   Stack, Text, TextInput, Textarea, Title
 } from "@mantine/core";
-import { Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useAuth } from "../providers/AuthProvider";
 import { createTask, listTasks, removeTask, updateTask, type TaskInput, type TaskRecord } from "../lib/tasks";
 
@@ -64,7 +64,7 @@ export function TasksPage() {
           <Title order={1}>Tasks</Title>
           <Text c="dimmed" size="sm">Capture, prioritise, and move work forward.</Text>
         </Stack>
-        <Button color="olive" leftSection={<PlusIcon />} onClick={openNew}>Add task</Button>
+        <Button color="olive" leftSection={<IconPlus />} onClick={openNew}>Add task</Button>
       </Group>
 
       <TextInput placeholder="Search tasks, categories, and tags…" value={search} onChange={event => setSearch(event.currentTarget.value)} />
@@ -93,8 +93,8 @@ export function TasksPage() {
                   {(task.links ?? []).map(link => <Anchor key={link.url} href={link.url} target="_blank" rel="noreferrer" size="sm">{link.label}</Anchor>)}
                 </Stack>
                 <Group gap={4}>
-                  <ActionIcon variant="subtle" color="gray" aria-label="Edit task" onClick={() => openEdit(task)}><Pencil1Icon /></ActionIcon>
-                  <ActionIcon variant="subtle" color="gray" aria-label="Delete task" onClick={() => remove.mutate(task.id)}><TrashIcon /></ActionIcon>
+                  <ActionIcon variant="subtle" color="gray" aria-label="Edit task" onClick={() => openEdit(task)}><IconPencil /></ActionIcon>
+                  <ActionIcon variant="subtle" color="gray" aria-label="Delete task" onClick={() => remove.mutate(task.id)}><IconTrash /></ActionIcon>
                 </Group>
               </Group>
               <Select
