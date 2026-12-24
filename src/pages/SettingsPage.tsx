@@ -12,13 +12,13 @@ export function SettingsPage() {
   const { theme, setTheme } = useArahaTheme();
 
   return (
-    <Stack gap="xl">
+    <Stack gap="sm">
       <Stack gap="xs">
         <Text c="dimmed" size="xs" fw={600} tt="uppercase">Preferences</Text>
-        <Title order={1}>Settings</Title>
+        <Title order={2}>Settings</Title>
         <Text c="dimmed">Make Araha Central feel right for your workspace.</Text>
       </Stack>
-      <Stack gap="md">
+      <Stack gap="sm">
         <Group justify="space-between">
           <Title order={3}>Appearance</Title>
           <Badge color="olive" variant="light">3 themes</Badge>
@@ -30,8 +30,8 @@ export function SettingsPage() {
             const selected = theme === option.id;
             return (
               <Grid.Col key={option.id} span={{ base: 12, sm: 4 }}>
-                <Card withBorder radius="md" padding="lg">
-                  <Stack gap="md">
+                <Card withBorder radius="md" padding="md">
+                  <Stack gap="sm">
                     <Group justify="space-between">
                       <Icon width="20" height="20" />
                       {selected && <Badge color="olive">Active</Badge>}
