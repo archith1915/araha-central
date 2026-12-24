@@ -91,7 +91,6 @@ export async function createNote(uid: string, noteId: string, input: EncryptedNo
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   });
-  return noteRef.id;
 }
 
 export async function updateNote(
@@ -131,7 +130,6 @@ export async function createNoteFolder(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   });
-  return folderRef.id;
 }
 
 export async function updateNoteFolder(
