@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Button, Card, Container, Flex, Heading, Text, TextField } from "@radix-ui/themes";
+import { Button, Card, Center, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
 import { LockClosedIcon } from "@radix-ui/react-icons";
 import { useAuth } from "../providers/AuthProvider";
 
@@ -12,27 +12,44 @@ export function SignInPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError("");
+    event.preventDefault();
+    setBusy(true);
+    setError("");
     try {
       await signIn(email.trim(), password);
       const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
       navigate(from || "/", { replace: true });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to sign in.");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
+
   return (
-    <Flex align="center" justify="center" minHeight="100vh" p="4">
-      <Container size="1"><Card size="4"><form onSubmit={submit}><Flex direction="column" gap="4">
-        <Flex align="center" gap="2"><LockClosedIcon /><Text size="2" color="gray">PRIVATE WORKSPACE</Text></Flex>
-        <Heading size="7" weight="medium">Araha Central</Heading>
-        <Text color="gray">Sign in to continue to your personal workspace.</Text>
-        <label><Text as="span" size="2" weight="medium">Email</Text><TextField.Root mt="1" type="email" value={email} onChange={event => setEmail(event.target.value)} required autoComplete="username" /></label>
-        <label><Text as="span" size="2" weight="medium">Password</Text><TextField.Root mt="1" type="password" value={password} onChange={event => setPassword(event.target.value)} required autoComplete="current-password" /></label>
-        {error && <Text color="red" size="2">{error}</Text>}
-        <Button type="submit" size="3" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
-      </Flex></form></Card></Container>
-    </Flex>
+    <Center mih="100vh" p="md">
+      <Card withBorder radius="md" padding="xl" w="100%" maw={420}>
+        <form onSubmit={submit}>
+          <Stack gap="lg">
+            <Stack gap="xs">
+              <GroupPlaceholder />
+              <Text c="dimmed" size="xs" fw={600} tt="uppercase">Private workspace</Text>
+              <Title order={1}>Araha Central</Title>
+              <Text c="dimmed" size="sm">Sign in to continue to your personal workspace.</Text>
+            </Stack>
+            <TextInput label="Email" type="email" value={email} onChange={(event) => setEmail(event.currentTarget.value)} required autoComplete="username" />
+            <PasswordInput label="Password" value={password} onChange={(event) => setPassword(event.currentTarget.value)} required autoComplete="current-password" />
+            {error && <Text c="red" size="sm">{error}</Text>}
+            <Button type="submit" color="olive" loading={busy} fullWidth>Sign in</Button>
+          </Stack>
+        </form>
+      </Card>
+    </Center>
   );
+}
+
+function GroupPlaceholder() {
+  return <LockClosedIcon width="20" height="20" />;
 }
