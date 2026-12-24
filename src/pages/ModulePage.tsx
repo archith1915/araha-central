@@ -1,5 +1,16 @@
-import { Card, Flex, Heading, Text } from "@radix-ui/themes";
+import { Card, Stack, Text, Title } from "@mantine/core";
 
 export function ModulePage({ title, description }: { title: string; description: string }) {
-  return <Flex direction="column" gap="4"><Heading size="7" weight="medium">{title}</Heading><Card size="3"><Flex direction="column" gap="2"><Heading size="4" weight="medium">Not implemented yet</Heading><Text color="gray">{description}</Text><Text size="2" color="gray">This module is unavailable until its data model, privacy requirements, and workflows are implemented and tested.</Text></Flex></Card></Flex>;
+  return (
+    <Stack gap="lg">
+      <Title order={1}>{title}</Title>
+      <Card withBorder radius="md" padding="lg">
+        <Stack gap="sm">
+          <Title order={3}>Not implemented yet</Title>
+          <Text c="dimmed">{description}</Text>
+          <Text c="dimmed" size="sm">This module is unavailable until its data model, privacy requirements, and workflows are implemented and tested.</Text>
+        </Stack>
+      </Card>
+    </Stack>
+  );
 }
