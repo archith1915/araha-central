@@ -661,3 +661,20 @@ At the beginning of a new ChatGPT conversation about this project, provide the r
 - Task due dates and calendar event times are not yet automatically surfaced as linked reminders. Integration is a subsequent step and must not duplicate task or calendar records.
 - No Cloud Functions, scheduled jobs, new Firebase services, external APIs, or additional paid infrastructure were introduced.
 - Validation/deployment status: awaiting user Cloud Shell build and live UI verification.
+
+
+## Notes implementation update — 24 December 2026
+
+- Notes is being implemented on the isolated branch `feature/notes-foundation`; this work has not been merged into `main` or deployed.
+- The Notes module uses the existing Firebase project `araha-central`, existing Firebase Authentication, Firestore, and Storage. It does not connect to ArchiWiki or its Firebase project.
+- Firestore data is scoped under `users/{uid}/notes`, `users/{uid}/noteFolders`, and `users/{uid}/notesVault/config`. Attachments use a note subcollection and Storage path `users/{uid}/notes/{noteId}/{attachmentId}.enc`.
+- Tiptap 3.35.3 is the approved rich-text editor. Documents are stored as encrypted Tiptap JSON, not HTML.
+- The initial editor includes headings, bold, italic, underline, strike, highlight, lists, checklists, links, blockquotes, code blocks, tables, horizontal rules, and text alignment. A read-only viewer uses the same document schema.
+- Notes, folder names, tags, attachment filenames/MIME metadata, and attachment bytes are encrypted client-side. Firestore stores only encrypted private fields plus operational metadata (folder association, pin/archive flags, timestamps, random IDs, and attachment paths).
+- Encryption design: random 256-bit vault key; PBKDF2-HMAC-SHA-256 passphrase wrapping (600,000 iterations); independent 256-bit recovery key wrapping; AES-256-GCM for note fields and attachment data; per-field context is authenticated as AES-GCM additional data. The vault key is held as a non-extractable CryptoKey while unlocked. The recovery key is shown once before the vault envelope is persisted; the user must confirm it has been saved.
+- The Notes passphrase and recovery key are never stored in Firestore. If both are lost, encrypted Notes data is unrecoverable. Do not add a passphrase reset that silently creates a new vault or overwrites the existing envelope.
+- Attachments are encrypted before upload and currently limited to 14 MiB at the application layer to remain below the existing 20 MiB Storage rule limit after Base64 envelope overhead. Storage uploads use `application/octet-stream`.
+- Search runs locally over decrypted note titles, tags, and document text. No plaintext search index is uploaded.
+- No Cloud Functions, external APIs, separate backend, or new Firebase services have been introduced.
+- Remaining work before this feature is considered complete: verify dependency installation and typecheck/lint/tests/build; verify actual Firebase Storage and Firestore access; complete nested-folder management and deletion safeguards; test attachment preview/download on desktop and Android; add migration-safe backup/restore; review autosave race and route-change behaviour; test recovery flow and crypto edge cases; and perform a security review before storing sensitive production notes.
+- Do not merge, deploy, or use real sensitive notes until the above verification and security review are complete.
