@@ -284,6 +284,13 @@ export function NotesPage() {
     setNotes((current) => current.map((note) => note.id === selectedId ? { ...note, ...patch, updatedAt: Date.now() } : note));
   }
 
+  async function flushSelectedNote() {
+    if (!selectedNote || viewMode !== "edit") return;
+    setSaveState("Saving…");
+    try { await persistNote(selectedNote); setSaveState("Saved"); }
+    catch { setSaveState("Unsaved"); setError("The note could not be saved. Your latest edits remain on this screen."); }
+  }
+
   async function switchToReadMode() {
     if (selectedNote && viewMode === "edit") {
       try { await persistNote(selectedNote); setSaveState("Saved"); }
@@ -492,7 +499,7 @@ export function NotesPage() {
             <button className="icon-button danger-button" title="Delete note" aria-label="Delete note" onClick={() => void removeSelectedNote()}><Trash2 size={16}/></button>
           </div>
         </div>
-        <div className="notes-document-scroll">
+        <div className="notes-document-scroll" onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) void flushSelectedNote(); }}>
           {viewMode === "edit"
             ? <input className="notes-title-input" aria-label="Note title" value={selectedNote.title} onChange={(event) => patchSelected({ title: event.target.value })} placeholder="Untitled note" maxLength={180}/>
             : <h2 className="notes-view-title">{selectedNote.title || "Untitled note"}</h2>}
