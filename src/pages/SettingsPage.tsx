@@ -1,11 +1,11 @@
 import { Badge, Button, Card, Grid, Group, Stack, Text, Title } from "@mantine/core";
-import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
+import { IconMoon, IconSun } from "@tabler/icons-react";
 import { useArahaTheme, type ArahaTheme } from "../providers/ThemeProvider";
 
-const themes: { id: ArahaTheme; name: string; description: string; icon: typeof SunIcon }[] = [
-  { id: "white", name: "White", description: "A clean, neutral workspace with clear contrast.", icon: SunIcon },
-  { id: "black", name: "Black", description: "A deep, low-glare workspace for darker environments.", icon: MoonIcon },
-  { id: "sepia", name: "Sepia", description: "A warm, paper-inspired workspace with softer neutrals.", icon: SunIcon }
+const themes: { id: ArahaTheme; name: string; description: string; icon: typeof IconSun }[] = [
+  { id: "white", name: "White", description: "A clean, neutral workspace with clear contrast.", icon: IconSun },
+  { id: "black", name: "Black", description: "A deep, low-glare workspace for darker environments.", icon: IconMoon },
+  { id: "sepia", name: "Sepia", description: "A warm, paper-inspired workspace with softer neutrals.", icon: IconSun }
 ];
 
 export function SettingsPage() {
