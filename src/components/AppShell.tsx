@@ -79,7 +79,6 @@ export function AppShell() {
   const [pinned, setPinned] = useState(false);
   const [mobileOpened, setMobileOpened] = useState(false);
   const expanded = hovered || pinned;
-  const pageTitle = pageTitles[location.pathname] ?? "Araha Central";
 
   const isActive = (path: string) =>
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
