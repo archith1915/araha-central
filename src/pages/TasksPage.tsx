@@ -87,9 +87,13 @@ export function TasksPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Task could not be saved."); }
   }
   async function changeStatus(task: TaskRecord, status: TaskStatus) {
-    if (!user) return;
-    try { await updateTask(user.uid, task.id, { status }); await refresh(); }
-    catch { setError("Task status could not be updated."); }
+    if (!user || task.status === status) return;
+    try {
+      await updateTask(user.uid, task.id, { status });
+      setTasks((current) => current.map((item) => item.id === task.id ? { ...item, status } : item));
+    } catch {
+      setError("Task status could not be updated.");
+    }
   }
   async function toggleSubtask(task: TaskRecord, subtask: TaskSubtask) {
     if (!user) return;
