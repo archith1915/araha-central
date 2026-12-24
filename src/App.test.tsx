@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
+import { ThemeProvider } from "./providers/ThemeProvider";
 
 vi.mock("./providers/AuthProvider", () => ({
   useAuth: () => ({
@@ -20,9 +21,11 @@ describe("Araha Central Mantine application", () => {
   it("renders the authenticated dashboard", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter><App /></MemoryRouter>
-      </QueryClientProvider>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter><App /></MemoryRouter>
+        </QueryClientProvider>
+      </ThemeProvider>
     );
     expect(await screen.findByRole("heading", { name: "A little more clarity." })).toBeInTheDocument();
     expect(screen.getByText("Your priorities, schedule, and things worth remembering — together.")).toBeInTheDocument();
