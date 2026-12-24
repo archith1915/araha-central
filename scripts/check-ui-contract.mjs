@@ -3,11 +3,12 @@ import path from "node:path";
 
 const root = process.cwd();
 const sourceRoot = path.join(root, "src");
-const allowedStylesheet = "@radix-ui/themes/styles.css";
+const allowedStylesheets = new Set(["@mantine/core/styles.css"]);
 const forbiddenPackages = new Set([
   "antd",
+  "@radix-ui/themes",
   "@mui/material",
-  "@mantine/core",
+  "@mantine/styles",
   "tailwindcss",
   "@tailwindcss/vite",
   "lucide-react"
@@ -32,11 +33,11 @@ for (const file of walk(sourceRoot)) {
   if (![".ts", ".tsx", ".js", ".jsx"].includes(extension)) continue;
 
   const source = fs.readFileSync(file, "utf8");
-  if (/\bstyle\s*=/.test(source)) failures.push(`${relative}: inline style props are prohibited`);
-  if (/\bclassName\s*=/.test(source)) failures.push(`${relative}: styling className props are prohibited`);
+  if (/\bstyle\s*=/.test(source)) failures.push(`${relative}: raw inline styles are prohibited`);
+  if (/\bclassName\s*=/.test(source)) failures.push(`${relative}: application-authored class styling is prohibited`);
 
   for (const match of source.matchAll(/(?:from\s*|import\s*)["']([^"']+\.css)["']/g)) {
-    if (match[1] !== allowedStylesheet) failures.push(`${relative}: unapproved stylesheet import ${match[1]}`);
+    if (!allowedStylesheets.has(match[1])) failures.push(`${relative}: unapproved stylesheet import ${match[1]}`);
   }
   for (const match of source.matchAll(/from\s*["']([^"']+)["']/g)) {
     const packageName = match[1].startsWith("@")
@@ -48,15 +49,15 @@ for (const file of walk(sourceRoot)) {
 
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const dependencies = { ...packageJson.dependencies, ...packageJson.devDependencies };
-if (!dependencies["@radix-ui/themes"]) failures.push("package.json: @radix-ui/themes must be installed");
+if (!dependencies["@mantine/core"]) failures.push("package.json: @mantine/core must be installed");
 for (const name of forbiddenPackages) {
   if (dependencies[name]) failures.push(`package.json: remove prohibited dependency ${name}`);
 }
 
 if (failures.length) {
-  console.error("Radix-only UI contract failed:");
+  console.error("Mantine-only UI contract failed:");
   for (const failure of failures) console.error(`- ${failure}`);
   process.exit(1);
 }
 
-console.log("Radix-only UI contract passed: no app-authored CSS, inline styles, styling className props, or competing UI libraries.");
+console.log("Mantine UI contract passed: official Mantine styles only; no application-authored CSS, raw inline styles, styling className props, or competing UI libraries.");
