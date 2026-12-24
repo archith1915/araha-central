@@ -21,17 +21,18 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "no-restricted-syntax": ["error",
-        { selector: "JSXAttribute[name.name='style']", message: "Application-authored inline styles are prohibited. Use Radix Themes components." },
-        { selector: "JSXAttribute[name.name='className']", message: "Application-authored class styling is prohibited. Use Radix Themes components." }
+        { selector: "JSXAttribute[name.name='style']", message: "Raw inline CSS is prohibited. Use documented Mantine component props and theme tokens." },
+        { selector: "JSXAttribute[name.name='className']", message: "Application-authored class styling is prohibited. Use documented Mantine components." }
       ],
       "no-restricted-imports": ["error", {
         paths: [
-          { name: "antd", message: "Radix Themes is the only UI system." },
-          { name: "lucide-react", message: "Use the official Radix Icons package." },
+          { name: "antd", message: "Mantine is the only UI component library." },
+          { name: "@radix-ui/themes", message: "Mantine is the only UI component library." },
+          { name: "@mui/material", message: "Mantine is the only UI component library." },
+          { name: "@mantine/styles", message: "Use Mantine's documented theme API." },
           { name: "@tailwindcss/vite", message: "Tailwind is not part of this project." },
           { name: "tailwindcss", message: "Tailwind is not part of this project." },
-          { name: "@mui/material", message: "Radix Themes is the only UI system." },
-          { name: "@mantine/core", message: "Radix Themes is the only UI system." }
+          { name: "lucide-react", message: "Use the selected icon package." }
         ],
         patterns: ["@/components/ui/*", "shadcn", "nativewind"]
       }]
