@@ -1,6 +1,6 @@
 import {
   collection, deleteDoc, doc, getDoc, getDocs, orderBy, query,
-  serverTimestamp, setDoc, updateDoc, type Timestamp
+  runTransaction, serverTimestamp, setDoc, updateDoc, type Timestamp
 } from "firebase/firestore";
 import {
   deleteObject, getBytes, ref, uploadBytes
@@ -81,11 +81,24 @@ export async function getNotesVaultEnvelope(uid: string): Promise<NotesVaultEnve
 }
 
 export async function saveNotesVaultEnvelope(uid: string, envelope: NotesVaultEnvelope): Promise<void> {
-  await setDoc(doc(requireFirestore(), "users", uid, "notesVault", "config"), {
-    ...envelope,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp()
+  const configRef = doc(requireFirestore(), "users", uid, "notesVault", "config");
+  await runTransaction(requireFirestore(), async (transaction) => {
+    const current = await transaction.get(configRef);
+    if (current.exists()) throw new Error("A Notes vault already exists. It will not be overwritten.");
+    transaction.set(configRef, {
+      ...envelope,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
   });
+}
+
+export async function hasNotesData(uid: string): Promise<boolean> {
+  const [notesSnapshot, foldersSnapshot] = await Promise.all([
+    getDocs(notesCollection(uid)),
+    getDocs(foldersCollection(uid))
+  ]);
+  return !notesSnapshot.empty || !foldersSnapshot.empty;
 }
 
 export async function listNotes(uid: string): Promise<NoteRecord[]> {
