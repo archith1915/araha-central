@@ -177,6 +177,7 @@ export function NotesPage() {
     let active = true;
     async function loadAttachments() {
       if (!user || !vault || !selectedNoteId) { setAttachments([]); return; }
+      setAttachments([]);
       try {
         const records = await listNoteAttachments(user.uid, selectedNoteId);
         const values = await Promise.all(records.map(async (record) => {
@@ -384,7 +385,11 @@ export function NotesPage() {
     } catch { setError("The attachment could not be removed."); }
   }
 
-  function lockVault() {
+  async function lockVault() {
+    if (selectedNote && viewMode === "edit") {
+      try { await persistNote(selectedNote); }
+      catch { setError("The current note could not be saved. Notes remain unlocked."); return; }
+    }
     setVault(null); setNotes([]); setFolders([]); setAttachments([]); setSelectedId(null);
     setPassphrase(""); setConfirmPassphrase(""); setRecoveryInput(""); setError("");
   }
@@ -460,7 +465,7 @@ export function NotesPage() {
       <div className="notes-folder-heading"><span>FOLDERS</span><button className="icon-button" aria-label="Create folder" onClick={() => void createFolder()}><FolderPlus size={15}/></button></div>
       {folders.map((folder) => <button key={folder.id} className={`notes-folder-link ${selectedFolder === folder.id ? "active" : ""}`} onClick={() => { setSelectedFolder(folder.id); setShowArchived(false); }}><Folder size={15}/>{folder.name}</button>)}
       <button className={`notes-folder-link notes-archive-link ${showArchived ? "active" : ""}`} onClick={() => { setShowArchived(true); setSelectedFolder("all"); }}><Archive size={15}/> Archived</button>
-      <div className="notes-sidebar-foot"><LockKeyhole size={13}/> End-to-end encrypted vault<button type="button" className="text-action" onClick={lockVault}>Lock</button></div>
+      <div className="notes-sidebar-foot"><LockKeyhole size={13}/> End-to-end encrypted vault<button type="button" className="text-action" onClick={() => void lockVault()}>Lock</button></div>
     </aside>
 
     <section className="notes-list-panel">
