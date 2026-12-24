@@ -57,9 +57,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   const value = useMemo(() => ({ theme, setTheme }), [theme]);
-  const sepiaVariables: CSSVariablesResolver = () => ({
-    variables: {},
-    light: theme === "sepia" ? {
+  const sepiaLightVariables: Record<string, string> = theme === "sepia" ? {
       "--mantine-color-body": "#f5f0e6",
       "--mantine-color-text": "#39352e",
       "--mantine-color-default": "#fbf8f1",
@@ -68,7 +66,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       "--mantine-color-default-border": "#e2d8c8",
       "--mantine-color-dimmed": "#7a7164",
       "--mantine-color-placeholder": "#918777"
-    } : {},
+    } : {};
+  const sepiaVariables: CSSVariablesResolver = () => ({
+    variables: {},
+    light: sepiaLightVariables,
     dark: {}
   });
 
