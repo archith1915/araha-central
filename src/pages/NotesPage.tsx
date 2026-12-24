@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import {
-  Archive, ArrowDownToLine, Check, ChevronDown, File, FilePlus2, Folder,
-  FolderPlus, LockKeyhole, MoreHorizontal, Paperclip, Pin, Plus, Search,
+  Archive, ArrowDownToLine, File, FilePlus2, Folder,
+  FolderPlus, LockKeyhole, Paperclip, Pin, Plus, Search,
   ShieldCheck, Trash2, UnlockKeyhole, Upload, X
 } from "lucide-react";
 import type { JSONContent } from "@tiptap/core";
@@ -10,7 +10,7 @@ import { useAuth } from "../providers/AuthProvider";
 import {
   createNote, createNoteFolder, deleteNote, deleteNoteAttachment,
   downloadNoteAttachment, getNotesVaultEnvelope, listNoteAttachments,
-  listNoteFolders, listNotes, NOTES_MAX_ATTACHMENT_BYTES, updateNote,
+  listNoteFolders, listNotes, NOTES_MAX_ATTACHMENT_BYTES, saveNotesVaultEnvelope, updateNote,
   uploadNoteAttachment, type NoteAttachmentRecord, type NoteFolder, type NoteRecord
 } from "../lib/notes";
 import {
@@ -202,7 +202,6 @@ export function NotesPage() {
   }
 
   async function saveEnvelope(value: NotesVaultEnvelope) {
-    const { saveNotesVaultEnvelope } = await import("../lib/notes");
     if (!user) throw new Error("No authenticated account.");
     await saveNotesVaultEnvelope(user.uid, value);
   }
