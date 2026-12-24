@@ -6,6 +6,7 @@ import App from "./App";
 import { AuthProvider } from "./providers/AuthProvider";
 import { queryClient } from "./lib/query-client";
 import "./index.css";
+import "./styles/notes.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
