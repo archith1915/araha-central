@@ -101,7 +101,7 @@ export function CalendarPage() {
         {monthEvents.map(event => (
           <Card key={event.id} withBorder radius="md" padding="lg">
             <Group justify="space-between" align="flex-start" wrap="nowrap">
-              <Stack gap="xs" style={{ flex: 1 }}>
+              <Stack gap="xs" flex={1}>
                 <Button variant="subtle" color="dark" justify="flex-start" px={0} onClick={() => setSelected(event)}>{event.title}</Button>
                 <Text c="dimmed" size="sm">{new Date(event.startAt).toLocaleString()}</Text>
                 {event.recurrence && <Badge color="blue" variant="light">Repeats {event.recurrence.frequency}</Badge>}
