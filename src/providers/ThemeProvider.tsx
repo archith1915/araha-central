@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createTheme, MantineProvider, type CSSVariablesResolver } from "@mantine/core";
 import { Theme } from "@radix-ui/themes";
 
 export type ArahaTheme = "white" | "black" | "sepia";
@@ -10,6 +11,30 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = "araha-central-theme";
+
+const mantineTheme = createTheme({
+  fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  headings: {
+    fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    fontWeight: "500"
+  },
+  primaryColor: "olive",
+  colors: {
+    olive: [
+      "#f5f6ef",
+      "#e9ecdc",
+      "#d7dec0",
+      "#c2ce9f",
+      "#adbd80",
+      "#98aa65",
+      "#7e914f",
+      "#667640",
+      "#515e36",
+      "#424d2e"
+    ]
+  },
+  defaultRadius: "md"
+});
 
 function readSavedTheme(): ArahaTheme {
   try {
@@ -33,18 +58,38 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   const value = useMemo(() => ({ theme, setTheme }), [theme]);
+  const sepiaVariables: CSSVariablesResolver = () => ({
+    variables: {},
+    light: theme === "sepia" ? {
+      "--mantine-color-body": "#f5f0e6",
+      "--mantine-color-text": "#39352e",
+      "--mantine-color-default": "#fbf8f1",
+      "--mantine-color-default-hover": "#f1ebdf",
+      "--mantine-color-default-color": "#39352e",
+      "--mantine-color-default-border": "#e2d8c8",
+      "--mantine-color-dimmed": "#7a7164",
+      "--mantine-color-placeholder": "#918777"
+    } : {},
+    dark: {}
+  });
 
   return (
     <ThemeContext.Provider value={value}>
-      <Theme
-        appearance={theme === "black" ? "dark" : "light"}
-        grayColor={theme === "sepia" ? "sand" : "gray"}
-        accentColor="green"
-        radius="large"
-        scaling="100%"
+      <MantineProvider
+        theme={mantineTheme}
+        forceColorScheme={theme === "black" ? "dark" : "light"}
+        cssVariablesResolver={sepiaVariables}
       >
-        {children}
-      </Theme>
+        <Theme
+          appearance={theme === "black" ? "dark" : "light"}
+          grayColor={theme === "sepia" ? "sand" : "gray"}
+          accentColor="green"
+          radius="large"
+          scaling="100%"
+        >
+          {children}
+        </Theme>
+      </MantineProvider>
     </ThemeContext.Provider>
   );
 }
