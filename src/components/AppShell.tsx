@@ -14,18 +14,18 @@ import {
   Tooltip
 } from "@mantine/core";
 import {
-  BellIcon,
-  CalendarIcon,
-  CheckCircledIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  DashboardIcon,
-  ExitIcon,
-  FileTextIcon,
-  GearIcon,
-  LayersIcon,
-  ReaderIcon
-} from "@radix-ui/react-icons";
+  IconBell,
+  IconCalendar,
+  IconCheckbox,
+  IconChevronLeft,
+  IconChevronRight,
+  IconLayoutDashboard,
+  IconLogout,
+  IconFileText,
+  IconSettings,
+  IconStack2,
+  IconBook
+} from "@tabler/icons-react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../providers/AuthProvider";
 
@@ -33,25 +33,25 @@ const navigationGroups = [
   {
     label: "Workspace",
     items: [
-      { label: "Overview", path: "/", icon: DashboardIcon },
-      { label: "Tasks", path: "/tasks", icon: CheckCircledIcon },
-      { label: "Calendar", path: "/calendar", icon: CalendarIcon },
-      { label: "Reminders", path: "/reminders", icon: BellIcon }
+      { label: "Overview", path: "/", icon: IconLayoutDashboard },
+      { label: "Tasks", path: "/tasks", icon: IconCheckbox },
+      { label: "Calendar", path: "/calendar", icon: IconCalendar },
+      { label: "Reminders", path: "/reminders", icon: IconBell }
     ]
   },
   {
     label: "Personal",
     items: [
-      { label: "Notes", path: "/notes", icon: FileTextIcon },
-      { label: "Journal", path: "/journal", icon: ReaderIcon }
+      { label: "Notes", path: "/notes", icon: IconFileText },
+      { label: "Journal", path: "/journal", icon: IconBook }
     ]
   },
   {
     label: "Assets",
     items: [
-      { label: "Subscriptions", path: "/subscriptions", icon: LayersIcon },
-      { label: "Warranties", path: "/warranties", icon: ReaderIcon },
-      { label: "Custom pages", path: "/pages", icon: LayersIcon }
+      { label: "Subscriptions", path: "/subscriptions", icon: IconStack2 },
+      { label: "Warranties", path: "/warranties", icon: IconBook },
+      { label: "Custom pages", path: "/pages", icon: IconStack2 }
     ]
   }
 ];
@@ -84,14 +84,14 @@ export function AppShell() {
   const isActive = (path: string) =>
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
-  const renderLink = (item: { label: string; path: string; icon: typeof DashboardIcon }, compact = false) => {
+  const renderLink = (item: { label: string; path: string; icon: typeof IconLayoutDashboard }, compact = false) => {
     const Icon = item.icon;
     const active = isActive(item.path);
     const link = (
       <NavLink
         key={item.path}
         label={compact ? undefined : item.label}
-        leftSection={<Icon width="18" height="18" />}
+        leftSection={<Icon size={18} />}
         active={active}
         variant="light"
         color="olive"
@@ -158,7 +158,7 @@ export function AppShell() {
                 aria-label={pinned ? "Unpin sidebar" : "Pin sidebar"}
                 onClick={() => setPinned((value) => !value)}
               >
-                {pinned ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+                {pinned ? <IconChevronLeft /> : <IconChevronRight />}
               </ActionIcon>
             </Tooltip>
           </Group>
@@ -181,15 +181,15 @@ export function AppShell() {
         <MantineAppShell.Section>
           <Divider my="sm" />
           <Stack gap={2}>
-            {renderLink({ label: "Notifications", path: "/notifications", icon: BellIcon }, !expanded)}
-            {renderLink({ label: "Settings", path: "/settings", icon: GearIcon }, !expanded)}
+            {renderLink({ label: "Notifications", path: "/notifications", icon: IconBell }, !expanded)}
+            {renderLink({ label: "Settings", path: "/settings", icon: IconSettings }, !expanded)}
           </Stack>
           <Divider my="sm" />
           <Group justify={expanded ? "space-between" : "center"} wrap="nowrap">
             {expanded && <Stack gap={0} miw={0}><Text size="xs" fw={500} truncate>{user?.email ?? "Account"}</Text><Text c="dimmed" size="xs">Personal account</Text></Stack>}
             <Tooltip label="Sign out">
               <ActionIcon variant="subtle" color="gray" aria-label="Sign out" onClick={() => void signOutUser()}>
-                <ExitIcon />
+                <IconLogout />
               </ActionIcon>
             </Tooltip>
           </Group>
@@ -214,11 +214,11 @@ export function AppShell() {
       <MantineAppShell.Footer p="xs" hiddenFrom="sm">
         <Group grow gap={4} h="100%">
           {[
-            { label: "Home", path: "/", icon: DashboardIcon },
-            { label: "Tasks", path: "/tasks", icon: CheckCircledIcon },
-            { label: "Calendar", path: "/calendar", icon: CalendarIcon },
-            { label: "Reminders", path: "/reminders", icon: BellIcon },
-            { label: "Settings", path: "/settings", icon: GearIcon }
+            { label: "Home", path: "/", icon: IconLayoutDashboard },
+            { label: "Tasks", path: "/tasks", icon: IconCheckbox },
+            { label: "Calendar", path: "/calendar", icon: IconCalendar },
+            { label: "Reminders", path: "/reminders", icon: IconBell },
+            { label: "Settings", path: "/settings", icon: IconSettings }
           ].map((item) => renderLink(item))}
         </Group>
       </MantineAppShell.Footer>
