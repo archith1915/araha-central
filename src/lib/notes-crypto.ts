@@ -97,7 +97,7 @@ async function wrapRawKey(rawVaultKey: Uint8Array, wrappingKey: CryptoKey): Prom
   const ciphertext = await requireWebCrypto().subtle.encrypt(
     { name: AES_ALGORITHM, iv: asBufferSource(iv) },
     wrappingKey,
-    rawVaultKey
+    asBufferSource(rawVaultKey)
   );
   return { iv: toBase64(iv), ciphertext: toBase64(new Uint8Array(ciphertext)) };
 }
@@ -106,7 +106,7 @@ async function unwrapRawKey(wrapped: WrappedKey, wrappingKey: CryptoKey): Promis
   const plaintext = await requireWebCrypto().subtle.decrypt(
     { name: AES_ALGORITHM, iv: asBufferSource(fromBase64(wrapped.iv)) },
     wrappingKey,
-    fromBase64(wrapped.ciphertext)
+    asBufferSource(fromBase64(wrapped.ciphertext))
   );
   return new Uint8Array(plaintext);
 }
@@ -240,7 +240,7 @@ export async function decryptNotesText(
     const plaintext = await requireWebCrypto().subtle.decrypt(
       { name: AES_ALGORITHM, iv: asBufferSource(fromBase64(value.iv)), additionalData: asBufferSource(encoder.encode(context)) },
       vault,
-      fromBase64(value.ciphertext)
+      asBufferSource(fromBase64(value.ciphertext))
     );
     return decoder.decode(plaintext);
   } catch {
@@ -255,7 +255,7 @@ export async function encryptNotesBytes(
 ): Promise<EncryptedValue> {
   const iv = randomBytes(12);
   const ciphertext = await requireWebCrypto().subtle.encrypt(
-    { name: AES_ALGORITHM, iv, additionalData: encoder.encode(context) },
+    { name: AES_ALGORITHM, iv: asBufferSource(iv), additionalData: asBufferSource(encoder.encode(context)) },
     vault,
     value
   );
@@ -277,7 +277,7 @@ export async function decryptNotesBytes(
   }
   try {
     return await requireWebCrypto().subtle.decrypt(
-      { name: AES_ALGORITHM, iv: fromBase64(value.iv), additionalData: encoder.encode(context) },
+      { name: AES_ALGORITHM, iv: asBufferSource(fromBase64(value.iv)), additionalData: asBufferSource(encoder.encode(context)) },
       vault,
       fromBase64(value.ciphertext)
     );
