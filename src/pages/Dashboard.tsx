@@ -23,7 +23,7 @@ export function Dashboard() {
   ];
 
   return (
-    <Stack gap="lg">
+    <Stack gap="sm">
       <Stack gap="xs">
         <Text c="dimmed" size="xs" fw={600} tt="uppercase">Your workspace · {today}</Text>
         <Title order={2} fw={600}>A little more clarity.</Title>
@@ -52,7 +52,7 @@ export function Dashboard() {
 
       <Grid>
         <Grid.Col span={{ base: 12, md: 6 }}>
-          <Card withBorder radius="md" padding="lg" h="100%">
+          <Card withBorder radius="md" padding="md" h="100%">
             <Stack gap="sm">
               <Group justify="space-between">
                 <Title order={4}>Tasks to focus on</Title>
@@ -70,8 +70,8 @@ export function Dashboard() {
           </Card>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 6 }}>
-          <Card withBorder radius="md" padding="lg" h="100%">
-            <Stack gap="md">
+          <Card withBorder radius="md" padding="md" h="100%">
+            <Stack gap="sm">
               <Group justify="space-between">
                 <Title order={4}>Upcoming reminders</Title>
                 <Badge color="olive" variant="light">{reminders.isLoading ? "Loading" : activeReminders.length}</Badge>
