@@ -24,10 +24,9 @@ export function Dashboard() {
 
   return (
     <Stack gap="sm">
-      <Stack gap="xs">
-        <Text c="dimmed" size="xs" fw={600} tt="uppercase">Your workspace · {today}</Text>
-        <Title order={2} fw={600}>A little more clarity.</Title>
-        <Text c="dimmed" size="sm">Your priorities, schedule, and things worth remembering — together.</Text>
+      <Stack gap={2}>
+        <Text c="dimmed" size="xs" fw={500}>{today}</Text>
+        <Title order={3} fw={500}>Overview</Title>
       </Stack>
 
       {(tasks.isError || events.isError || reminders.isError) && (
