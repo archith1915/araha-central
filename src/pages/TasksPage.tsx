@@ -77,7 +77,7 @@ export function TasksPage() {
           <Card key={task.id} withBorder radius="md" padding="lg">
             <Stack gap="md">
               <Group align="flex-start" justify="space-between" wrap="nowrap">
-                <Stack gap="xs" style={{ flex: 1 }}>
+                <Stack gap="xs" flex={1}>
                   <Group gap="xs">
                     <Title order={4}>{task.title}</Title>
                     <Badge color={task.status === "completed" ? "green" : task.priority === "urgent" ? "red" : task.priority === "high" ? "orange" : "gray"} variant="light">
