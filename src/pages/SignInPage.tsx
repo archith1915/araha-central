@@ -30,13 +30,13 @@ export function SignInPage() {
 
   return (
     <Center mih="100vh" p="md">
-      <Card withBorder radius="md" padding="xl" w="100%" maw={420}>
+      <Card withBorder radius="md" padding="md" w="100%" maw={420}>
         <form onSubmit={submit}>
-          <Stack gap="lg">
+          <Stack gap="sm">
             <Stack gap="xs">
-              <ThemeIcon color="olive" variant="light" radius="md" size="lg"><IconLock /></ThemeIcon>
+              <ThemeIcon color="olive" variant="light" radius="md" size="md"><IconLock /></ThemeIcon>
               <Text c="dimmed" size="xs" fw={600} tt="uppercase">Private workspace</Text>
-              <Title order={1}>Araha Central</Title>
+              <Title order={2}>Araha Central</Title>
               <Text c="dimmed" size="sm">Sign in to continue to your personal workspace.</Text>
             </Stack>
             <TextInput label="Email" type="email" value={email} onChange={(event) => setEmail(event.currentTarget.value)} required autoComplete="username" />
