@@ -77,11 +77,11 @@ export function CalendarPage() {
   function submit(event: FormEvent) { event.preventDefault(); create.mutate(); }
 
   return (
-    <Stack gap="lg">
+    <Stack gap="sm">
       <Group justify="space-between" align="end">
         <Stack gap={4}>
           <Text c="dimmed" size="xs" fw={600} tt="uppercase">Time & planning</Text>
-          <Title order={1}>Calendar</Title>
+          <Title order={2}>Calendar</Title>
           <Text c="dimmed" size="sm">Your internal calendar and recurring events.</Text>
         </Stack>
         <Button color="olive" leftSection={<IconPlus />} onClick={() => { setDraft(blank); setError(""); setOpen(true); }}>Add event</Button>
@@ -99,7 +99,7 @@ export function CalendarPage() {
       {events.isError && <Text c="red" size="sm">Unable to load calendar events.</Text>}
       <Stack gap="sm">
         {monthEvents.map(event => (
-          <Card key={event.id} withBorder radius="md" padding="lg">
+          <Card key={event.id} withBorder radius="md" padding="md">
             <Group justify="space-between" align="flex-start" wrap="nowrap">
               <Stack gap="xs" flex={1}>
                 <Button variant="subtle" color="dark" onClick={() => setSelected(event)}>{event.title}</Button>
@@ -115,9 +115,9 @@ export function CalendarPage() {
         {!events.isLoading && monthEvents.length === 0 && <Card withBorder><Text c="dimmed" size="sm">No events for this month.</Text></Card>}
       </Stack>
 
-      <Modal opened={open} onClose={() => setOpen(false)} title="New event" centered size="lg">
+      <Modal opened={open} onClose={() => setOpen(false)} title="New event" centered size="md">
         <form onSubmit={submit}>
-          <Stack gap="md">
+          <Stack gap="sm">
             <TextInput label="Title" value={draft.title} onChange={event => setDraft({ ...draft, title: event.currentTarget.value })} required />
             <Textarea label="Description" value={draft.description} onChange={event => setDraft({ ...draft, description: event.currentTarget.value })} autosize minRows={2} />
             <TextInput label="Location" value={draft.location} onChange={event => setDraft({ ...draft, location: event.currentTarget.value })} />
